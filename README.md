@@ -1,8 +1,8 @@
 # Simulación PIMC de Osciladores Armónicos 1D y 2D
 
-Entorno de trabajo para simulaciones de **Monte Carlo Cuántico (QMC)**, centrado en **Path Integral Monte Carlo (PIMC)** para osciladores armónicos en 1D y 2D. Incluye un **algoritmo Worm** con muestreo de permutaciones bosónicas, estimadores de densidad, energía, OBDM y superfluidez, y un benchmark canónico 2D para $N > 1$.
+Entorno de trabajo para simulaciones de **Monte Carlo Cuántico (QMC)**, centrado en **Path Integral Monte Carlo (PIMC)** para osciladores armónicos en 1D y 2D. Incluye un **algoritmo Worm** con muestreo de permutaciones bosónicas, estimadores de densidad, energía (virial/centroide), matriz densidad de un cuerpo (**OBDM**) y superfluidez (estimador de área), además de un benchmark canónico 2D para $N$ partículas.
 
-El código base en C fue desarrollado originalmente por G. E. Astrakharchik (2001–2017) y ha sido adaptado y ampliado para el Trabajo de Fin de Grado (TFG).
+El motor base en C fue desarrollado originalmente por G. E. Astrakharchik (2001–2017) y ha sido adaptado y ampliado para el Trabajo de Fin de Grado (TFG).
 
 ---
 
@@ -10,74 +10,111 @@ El código base en C fue desarrollado originalmente por G. E. Astrakharchik (200
 
 ```text
 Grigori_codigo/
-├── MC                      # Binario compilado
-├── MC.cfg                  # Configuración principal de la simulación
-├── *.c, *.h                # Código fuente en C (MC, PIMC, DMC, VMC, Worm, etc.)
-├── Makefile                # Makefile unificado con compilación incremental (gcc)
+├── MC                      # Binario principal (por defecto: 2D + Worm + modos normales)
+├── MC_*                    # Variantes opcionales: MC_1D, MC_2D_worm, MC_noworm, MC_3D, MC_asan
+├── MC.cfg                  # Configuración leída desde el directorio de trabajo actual
+├── *.c, *.h                # Código fuente en C (MC, PIMC, Worm, modos normales, DMC, VMC)
+├── Makefile                # Makefile unificado con compilación incremental en build/
 ├── Makefile.txt / .AMD     # Makefiles heredados (icc / AMD)
-├── scritpt_Rdz_grigori     # Script de graficación rápida con gnuplot
-├── scripts/                # Scripts de análisis, verificación y campañas en Python
-└── Resultados/             # Salidas organizadas por estudio/campaña
+├── Doxyfile                # Configuración de Doxygen para documentación del código C
+├── scritpt_Rdz_grigori     # Script heredado de graficación rápida con gnuplot (outrdz.dat)
+├── build/                  # Objetos y dependencias compiladas por configuración (generado por make)
+├── scripts/                # Campañas PIMC, benchmarks, verificación Worm, análisis y utilidades
+└── Resultados/             # Salidas numéricas, trazas y figuras organizadas por estudio/campaña
 ```
+
+> [!NOTE]
+> Varios scripts de análisis 2D y de verificación Worm (`generar_densidad_comparativa.py`, `generar_graficos_energia.py`, `generar_graficos_obdm.py`, `generar_graficos_superfluidez.py`, `generar_graficos_dornheim_worm.py`) exportan también una copia de las figuras PNG/PDF a `../overleaf/imágenes/` si la ruta es accesible.
 
 ---
 
 ## 2. Requisitos y Compilación
 
-- **Compilador C:** `gcc` con OpenMP (recomendado) o Intel C Compiler (`icc`).
+- **Compilador C:** `gcc` con soporte OpenMP (recomendado; configurable vía `CC`) o `icc`.
 - **Python 3.8+:** `pip install numpy matplotlib scipy`
-- **Opcionales:** `gnuplot`, `doxygen`.
+- **Opcionales:** `gnuplot` (`scritpt_Rdz_grigori`), `doxygen` (`Doxyfile`), `pdftocairo` (`poppler-utils`, opcional para extraer esquemas SVG desde PDF en `generar_graficos_dornheim_worm.py`).
 
 Compilación desde la raíz (`Grigori_codigo/`):
 
 ```bash
-# Compilación incremental recomendada con Makefile (por defecto: 2D + Worm + Modos normales)
+# Compilación incremental recomendada (genera ./MC con 2D + Worm + modos normales)
 make -j
 
-# Targets predefinidos y selección de macros sin editar main.h
-make -j MC_1D                       # 1D sin algoritmo Worm (campañas 1D)
+# Targets predefinidos para distintas configuraciones físicas y de depuración
+make -j MC_1D                       # 1D sin algoritmo Worm y con modos normales
 make -j MC_2D_worm                  # 2D con Worm y modos normales
 make -j MC_noworm                   # 2D sin Worm
 make -j MC_3D                       # 3D con Worm y modos normales
-make -j MC_asan                     # Con AddressSanitizer (-fsanitize=address)
+make -j MC_asan                     # 2D con AddressSanitizer (-fsanitize=address)
 
-# Combinación personalizada sobre ./MC
+# Compilación personalizada sobre ./MC
 make -j DIM=1D WORM=0 NORMAL_MODES=1
+make -j DIM=2D WORM=1 DEBUG=1 OPENMP=0
 
-# Compilación manual equivalente con GCC
+# Utilidades del Makefile
+make help
+make clean                          # Borra build/
+make distclean                      # Borra build/ y los binarios compilados
+
+# Compilación manual equivalente con GCC (configuración por defecto de main.h: 2D + Worm)
 gcc -O3 -fopenmp -std=c99 *.c -lm -o MC
 ```
 
+Las opciones aceptadas por `make` son `DIM=1D|2D|3D`, `WORM=1|0`, `NORMAL_MODES=1|0`, `TRAP=1|0`, `OPT=-O3`, `DEBUG=0|1`, `ASAN=0|1`, `OPENMP=1|0`, `TARGET=MC` y `EXTRA_CPPFLAGS=...`. Cada combinación compila de forma incremental en `build/<CFG_TAG>/` y recompila automáticamente cuando cambian las macros.
+
 > [!NOTE]
-> Las macros por defecto de `main.h` (`TRIAL_2D`, `PIMC_HARMONIC_NORMAL_MODES`, `WORM_ALGORITHM`, `TRAP_POTENTIAL`) pueden seleccionarse o desactivarse por línea de comandos (`-DTRIAL_1D`, `-DTRIAL_3D`, `-DNO_WORM_ALGORITHM`, `-DNO_PIMC_HARMONIC_NORMAL_MODES`, `-DNO_TRAP_POTENTIAL`) o vía `make DIM=... WORM=... NORMAL_MODES=...` sin editar `main.h`.
+> Las macros por defecto de `main.h` (`TRIAL_2D`, `BC_ABSENT`, `TRAP_POTENTIAL`, `PIMC_HARMONIC_NORMAL_MODES`, `WORM_ALGORITHM`) pueden cambiarse sin editar `main.h` mediante `make DIM=... WORM=... NORMAL_MODES=... TRAP=...` o pasando flags `-DTRIAL_1D`, `-DTRIAL_3D`, `-DNO_WORM_ALGORITHM`, `-DNO_PIMC_HARMONIC_NORMAL_MODES`, `-DNO_TRAP_POTENTIAL` al compilar manualmente.
 
 ---
 
-## 3. Configuración (`MC.cfg`) y Salidas
+## 3. Configuración (`MC.cfg`), Variables de Entorno y Salidas
 
 > [!IMPORTANT]
-> **Sintaxis estricta:** los parámetros deben escribirse sin espacio antes del signo `=` (ej. `T= 0.5`, **no** `T = 0.5`).
+> - **Sintaxis estricta:** los parámetros de `MC.cfg` deben escribirse sin espacio antes del signo `=` (por ejemplo `T= 0.5`, **no** `T = 0.5`).
+> - **Lectura desde el directorio actual:** el binario lee siempre el archivo `MC.cfg` del directorio donde se ejecuta (`./MC`), sin aceptar la ruta por línea de comandos.
+
+### Parámetros principales de `MC.cfg`
 
 | Parámetro | Valor típico | Descripción |
 | :--- | :--- | :--- |
 | `MC=` | `3` | Método: `0` (VMC), `1` (DMC), `3` (PIMC). |
-| `Npop=` | `5` .. `30` | Número de *beads* o réplicas temporales ($N_{\text{beads}}$). |
-| `T=` | `0.5` .. `4.0` | Temperatura en unidades reducidas ($\hbar = m = \omega = k_B = 1$). |
-| `N=` | `1` .. `5` | Número de partículas. |
-| `omega_z=` | `1` | Frecuencia del potencial armónico. |
+| `Npop=` | `5` .. `64` | Número de *beads* o réplicas temporales ($N_{\text{beads}}$). |
+| `NwalkersMax=` | `>= Npop` (ej. `60`) | Tamaño máximo reservado para *beads*/*walkers* (mantener `NwalkersMax >= Npop`). |
+| `T=` | `0.2` .. `4.0` | Temperatura en unidades reducidas ($\hbar = m = \omega = k_B = 1$). |
+| `N=` | `1` .. `8` | Número de partículas. |
+| `omega_x=`, `omega_y=`, `omega_z=` | `1` | Frecuencias del potencial armónico (1D usa `z`; 2D usa `x, y`; 3D usa `x, y, z`). |
 | `acceptance_rate=` | `50` | Tasa de aceptación objetivo (%). Con `0` usa paso fijo `dt_vmc`. |
-| `blck_heating=` / `blck=` | `100` / `1000` | Bloques de termalización y de medida. |
-| `Niter=` / `Nmeasure=` | `1000` / `1` | Iteraciones por bloque y frecuencia de muestreo. |
-| `measure_energy=` / `measure_RadDistr=` | `1` / `1` | Activa el guardado de energía (`oute.dat`) y densidad (`outrd.dat`). |
-| `worm_C=` | `0.004167` | Parámetro de fugacidad del algoritmo Worm. |
-| `worm_swap=` | `1` | Activa (`1`) o desactiva (`0`) permutaciones *Swap* (también anulable con `WORM_DISABLE_SWAP=1`). |
+| `blck_heating=` / `blck=` | `20` / `50` (base) | Bloques de termalización y de producción (en campañas suelen usarse `100` / `400`–`1000`). |
+| `Niter=` / `Nmeasure=` | `500` / `1` | Iteraciones por bloque y periodo de muestreo. |
+| `measure_energy=` | `1` | Activa (`1`) o desactiva (`0`) la medida de energía. |
+| `measure_RadDistr=` / `measure_PairDistr=` | `1` / `0` | Activa el guardado de densidad radial/espacial (`outrd.dat`) y de pares. |
+| `save_energy_iter=` | `1` (defecto C) | Activa (`1`) o desactiva (`0`) la escritura iteración a iteración en `oute.dat`. |
+| `worm_C=` | `0.004167` | Parámetro de fugacidad $C$ del algoritmo Worm (escala con $N$ y $N_{\text{beads}}$). |
+| `worm_swap=` | `1` | Activa (`1`) o desactiva (`0`) movimientos *Swap* de permutación bosónica. |
+| `worm_save_snapshots=` | `0` (defecto C) | Activa (`1`) o desactiva (`0`) el guardado de trazas en `outworm_snapshots.dat`. |
 | `worm_obdm_max=` / `worm_obdm_grid=` | `3.5` / `100` | Rango `[-max, max]` y resolución de la malla OBDM del Worm. |
 
-**Salidas principales de `./MC`:**
-- `oute.dat`: energías por bloque (`# Etot Epot Ekin`).
-- `outrd.dat`: distribución espacial/radial $n(r)$.
-- `MC.log`: registro de ejecución y tasas de aceptación.
-- `outworm_*.dat`: estadísticas del algoritmo Worm (ciclos, permutaciones, *gap*, OBDM, *snapshots*).
+### Variables de entorno útiles
+
+- **Motor en C (`pimc.c`):**
+  - `WORM_DISABLE_SWAP=1`: desactiva permutaciones *Swap* (partículas distinguibles) sin modificar `MC.cfg`.
+  - `WORM_SAVE_SNAPSHOTS=1`: habilita el guardado de `outworm_snapshots.dat` en ejecución.
+- **Scripts Python:**
+  - `WORM_PARTICLES`: sobrescribe el número de partículas $N$ leído por `worm_config.py`.
+  - `PIMC_RESULTS_BASE`: directorio base de salida para `Script_Comparacion_N_Particulas_2D.py`.
+  - `DORNHEIM_PDF`: ruta opcional al PDF de referencia para `generar_graficos_dornheim_worm.py`.
+  - `WORM_FASE2_*`, `WORM_FASE3_*`, `WORM_FASE4_*`, `WORM_OBDM_*` (`*_RUN_DIR`, `*_OUTPUT_DIR`, `*_EXECUTABLE`): personalizan rutas de ejecución, salida o ejecutable en los scripts de verificación.
+
+### Archivos de salida generados
+
+- `oute.dat`: energías registradas cada `Nmeasure` iteraciones de producción (si `save_energy_iter= 1`), en 4 columnas: `# Etot Epot Ekin Ekin_prim`.
+- `outrd.dat` / `outrdz.dat`: perfil de densidad radial o axial $n(r)$.
+- `MC.log`: registro de ejecución, configuración compilada y tasas de aceptación por bloque.
+- `in3Dprev.in`: coordenadas del último bloque en configuración cerrada (usado por `Script_Caminos_Armonico_2D.py`).
+- `outworm_energy_blocks.dat`, `outworm_cycle_blocks.dat`, `outworm_superfluid_blocks.dat`: promedios y muestras por bloque (`# block samples ...`) usados para estadísticas ponderadas en 2D/Worm.
+- `outworm_perm.dat`, `outworm_gap.dat`, `outworm_superfluid.dat`: histograma final de longitud de ciclos, distribución de *gap* entre cabeza/cola del Worm y resumen del estimador de área superfluida.
+- `outworm_obdm.dat`, `outworm_obdm_dist.dat`, `outworm_obdm_endpoint_radii.dat`, `outworm_obdm_all.dat`: matriz OBDM $\rho_1(x, x')$ en el sector $G$ (`gap == 1`), distribución de separación entre extremos, radios de extremos y estadística de todos los pares.
+- `outworm_snapshots.dat`: capturas *before/after* de eventos del algoritmo Worm (solo se crea si `worm_save_snapshots= 1` o `WORM_SAVE_SNAPSHOTS=1`).
 
 ---
 
@@ -85,57 +122,110 @@ gcc -O3 -fopenmp -std=c99 *.c -lm -o MC
 
 Ejecutar siempre los comandos desde la raíz del repositorio (`Grigori_codigo/`).
 
-### Simulación individual
+### Simulación individual 1D y diagnóstico básico
+> [!TIP]
+> El binario `./MC` por defecto compila en **2D + Worm**, mientras que `Script_Armonico1D_basico.py` contrasta contra el modelo exacto **1D de 1 partícula**. Compila `./MC_1D` (o usa `DIM=1D WORM=0`) y asegúrate de fijar `N= 1` en `MC.cfg` antes de lanzar la simulación 1D.
+
 ```bash
-./MC
-python3 scripts/Script_Armonico1D_basico.py
+make -j MC_1D
+./MC_1D
+python3 scripts/Script_Armonico1D_basico.py --no-show
 ```
+
+*(Alternativa pasando directorio o temperatura manualmente: `python3 scripts/Script_Armonico1D_basico.py --input-dir . -T 0.5 --plot-convergencia --no-show`.)*
 
 ### Campaña automatizada por lotes (1D)
 ```bash
 # Previsualizar el plan sin ejecutar simulaciones (dry-run)
 python3 scripts/Script_Lote_PIMC.py
 
-# Ejecutar matriz por defecto o personalizada
-python3 scripts/Script_Lote_PIMC.py --run
-python3 scripts/Script_Lote_PIMC.py --run --temperaturas 0.5,1.0,2.0 --beads 5,10,15,20,25,30 --campaign lote_modos_normales_blck1000
-```
-Las ejecuciones completadas se guardan en `Resultados/1DArmonico/AR<rate>/<campaña>/Temp<T>/N<beads>/` con un marcador `.complete` para evitar repetir simulaciones ya terminadas.
+# Compilar ./MC_1D (si falta o está desactualizado) y lanzar en paralelo
+python3 scripts/Script_Lote_PIMC.py --run --build -j 4
 
-### Benchmark 2D ($N > 1$)
+# Barrido personalizado en temperaturas y beads
+python3 scripts/Script_Lote_PIMC.py --run --build \
+  --temperatures 0.5,1.0,2.0 \
+  --beads 5,10,15,20,25,30 \
+  --campaign lote_modos_normales_blck1000 \
+  -j 4
+```
+Las corridas completadas se guardan en `Resultados/1DArmonico/AR<rate>/<campaña>/Temp<T>/N<beads>/` con un marcador `.complete` (usa `--clean-incomplete` para limpiar corridas interrumpidas o `--force` para recalcular).
+
+Una vez terminada la campaña, pueden generarse las gráficas de convergencia y dependencia térmica:
 ```bash
-python3 scripts/Script_Comparacion_N_Particulas_2D.py --run --particles 5
+python3 scripts/Script_EPvsBeads.py --campaign lote_modos_normales_blck1000 --temperature 0.5 --no-show
+python3 scripts/Script_EPvsT.py --campaign lote_modos_normales_blck1000 --beads 30 --no-show
+```
+
+### Caminos térmicos 2D y Benchmark Worm ($N > 1$)
+```bash
+# Compilar binario 2D + Worm por defecto (./MC)
+make -j
+
+# Visualizar caminos cerrados en tiempo imaginario en 2D (requiere ./MC en 2D)
+python3 scripts/Script_Caminos_Armonico_2D.py
+
+# Benchmark de N bosones ideales en 2D (compila binario aislado y ejecuta en paralelo)
+python3 scripts/Script_Comparacion_N_Particulas_2D.py --run --particles 5 -j 4
+```
+
+### Baterías de verificación Worm y generación de figuras 2D
+```bash
+# Verificación paso a paso (compilan el binario 2D+Worm necesario y ejecutan simulaciones aisladas)
+python3 scripts/ejecutar_verificacion_fase2.py
+python3 scripts/ejecutar_verificacion_fase3.py
+python3 scripts/ejecutar_verificacion_obdm.py
+python3 scripts/ejecutar_verificacion_fase4.py    # Activa WORM_SAVE_SNAPSHOTS=1
+
+# Generadores de figuras (algunos reutilizan datos existentes salvo --run; superfluidez usa --no-run para solo graficar)
+python3 scripts/generar_densidad_comparativa.py                 # o --replot
+python3 scripts/generar_graficos_energia.py --run --particles 5
+python3 scripts/generar_graficos_superfluidez.py -j 4            # o --no-run
+python3 scripts/generar_graficos_obdm.py Resultados/Verificacion_OBDM/sim_run
+python3 scripts/generar_graficos_dornheim_worm.py               # o --from-simulation outworm_snapshots.dat
 ```
 
 ---
 
 ## 5. Scripts de Análisis y Verificación (`scripts/`)
 
-| Script | Propósito |
-| :--- | :--- |
-| `Script_Lote_PIMC.py` | Automatización de barridos en $(T, N_{\text{beads}})$. |
-| `Script_Armonico1D_basico.py` | Densidad $n(x)$, residuos y energías por virial de la corrida actual. |
-| `Script_EPvsBeads.py` | Convergencia de $E_{\text{pot}}$ frente a $1/N_{\text{beads}}$ y extrapolación al continuo. |
-| `Script_EPvsT.py` | Comparación de $E_{\text{pot}}(T)$ frente a los modelos clásico y cuántico exacto. |
-| `Script_Convergencia_AR0.py` | Ajustes cuadráticos de convergencia para series `AR0` / `AR50`. |
-| `Script_Caminos_Armonico_2D.py` | Visualización de caminos cerrados y fluctuaciones del centroide en 2D. |
-| `Script_Comparacion_N_Particulas_2D.py` | Benchmark $N>1$ en 2D frente a curvas analíticas distinguible y Bose canónica. |
-| `ejecutar_verificacion_fase2.py` / `fase3.py` / `fase4.py` | Baterías de verificación del algoritmo Worm (energía, densidad, permutaciones). |
-| `ejecutar_verificacion_obdm.py` | Verificación de la matriz densidad de un cuerpo (OBDM). |
-| `generar_densidad_comparativa.py` | Gráficos comparativos de densidad radial (con/sin *swap*, bandas $3\sigma$). |
-| `generar_graficos_energia.py` | Gráficos de energía y tablas de verificación. |
-| `generar_graficos_obdm.py` | Mapas de calor 2D y cortes de la OBDM. |
-| `generar_graficos_superfluidez.py` | Análisis y figuras de fracción superfluida. |
-| `generar_graficos_dornheim_worm.py` | Figuras de *snapshots* del algoritmo Worm. |
-| `worm_config.py` | Utilidades compartidas de configuración para los scripts Worm. |
+| Script | Propósito | Opciones CLI principales |
+| :--- | :--- | :--- |
+| `Script_Lote_PIMC.py` | Campañas 1D automatizadas en malla $(T, N_{\text{beads}})$. | `--run`, `--build`, `--temperatures`, `--beads`, `--campaign`, `--clean-incomplete`, `--force`, `-j` |
+| `Script_Armonico1D_basico.py` | Densidad $n(x)$, residuos y energía por virial de una simulación 1D. | `-T/--temperature`, `--burn-in`, `--input-dir`, `--output-dir`, `--plot-convergencia`, `--no-show` |
+| `Script_EPvsBeads.py` | Estudio de convergencia de $E_{\text{pot}}$ en $1/N_{\text{beads}}^2$ y extrapolación al continuo. | `--estimator`, `--campaign`, `--temperature`, `--no-show` |
+| `Script_EPvsT.py` | Comparación de $E_{\text{pot}}(T)$ frente a los límites clásico y cuántico. | `--beads`, `--campaign`, `--no-show` |
+| `Script_Convergencia_AR0.py` | Ajustes cuadráticos de convergencia para series `AR0` y `AR50`. | — |
+| `Script_Caminos_Armonico_2D.py` | Visualización de polímeros cerrados y centroide en trampa 2D (`./MC`). | `--t-high`, `--t-low`, `--intermediate-temperatures`, `--beads`, `--heating`, `--blocks`, `--iterations`, `--use-existing` |
+| `Script_Comparacion_N_Particulas_2D.py` | Benchmark canónico de $N$ bosones ideales en 2D frente a teoría exacta. | `--particles`, `--beads`, `--temperatures`, `--temp-density`, `--blocks`, `--iterations`, `--run`, `-j` |
+| `ejecutar_verificacion_fase2.py` | Verificación de energía Worm (virial y termodinámica) frente a teoría. | Configurable vía `WORM_FASE2_*` |
+| `ejecutar_verificacion_fase3.py` | Verificación de permutaciones, densidad y ciclos del algoritmo Worm. | Configurable vía `WORM_FASE3_*` |
+| `ejecutar_verificacion_fase4.py` | Validación integral de trazas/movimientos Worm con `outworm_snapshots.dat`. | Configurable vía `WORM_FASE4_*` |
+| `ejecutar_verificacion_obdm.py` | Verificación de la matriz densidad de un cuerpo (OBDM) en sector $G$. | Configurable vía `WORM_OBDM_*` y `WORM_PARTICLES` |
+| `generar_densidad_comparativa.py` | Gráficos de densidad radial 2D (con/sin *swap*, bandas $3\sigma$). | `--replot` |
+| `generar_graficos_energia.py` | Figuras de energía Worm (efecto *swap*, virial, convergencia MCMC, $E(T)$). | `--particles`, `--temp`, `--temperatures`, `--run` |
+| `generar_graficos_obdm.py` | Mapas de calor 2D, cortes y coherencia de la OBDM. | `[data_dir]`, `-T/--temp`, `-N/--particles`, `--omega`, `-o/--output-dir`, `--no-overleaf` |
+| `generar_graficos_superfluidez.py` | Fracción superfluida $\rho_s/\rho$ frente a $T$, $P$, $N$ y ciclos no triviales. | `--no-run`, `-j/--jobs` |
+| `generar_graficos_dornheim_worm.py` | Diagramas esquemáticos y eventos reales de movimientos Worm. | `--from-simulation SNAPSHOTS`, `--dornheim-pdf PDF` |
+| `pimc_common.py` | Módulo común: fórmulas analíticas 2D, lectura/estadística por bloques y compilador `make`/`gcc`. | Biblioteca importada por los scripts |
+| `worm_config.py` | Resolución unificada del parámetro `N` (entorno `WORM_PARTICLES` o `MC.cfg`). | Biblioteca importada por los scripts |
 
 ---
 
-## 6. Referencias Analíticas (Oscilador Armónico 1D)
+## 6. Referencias Analíticas (Oscilador Armónico 1D y 2D)
 
-En unidades reducidas ($\hbar = m = \omega = k_B = 1$) con $\beta = 1/T$ y $\alpha = \tanh(\beta/2)$:
+En unidades reducidas ($\hbar = m = \omega = k_B = 1$) con $\beta = 1/T$:
 
-- **Densidad:** $n(x) = \sqrt{\frac{\alpha}{\pi}} e^{-\alpha x^2}$
+### Oscilador Armónico 1D (1 partícula, $\alpha = \tanh(\beta/2)$)
+- **Densidad:** $n(x) = \sqrt{\frac{\alpha}{\pi}}\, e^{-\alpha x^2}$
 - **Dispersión cuadrática media:** $\langle x^2 \rangle = \frac{1}{2\alpha}$
 - **Energías (virial):** $E_{\text{pot}} = E_{\text{kin}} = \frac{1}{2}\langle x^2 \rangle = \frac{1}{4}\coth\left(\frac{1}{2T}\right)$, $\quad E_{\text{tot}} = 2E_{\text{pot}}$
 - **Límites de $E_{\text{pot}}$:** $0.25$ cuando $T \to 0$ (estado fundamental); $\frac{1}{2}T$ cuando $T \to \infty$ (equipartición clásica).
+
+### Oscilador Armónico 2D ($N$ partículas ideales)
+- **Partículas distinguibles (sin intercambio):**
+  - **Energía por partícula:** $\frac{E}{N} = \omega \coth\left(\frac{\beta\omega}{2}\right)$ ($1$ cuando $T \to 0$ y $\omega=1$; $2T$ cuando $T \to \infty$).
+  - **Densidad radial:** $n(r) = \frac{1}{2\pi\sigma^2} e^{-r^2/(2\sigma^2)}$ con $\sigma^2 = \frac{1}{2\omega\tanh(\beta\omega/2)}$.
+  - **Fracción superfluida (estimador de área):** $\frac{\rho_s}{\rho} = 1 - \frac{\beta\omega}{\sinh(\beta\omega)}$.
+- **Bosones idénticos (estadística canónica exacta a $N$ fijo):**
+  - Implementada mediante la recursión exacta sobre longitudes de ciclo $k = 1, \dots, N$ en `scripts/pimc_common.py` (`canonical_bose_partition`) y `scripts/generar_graficos_superfluidez.py`, proporcionando $E/N$, fracción condensada $N_0/N$, fracciones de ciclos $P_k$, densidad radial $n(r)$ y fracción superfluida $\frac{\rho_s}{\rho} = \frac{4 T \langle A_z^2 \rangle}{\langle I_{\text{cl}} \rangle}$.
