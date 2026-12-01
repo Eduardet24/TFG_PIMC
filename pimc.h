@@ -3,6 +3,12 @@
 #ifndef _PIMC_H_
 #define _PIMC_H_
 
+/* ============================================================================
+ * Movimientos PIMC añadidos / adaptados en el TFG (respecto al código base):
+ *  - PIMCMoveOneByOneSweep: barrido paralelo libre de carreras (checkerboard).
+ *  - PIMCMoveHarmonicNormalModes: muestreo exacto en modos normales de Fourier
+ *    para trampa armónica (también soporta anillos permutados del algoritmo Worm).
+ * ============================================================================ */
 
 // one component
 void PIMCMoveOneByOne(int w);
@@ -23,18 +29,24 @@ struct Worm {
   int i;
 };
 
+/* Instancia global con las coordenadas actuales de los extremos Ira y Masha */
 extern struct Worm worm;
 
 #ifdef WORM_ALGORITHM
+/* --- Gestión de memoria e inicialización del algoritmo Worm --- */
 void InitWorm(void);
 void FreeWorm(void);
-void PIMCMoveOpenWormChain(void);
-void PIMCWormMoves(void);
-void WormDiagnostic(void);
+
+/* --- Dinámica en tiempo imaginario y muestreo Worm (Sector Z <-> Sector G) --- */
+void PIMCMoveOpenWormChain(void); /* Metropolis solo en la cadena abierta (Sector G) */
+void PIMCWormMoves(void);         /* Subpasos Open / Close / Advance / Recede / Swap / IraSpatial */
+void WormDiagnostic(void);        /* Resumen por bloque de tasas de aceptación y observables */
 void SaveWormGapHistogram(const char *filename);
+
+/* --- Observables exclusivos del algoritmo Worm --- */
 void MeasureWormPermutations(void);
 void SaveWormPermutations(const char *filename);
-void MeasureWormOBDM(void);
+void MeasureWormOBDM(void);       /* Matriz densidad de 1 cuerpo rho_1 en Sector G */
 void SaveWormOBDM(const char *filename);
 void MeasureWormSuperfluid(void);
 DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum);

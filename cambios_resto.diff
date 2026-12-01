@@ -1,0 +1,2930 @@
+diff --git a/MC.cfg b/MC.cfg
+index 6a9d6e7..c638f2e 100755
+--- a/MC.cfg
++++ b/MC.cfg
+@@ -10,14 +10,19 @@ ATTENTION: right syntaxes is X= 0,
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+ ³  MC= 3                                                   ³
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ walkers ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+-³  Npop= 10        - number of beads                       ³
+-³  T= 1            - temperature                           ³
+-³  NwalkersMax= 10 - maximal number of beads               ³
++³  Npop= 30       - number of beads                       ³
++³  T= 0.5            - temperature                           ³
++³  NwalkersMax= 60 - maximal number of beads               ³
+ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+ 
+ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ general parameters ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+-³ N= 1      - number of particles                          ³
+-³ omega_z= 1 - harmonic trap frequency                     ³
++³ N= 2      - number of particles                          ³
++³ worm_C= 0.004167 - worm algorithm fugacity parameter             ³
++³ omega_x= 1 - harmonic trap frequency X                   ³
++³ omega_y= 1 - harmonic trap frequency Y                   ³
++³ omega_z= 1 - harmonic trap frequency Z                   ³
++³ alpha_x= 1 - initial spread X                            ³
++³ alpha_y= 1 - initial spread Y                            ³
+ ³ alpha_z= 1 - width of initial spreading of particle coord³
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ Homogeneous system ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+ ³ n= 1      - density                                      ³
+@@ -34,7 +39,7 @@ ATTENTION: right syntaxes is X= 0,
+ ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ timesteps ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+ º          DMC               º             PIMC            º
+ ÇÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ×ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¶
+-º                            º     acceptance_rate= 0     º
++º                            º     acceptance_rate= 50  º
+ º                            º or set it to 0 and specify  º
+ º                            º dt_vmc= 1e-2           º
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ grid sizes ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+@@ -60,15 +65,15 @@ ATTENTION: right syntaxes is X= 0,
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄ quantities to be measured ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+ ³ measure_energy= 1                                         ³
+ ³ measure_RadDistr= 1                                      ³
+-³ measure_PairDistr= 1                                     ³
++³ measure_PairDistr= 0                                     ³
+ ³ RDmax= 3    length of the array                        ³
+ ³ RDzmax= 3                                              ³
+ ³ RDwidth=  3                                           ³
+ ³ RDzwidth= 3                                           ³
+ ³ PDmax= 3     (0 means L/2)                               ³
+ ÃÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ Measurements ÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ´
+-³ blck_heating= 0 - number of blocks spend for heating     ³
+-³ blck= 100 0     number of blocks spend for doing measurements³
+-³ Niter= 1000     - number of iterations                     ³
++³ blck_heating= 20 - number of blocks spend for heating   ³
++³ blck= 50 number of blocks spend for doing measurements³
++³ Niter= 500     - number of iterations                     ³
+ ³ Nmeasure= 1    - do measurement each Nmeasurent iterations³
+ ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+\ No newline at end of file
+diff --git a/Makefile b/Makefile
+new file mode 100644
+index 0000000..258fbc4
+--- /dev/null
++++ b/Makefile
+@@ -0,0 +1,164 @@
++# Unified GNU Makefile for Grigori_codigo (QMC / PIMC / Worm)
++#
++# Configurable variables (without editing main.h):
++#   DIM          = 1D | 2D | 3D        (default: 2D)
++#   WORM         = 1 | 0               (default: 1)
++#   NORMAL_MODES = 1 | 0               (default: 1)
++#   TRAP         = 1 | 0               (default: 1)
++#   OPT          = -O3                 (default: -O3)
++#   DEBUG        = 0 | 1               (default: 0)
++#   ASAN         = 0 | 1               (default: 0)
++#   OPENMP       = 1 | 0               (default: 1)
++#   TARGET       = MC                  (output binary path)
++#   EXTRA_CPPFLAGS =                   (additional -D... flags)
++#
++# Examples:
++#   make                               # builds ./MC (2D + Worm + NormalModes)
++#   make DIM=1D WORM=0                 # builds ./MC (1D without Worm)
++#   make MC_1D                         # builds ./MC_1D (1D without Worm)
++#   make MC_2D_worm                    # builds ./MC_2D_worm (2D with Worm)
++#   make MC_noworm                     # builds ./MC_noworm (2D without Worm)
++#   make MC_3D                         # builds ./MC_3D (3D with Worm)
++#   make MC_asan                       # builds ./MC_asan with AddressSanitizer
++
++ifeq ($(origin CC),default)
++  CC := gcc
++endif
++DIM ?= 2D
++WORM ?= 1
++NORMAL_MODES ?= 1
++TRAP ?= 1
++OPT ?= -O3
++DEBUG ?= 0
++ASAN ?= 0
++OPENMP ?= 1
++TARGET ?= MC
++EXTRA_CPPFLAGS ?=
++
++EMPTY :=
++SPACE := $(EMPTY) $(EMPTY)
++
++ifeq ($(DIM),1D)
++  DIM_FLAG := -DTRIAL_1D
++else ifeq ($(DIM),2D)
++  DIM_FLAG := -DTRIAL_2D
++else ifeq ($(DIM),3D)
++  DIM_FLAG := -DTRIAL_3D
++else
++  $(error Invalid DIM='$(DIM)'; expected 1D, 2D, or 3D)
++endif
++
++ifeq ($(WORM),1)
++  WORM_FLAG := -DWORM_ALGORITHM
++else ifeq ($(WORM),0)
++  WORM_FLAG := -DNO_WORM_ALGORITHM
++else
++  $(error Invalid WORM='$(WORM)'; expected 1 or 0)
++endif
++
++ifeq ($(NORMAL_MODES),1)
++  NM_FLAG := -DPIMC_HARMONIC_NORMAL_MODES
++else ifeq ($(NORMAL_MODES),0)
++  NM_FLAG := -DNO_PIMC_HARMONIC_NORMAL_MODES
++else
++  $(error Invalid NORMAL_MODES='$(NORMAL_MODES)'; expected 1 or 0)
++endif
++
++ifeq ($(TRAP),1)
++  TRAP_FLAG := -DTRAP_POTENTIAL
++else ifeq ($(TRAP),0)
++  TRAP_FLAG := -DNO_TRAP_POTENTIAL
++else
++  $(error Invalid TRAP='$(TRAP)'; expected 1 or 0)
++endif
++
++OMP_FLAG := $(if $(filter 1,$(OPENMP)),-fopenmp,)
++
++ifeq ($(ASAN),1)
++  BASE_OPT := -O1 -g -fsanitize=address -fno-omit-frame-pointer
++  ASAN_LD := -fsanitize=address
++else ifeq ($(DEBUG),1)
++  BASE_OPT := -O0 -g
++  ASAN_LD :=
++else
++  BASE_OPT := $(OPT)
++  ASAN_LD :=
++endif
++
++CPPFLAGS_EFF := $(DIM_FLAG) $(WORM_FLAG) $(NM_FLAG) $(TRAP_FLAG) $(EXTRA_CPPFLAGS)
++CFLAGS_EFF := $(BASE_OPT) $(OMP_FLAG) -std=c99 -Wall -Wextra
++LDFLAGS_EFF := $(OMP_FLAG) $(ASAN_LD)
++LDLIBS_EFF := -lm
++
++OPT_TAG := $(subst $(SPACE),_,$(strip $(BASE_OPT)))
++CFG_TAG := $(DIM)_w$(WORM)_nm$(NORMAL_MODES)_t$(TRAP)_omp$(OPENMP)_dbg$(DEBUG)_asan$(ASAN)_opt$(OPT_TAG)_$(notdir $(CC))
++ifneq ($(strip $(EXTRA_CPPFLAGS)),)
++  CFG_HASH := $(shell printf '%s' '$(strip $(EXTRA_CPPFLAGS))' | cksum | awk '{print $$1}')
++  CFG_TAG := $(CFG_TAG)_x$(CFG_HASH)
++endif
++
++BUILD_ROOT := build
++BUILD_DIR := $(BUILD_ROOT)/$(CFG_TAG)
++STAMP_DIR := $(BUILD_ROOT)/stamps
++INTERNAL_BIN := $(BUILD_DIR)/MC.bin
++TARGET_HASH := $(shell printf '%s' '$(abspath $(TARGET))' | cksum | awk '{print $$1}')
++TARGET_STAMP := $(STAMP_DIR)/$(notdir $(TARGET))_$(TARGET_HASH).cfg
++
++SRCS := $(sort $(filter-out tnk-igor.c,$(wildcard *.c)))
++OBJS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRCS))
++DEPS := $(OBJS:.o=.d)
++
++# Force relink/copy if the requested TARGET was last built with a different CFG_TAG
++PREV_TARGET_CFG := $(if $(wildcard $(TARGET_STAMP)),$(strip $(file < $(TARGET_STAMP))),)
++ifneq ($(PREV_TARGET_CFG),$(CFG_TAG))
++  .PHONY: $(TARGET)
++endif
++
++ifneq ($(FROM_SUBMAKE),1)
++.PHONY: MC_1D MC_2D_worm MC_noworm MC_3D MC_asan
++
++MC_1D:
++	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_1D DIM=1D WORM=0 NORMAL_MODES=1 all
++
++MC_2D_worm:
++	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_2D_worm DIM=2D WORM=1 NORMAL_MODES=1 all
++
++MC_noworm:
++	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_noworm DIM=2D WORM=0 NORMAL_MODES=1 all
++
++MC_3D:
++	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_3D DIM=3D WORM=1 NORMAL_MODES=1 all
++
++MC_asan:
++	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_asan ASAN=1 all
++endif
++
++.PHONY: all clean distclean help
++
++all: $(TARGET)
++
++$(TARGET): $(INTERNAL_BIN)
++	@mkdir -p $(dir $@) $(STAMP_DIR)
++	@cp -f $< $@
++	@printf '%s\n' '$(CFG_TAG)' > $(TARGET_STAMP)
++	@echo "[MAKE] Built $@ ($(CFG_TAG))"
++
++$(INTERNAL_BIN): $(OBJS)
++	@mkdir -p $(dir $@)
++	$(CC) $(OBJS) $(LDFLAGS_EFF) $(LDLIBS_EFF) -o $@
++
++$(BUILD_DIR)/%.o: %.c
++	@mkdir -p $(dir $@)
++	$(CC) $(CPPFLAGS_EFF) $(CFLAGS_EFF) -MMD -MP -MF $(@:.o=.d) -c $< -o $@
++
++clean:
++	rm -rf $(BUILD_ROOT)
++
++distclean: clean
++	rm -f MC MC_1D MC_2D_worm MC_noworm MC_3D MC_asan
++
++help:
++	@echo "Targets: all (MC), MC_1D, MC_2D_worm, MC_noworm, MC_3D, MC_asan, clean, distclean"
++	@echo "Options: DIM=1D|2D|3D WORM=1|0 NORMAL_MODES=1|0 TRAP=1|0 OPT=-O3 DEBUG=0|1 ASAN=0|1 OPENMP=1|0 TARGET=MC"
++
++-include $(DEPS)
+diff --git a/dmc.c b/dmc.c
+index 72fe208..63385c5 100755
+--- a/dmc.c
++++ b/dmc.c
+@@ -285,9 +285,7 @@ void DMCLinearMetropolisMove(int w) {
+   DOUBLE dexp = 0.;
+   DOUBLE xi,dx,dy,dz;
+   int move_accepted;
+-#ifndef MEMORY_CONTIGUOUS
+-  int i,j;
+-#endif
++  int i;
+   //DOUBLE WE, WEFF, WEpot, WEkin; // store energy calculated in the middle of drift
+ 
+ #ifdef MEASURE_CORRELATION_FUNCTIONS_IN_THE_MIDDLE_OF_DRIFT
+@@ -404,9 +402,7 @@ void DMCQuadraticMetropolisMove(int w) {
+   DOUBLE dexp=0., xi, Up;
+   DOUBLE dx,dy,dz;
+   int move_accepted;
+-#ifndef MEMORY_CONTIGUOUS
+-  int i,j;
+-#endif
++  int i;
+   //DOUBLE WE, WEFF, WEpot, WEkin; // store energy calculated in the middle of drift
+ 
+ #ifdef MEASURE_CORRELATION_FUNCTIONS_IN_THE_MIDDLE_OF_DRIFT
+diff --git a/main.c b/main.c
+index d701156..47e46e3 100755
+--- a/main.c
++++ b/main.c
+@@ -58,7 +58,7 @@ DOUBLE alpha_z=0., alpha_z2, two_alpha_z, alpha_Rz= -PI;
+ DOUBLE omega_x = 1, omega_y = 1, omega_z = 1; // parameters of the trap
+ DOUBLE omega_x2, omega_y2, omega_z2;
+ DOUBLE alpha_latt = 1, alpha_Jastrow = 1, beta_latt = 1, gamma_latt = 1;
+-DOUBLE D = 1, n = 0.01, dt = 1e-3, dt_vmc = 1e-3, dt_one = 1., dt_all = 1e-3, beta = 1.;
++DOUBLE D = DIMENSION, n = 0.01, dt = 1e-3, dt_vmc = 1e-3, dt_one = 1., dt_all = 1e-3, beta = 1.;
+ DOUBLE acceptance_rate = 0.;
+ int N=16, Nimp=0, NCrystal, Ndens=16, Nspin = 1;
+ int Nwalkers=100, NwalkersMax=100;
+@@ -140,6 +140,63 @@ int measure_pure_coordinates = OFF;
+ int measure_tVMC = OFF;
+ int measure_Hessian_matrix = OFF;
+ int check_kinetic_energy = ON;
++int save_energy_iter = ON;
++
++/* Variables globales del algoritmo worm (Prokof'ev-Svistunov) */
++#ifdef WORM_ALGORITHM
++int worm_open = 0;          /* 0 = sector-Z (anillos cerrados), 1 = sector-G (cadena abierta) */
++int worm_bead = -1;         /* índice del bead donde está ira (cabeza) */
++int worm_particle = -1;     /* índice de la partícula del gusano */
++int worm_bead_masha = -1;   /* índice del bead donde está masha (cola) */
++int worm_particle_masha = -1; /* índice de la partícula donde está masha */
++long long worm_count_Z = 0; /* pasos en sector Z */
++long long worm_count_G = 0; /* pasos en sector G */
++long long worm_try_open = 0;
++long long worm_acc_open = 0;
++long long worm_try_close = 0;
++long long worm_acc_close = 0;
++long long worm_try_advance = 0;
++long long worm_acc_advance = 0;
++long long worm_try_recede = 0;
++long long worm_acc_recede = 0;
++long long worm_try_iramove = 0;
++long long worm_acc_iramove = 0;
++long long worm_try_swap = 0;
++long long worm_acc_swap = 0;
++int worm_max_gap_observed = 0;
++long long *worm_gap_histogram = NULL;
++long long *worm_cycle_histogram = NULL;
++long long worm_cycle_samples = 0;
++DOUBLE worm_C = 1.0;        /* parámetro de fugacidad efectiva (tunable) */
++int worm_swap_enabled = 1;  /* 1 = Swap activo (Bosones), 0 = Swap inactivo (Distinguibles) */
++int worm_save_snapshots = 0; /* 1 = guardar outworm_snapshots.dat, 0 = desactivado */
++int **worm_next = NULL;     /* enlaces hacia delante: worm_next[w][i] */
++int **worm_prev = NULL;     /* enlaces hacia atrás: worm_prev[w][i] */
++DOUBLE worm_obdm_max = 3.5; /* rango espacial máximo para histograma OBDM [-max, max] */
++int worm_obdm_grid = 100;   /* resolución de la matriz OBDM */
++long long worm_obdm_samples_gap1 = 0; /* muestras acumuladas con gap == 1 */
++long long worm_obdm_samples_all = 0;  /* muestras acumuladas con cualquier gap */
++long long **worm_obdm_matrix = NULL;     /* histograma 2D \rho_1(x, x') con gap == 1 */
++long long *worm_obdm_dist = NULL;        /* histograma 1D de distancia s = |r_ira - r_masha| */
++long long **worm_obdm_radial = NULL;     /* histograma 2D radial \rho_1(r_ira, r_masha) */
++long long **worm_obdm_matrix_all = NULL; /* histograma 2D para todos los gaps */
++long long *worm_obdm_dist_all = NULL;    /* histograma 1D de distancia para todos los gaps */
++long long worm_sf_samples = 0;
++DOUBLE worm_sf_A_sum[3] = {0.0, 0.0, 0.0};
++DOUBLE worm_sf_A2_sum[3] = {0.0, 0.0, 0.0};
++DOUBLE worm_sf_Icl_sum[3] = {0.0, 0.0, 0.0};
++DOUBLE worm_sf_W2_sum = 0.0;
++long long worm_sf_block_samples = 0;
++DOUBLE worm_sf_block_A_sum[3] = {0.0, 0.0, 0.0};
++DOUBLE worm_sf_block_A2_sum[3] = {0.0, 0.0, 0.0};
++DOUBLE worm_sf_block_Icl_sum[3] = {0.0, 0.0, 0.0};
++DOUBLE worm_sf_block_W2_sum = 0.0;
++long long worm_sf_num_blocks = 0;
++DOUBLE worm_sf_rho_block_mean = 0.0;
++DOUBLE worm_sf_rho_block_m2 = 0.0;
++DOUBLE worm_sf_block_weight_sum = 0.0;
++DOUBLE worm_sf_block_weight_sum2 = 0.0;
++#endif
+ 
+ struct Walker *W, *Wp;
+ struct Grid G; // Jastrow terms of w.f.
+@@ -247,11 +304,22 @@ DOUBLE numeric_derivative_dr = 0.001;
+ 
+ int main(int argn, char **argv) {
+   DOUBLE sigma, error;
+-  DOUBLE Eblck = 0;
+   int w,i;
+-  int block, iter;
+-  unsigned long int measured_blck = 0;
++  int block;
++  unsigned long int iter;
+   clock_t time_begin;
++#ifdef WORM_ALGORITHM
++  DOUBLE worm_block_energy_sum[3] = {0., 0., 0.};
++  unsigned long worm_block_energy_samples = 0;
++  long long *worm_cycle_block_start = NULL;
++  long long worm_cycle_samples_block_start = 0;
++  long long worm_cycle_samples_block;
++  int worm_cycle_length;
++  int worm_saved_coords = 0;
++  FILE *worm_energy_block_file = NULL;
++  FILE *worm_cycle_block_file = NULL;
++  FILE *worm_sf_block_file = NULL;
++#endif
+ 
+   time_start = clock();
+   time(&time_era_begin);
+@@ -268,6 +336,8 @@ int main(int argn, char **argv) {
+   RandInit();
+ #endif
+ #endif
++  (void)argn;
++  (void)argv;
+ 
+ #ifdef SECURE
+   Warning("Secure/Debug option enabled\n");
+@@ -318,6 +388,14 @@ int main(int argn, char **argv) {
+ 
+   LoadParameters();
+ 
++  if(MC == PIMC) {
++#ifdef PIMC_HARMONIC_NORMAL_MODES
++  Message("  PIMC move: exact harmonic normal modes (all noninteracting particles)\n");
++#else
++    Message("  PIMC move: bead-by-bead Metropolis\n");
++#endif
++  }
++
+   Message("\n\n  particles move in ");
+   CaseX(Message("X ");)
+   CaseY(Message("Y ");)
+@@ -1166,14 +1244,63 @@ int main(int argn, char **argv) {
+   time_communicating = clock() - time_start;
+   dt_Kurbakov=dt;
+ 
++#ifdef WORM_ALGORITHM
++  if(MC == PIMC) {
++    worm_cycle_block_start = (long long*) calloc(N + 1, sizeof(long long));
++    worm_energy_block_file = fopen("outworm_energy_blocks.dat", "w");
++    if(worm_energy_block_file != NULL) {
++      setvbuf(worm_energy_block_file, NULL, _IOFBF, 16384);
++      fprintf(worm_energy_block_file, "# block samples Etot Epot Ekin\n");
++      fflush(worm_energy_block_file);
++    }
++    worm_cycle_block_file = fopen("outworm_cycle_blocks.dat", "w");
++    if(worm_cycle_block_file != NULL) {
++      setvbuf(worm_cycle_block_file, NULL, _IOFBF, 16384);
++      fprintf(worm_cycle_block_file, "# block samples");
++      for(worm_cycle_length = 1; worm_cycle_length <= N; worm_cycle_length++) {
++        fprintf(worm_cycle_block_file, " P%d", worm_cycle_length);
++      }
++      fprintf(worm_cycle_block_file, "\n");
++      fflush(worm_cycle_block_file);
++    }
++    worm_sf_block_file = fopen("outworm_superfluid_blocks.dat", "w");
++    if(worm_sf_block_file != NULL) {
++      setvbuf(worm_sf_block_file, NULL, _IOFBF, 16384);
++#ifdef BC_ABSENT
++      fprintf(worm_sf_block_file, "# block samples rho_s_over_rho A2_mean A_mean Icl_mean\n");
++#else
++      fprintf(worm_sf_block_file, "# block samples rho_s_over_rho W2_mean\n");
++#endif
++      fflush(worm_sf_block_file);
++    }
++  }
++#endif
++
+   for(block=-blck_heating; block<blck; block++) {
+     time_begin = clock();
+     accepted = accepted_one = accepted_all = 0; // control rate initialization
+     rejected = rejected_one = rejected_all = 0;
+     overlaped = 0;
+     tried = 0;
+-    Eblck = 0.;
+-    measured_blck = 0;
++#ifdef WORM_ALGORITHM
++    worm_block_energy_sum[0] = 0.;
++    worm_block_energy_sum[1] = 0.;
++    worm_block_energy_sum[2] = 0.;
++    worm_block_energy_samples = 0;
++    worm_sf_block_samples = 0;
++    worm_sf_block_W2_sum = 0.0;
++    for(w = 0; w < 3; w++) {
++      worm_sf_block_A_sum[w] = 0.0;
++      worm_sf_block_A2_sum[w] = 0.0;
++      worm_sf_block_Icl_sum[w] = 0.0;
++    }
++    worm_cycle_samples_block_start = worm_cycle_samples;
++    if(worm_cycle_block_start != NULL && worm_cycle_histogram != NULL) {
++      for(worm_cycle_length = 0; worm_cycle_length <= N; worm_cycle_length++) {
++        worm_cycle_block_start[worm_cycle_length] = worm_cycle_histogram[worm_cycle_length];
++      }
++    }
++#endif
+ 
+     if(block == 0) Message("Starting measurements...\n");
+     EmptyDistributionArrays();
+@@ -1190,6 +1317,28 @@ int main(int argn, char **argv) {
+ #endif
+       iteration_global++;
+ 
++  if(MC == PIMC) {
++#ifdef PIMC_HARMONIC_NORMAL_MODES
++#  ifdef WORM_ALGORITHM
++    /* Muestrear modos normales para todos los anillos cerrados (en Sector Z todos,
++       y en Sector G los ciclos espectadores); mover únicamente la cadena abierta en Sector G */
++    PIMCMoveHarmonicNormalModes();
++    if(worm_open != 0) {
++      PIMCMoveOpenWormChain();
++    }
++    PIMCWormMoves(); /* actualización del algoritmo worm */
++#  else
++    PIMCMoveHarmonicNormalModes();
++#  endif
++#else
++    PIMCMoveOneByOneSweep();
++#  ifdef WORM_ALGORITHM
++    PIMCWormMoves();
++#  endif
++#endif
++  }
++  else
++  {
+ #pragma omp parallel for
+       for(w=0; w<Nwalkers+Nwalkers_pure; w++) {
+         if(MC == VARIATIONAL) { // Variational Monte Carlo
+@@ -1239,18 +1388,13 @@ int main(int argn, char **argv) {
+         else if(MC == CLASSICAL) { // classical Monte Carlo
+           ClassicalMoveOneByOne(w);
+         }
+-        else if(MC == PIMC) {
+-          PIMCMoveOneByOne(w);
+-          //PIMCPseudopotentialMoveOneByOne(w);
+-          //PathIntegralMoveAll();
+-          //PathIntegralPseudopotentialStaging();
+-        }
+ 
+         if(MC == CLASSICAL && Tannealing != 1.) {
+           T /= Tannealing;
+           //dt_vmc /= Tannealing;
+         }
+       } // OMP for pragma
++      }
+ //#pragma omp single
+ 
+       if(MC == DIFFUSION) { // Branching
+@@ -1283,12 +1427,99 @@ int main(int argn, char **argv) {
+       //if(Niter_store && block>=0 && iter % Niter_store == 0) SaveCoordinatesOptimization();
+ 
+       if(block >= 0 && iter % Nmeasure == 0) {
++#ifdef WORM_ALGORITHM
++        /* Las medidas canónicas (E, n(r)) se realizan estrictamente en el sector Z */
++        if(worm_open == 0) {
++#endif
+           time_simulating += clock() - time_begin;
+-        Measure(block, iter);
++          Measure(block, (int)iter);
++#ifdef WORM_ALGORITHM
++          if(MC == PIMC && measure_energy) {
++            worm_block_energy_sum[0] += E;
++            worm_block_energy_sum[1] += Epot;
++            worm_block_energy_sum[2] += Ekin;
++            worm_block_energy_samples++;
++          }
++          if(MC == PIMC && block == blck - 1 && !worm_saved_coords) {
++            SaveCoordinates(file_particles);
++            worm_saved_coords = 1;
++          }
++#endif
+           time_begin = clock();
+           if(video) Picture();
++#ifdef WORM_ALGORITHM
++        } else {
++          /* En el sector G (cadena abierta), muestreamos la matriz de densidad \rho_1 */
++          MeasureWormOBDM();
++        }
++#endif
++      }
++    }
++
++#ifdef WORM_ALGORITHM
++    if(MC == PIMC && block >= 0) {
++      FlushEnergyPIMC();
++      if(worm_energy_block_file != NULL) {
++        DOUBLE sample_divisor = worm_block_energy_samples > 0 ? (DOUBLE)worm_block_energy_samples : 1.;
++        fprintf(worm_energy_block_file, "%d %lu %.15" LE " %.15" LE " %.15" LE "\n",
++                block, worm_block_energy_samples,
++                energy_unit * worm_block_energy_sum[0] / sample_divisor,
++                energy_unit * worm_block_energy_sum[1] / sample_divisor,
++                energy_unit * worm_block_energy_sum[2] / sample_divisor);
++        fflush(worm_energy_block_file);
++      }
++
++      if(worm_cycle_block_start != NULL && worm_cycle_histogram != NULL) {
++        worm_cycle_samples_block = worm_cycle_samples - worm_cycle_samples_block_start;
++        if(worm_cycle_block_file != NULL) {
++          fprintf(worm_cycle_block_file, "%d %lld", block, worm_cycle_samples_block);
++          for(worm_cycle_length = 1; worm_cycle_length <= N; worm_cycle_length++) {
++            DOUBLE cycle_fraction = worm_cycle_samples_block > 0
++              ? (DOUBLE)(worm_cycle_histogram[worm_cycle_length] - worm_cycle_block_start[worm_cycle_length])
++                / ((DOUBLE)worm_cycle_samples_block * (DOUBLE)N)
++              : 0.;
++            fprintf(worm_cycle_block_file, " %.15g", cycle_fraction);
++          }
++          fprintf(worm_cycle_block_file, "\n");
++          fflush(worm_cycle_block_file);
++        }
++      }
++
++      if(worm_sf_block_samples > 0) {
++        DOUBLE rho_s_block = ComputeWormSuperfluidFraction(
++          worm_sf_block_samples, worm_sf_block_A_sum, worm_sf_block_A2_sum,
++          worm_sf_block_Icl_sum, worm_sf_block_W2_sum);
++        AccumulateWormSuperfluidBlock(worm_sf_block_samples, rho_s_block);
++        if(worm_sf_block_file != NULL) {
++          DOUBLE n_blk = (DOUBLE)worm_sf_block_samples;
++#ifdef BC_ABSENT
++#ifdef TRIAL_3D
++          DOUBLE a2_blk = (worm_sf_block_A2_sum[0] + worm_sf_block_A2_sum[1] + worm_sf_block_A2_sum[2]) / (3.0 * n_blk);
++          DOUBLE a_blk = (worm_sf_block_A_sum[0] + worm_sf_block_A_sum[1] + worm_sf_block_A_sum[2]) / (3.0 * n_blk);
++          DOUBLE icl_blk = (worm_sf_block_Icl_sum[0] + worm_sf_block_Icl_sum[1] + worm_sf_block_Icl_sum[2]) / (3.0 * n_blk);
++#else
++          DOUBLE a2_blk = worm_sf_block_A2_sum[2] / n_blk;
++          DOUBLE a_blk = worm_sf_block_A_sum[2] / n_blk;
++          DOUBLE icl_blk = worm_sf_block_Icl_sum[2] / n_blk;
++#endif
++          fprintf(worm_sf_block_file, "%d %lld %.15" LE " %.15" LE " %.15" LE " %.15" LE "\n",
++                  block, worm_sf_block_samples, rho_s_block, a2_blk, a_blk, icl_blk);
++#else
++          fprintf(worm_sf_block_file, "%d %lld %.15" LE " %.15" LE "\n",
++                  block, worm_sf_block_samples, rho_s_block, worm_sf_block_W2_sum / n_blk);
++#endif
++          fflush(worm_sf_block_file);
+         }
+       }
++      if(measure_RadDistr && RD.times_measured > 0) {
++        SaveRadialDistribution();
++      }
++      if(worm_open == 0) {
++        SaveCoordinates(file_particles);
++        worm_saved_coords = 1;
++      }
++    }
++#endif
+ 
+     time_simulating += clock() - time_begin;
+ 
+@@ -1296,7 +1527,7 @@ int main(int argn, char **argv) {
+     time(&time_era_end);
+     MessageTimeElapsed((int)(time_era_end-time_era_begin));
+ 
+-    if(acceptance_rate != 0. && (MC != DIFFUSION)) {
++    if(acceptance_rate != 0. && (MC != DIFFUSION) && (accepted+rejected > 0)) {
+       Message("dt= %.2g ", dt_vmc);
+       if(accepted) // adjust the timestep
+         dt_vmc *= (DOUBLE) accepted/((DOUBLE) (accepted+rejected)*acceptance_rate);
+@@ -1318,6 +1549,9 @@ int main(int argn, char **argv) {
+ #endif
+ 
+     Message("\n");
++#ifdef WORM_ALGORITHM
++    if(MC == PIMC) WormDiagnostic();
++#endif
+   }
+ 
+ #ifdef MPI
+@@ -1375,6 +1609,34 @@ int main(int argn, char **argv) {
+   ParallelStop();
+ #endif
+ 
++#ifdef WORM_ALGORITHM
++  if(worm_energy_block_file != NULL) {
++    fclose(worm_energy_block_file);
++    worm_energy_block_file = NULL;
++  }
++  if(worm_cycle_block_file != NULL) {
++    fclose(worm_cycle_block_file);
++    worm_cycle_block_file = NULL;
++  }
++  if(worm_sf_block_file != NULL) {
++    fclose(worm_sf_block_file);
++    worm_sf_block_file = NULL;
++  }
++  if(MC == PIMC) {
++    if(!worm_saved_coords) {
++      SaveCoordinates(file_particles);
++    }
++    SaveWormGapHistogram("outworm_gap.dat");
++    SaveWormPermutations("outworm_perm.dat");
++    SaveWormOBDM("outworm_obdm.dat");
++    SaveWormSuperfluid("outworm_superfluid.dat");
++  }
++  free(worm_cycle_block_start);
++#endif
++
++  CloseEnergyPIMC();
++  CloseRadialDistribution();
++
+   Message("done\n");
+   return 0;
+ }
+@@ -1407,13 +1669,15 @@ void Measure(int block, int iter) {
+   if(measure_TBDM) MeasureTBDM();
+   if(measure_effective_potential) MeasureEffectivePotential();
+ 
++  if((MC != PIMC && measure_RadDistr) || measure_Sk || measure_FormFactor || measure_OBDM) {
+ #pragma omp parallel for
+     for(w=0; w<Nwalkers; w++) {
+-    if(measure_RadDistr) MeasureRadialDistributionWalker(&W[w]);
++      if(MC != PIMC && measure_RadDistr) MeasureRadialDistributionWalker(&W[w]);
+       if(measure_Sk) MeasureStaticStructureFactor(w);
+       if(measure_FormFactor) MeasureFormFactor(w);
+       if(measure_OBDM) MeasureOBDM(w);
+     }
++  }
+ 
+   if(MC == VARIATIONAL) {
+     if(verbosity > 1) {
+@@ -1491,23 +1755,35 @@ void Measure(int block, int iter) {
+     }
+   }
+   else if(MC == PIMC) {
+-    if(measure_RadDistr) MeasureRadialDistribution();
++#ifdef WORM_ALGORITHM
++    Eo = E = MeasurePIMCSectorZ(&Epot, &Ekin, &EFF, &Edamping, &Eint, &Eext,
++                                measure_RadDistr, 1, 1);
++#else
++    Eo = E = MeasurePIMCSectorZ(&Epot, &Ekin, &EFF, &Edamping, &Eint, &Eext,
++                                measure_RadDistr, 0, 0);
++#endif
+     if(measure_R2 && measure_RadDistr) SaveMeanR2();
+ 
+-    Eo = E = Energy(&Epot, &Ekin, &EFF, &Edamping, &Eint, &Eext);
+-
+     if(measure_energy && iter % Nmeasure == 0) {
+-      for(w=0; w<Nwalkers; w++) {
+-        WalkerEnergy(&W[w], &Epot, &Ekin, &EFF, &Edamping, &Eint, &Eext);
+-        Epot /= (DOUBLE) N;
+-        SaveEnergyCls(Epot);
+-      }
++      SaveEnergyPIMC(E, Epot, Ekin, Ekin_prim);
++      Evar += E;
++      Evar2 += E*E;
++      EFFvar += EFF;
++      EFFvar2 += EFF*EFF;
++      Epotvar += Epot;
++      Epotvar2 += Epot*Epot;
++      Ekinvar += Ekin;
++      Ekinvar2 += Ekin*Ekin;
+     }
+   }
+ 
+   for(w=0; w<Nwalkers; w++) W[w].times_measured++; // should be executed last
+ 
++#ifdef WORM_ALGORITHM
++  if(MC != PIMC && iter % Niter == 0) SaveBlockData(block);
++#else
+   if(iter % Niter == 0) SaveBlockData(block);
++#endif
+ 
+   time_measuring += clock() - time_begin;
+ }
+diff --git a/main.h b/main.h
+index 9461976..1d64582 100755
+--- a/main.h
++++ b/main.h
+@@ -20,7 +20,7 @@
+ 
+ //#define CALCULATE_DERIVATIVES_NUMERICALLY // only log of w.f. is needed
+ 
+-//#define MEMORY_CONTIGUOUS // use static allocation for walkers, otherwise dynamic array
++#define MEMORY_CONTIGUOUS // use contiguous allocation for 2D/3D walker arrays
+ //#define BRANCHING_ALWAYS_STABLE // force branching that cannot collapse
+ //#define BRANCHING_FIXED_NUMBER_OF_WALKERS
+ #define MEASURE_CORRELATION_FUNCTIONS_IN_THE_MIDDLE_OF_DRIFT
+@@ -44,7 +44,7 @@
+ //#define OBDM_FERMIONS
+ //#define OBDM_ANYONS
+ 
+-//#define INTERACTION_ABSENT
++#define INTERACTION_ABSENT
+ //#define INTERACTION_Aziz // uses energy_unit inside InteractionEnergy call, to have [K] as local energy unit
+ //#define INTERACTION_HYDROGEN // uses energy_unit inside InteractionEnergy call, to have [K] as local energy unit
+ //#define INTERACTION_YUKAWA
+@@ -68,7 +68,7 @@
+ //#define INTERACTION_DOUBLE_GAUSSIAN // -gaussian_alpha*exp(-0.5*r*r) - gaussian_beta*exp(-0.25*r*r)
+ //#define INTERACTION_LOGARITHMIC
+ //#define INTERACTION_POWER // D/r^Apar, Apar>2
+-#define INTERACTION_COULOMB // 1/r
++//#define INTERACTION_COULOMB // 1/r
+ //#define INTERACTION_R2 // 1/r^2
+ //#define INTERACTION_DIPOLE // D/r^3
+ //#define INTERACTION_QUADRUPOLE  // 1/r^5
+@@ -275,12 +275,19 @@
+ //#define PAIR_DISTRBUTION_EMPTINESS_FORMATION_PROBABILITY_1D // calculate probability of a gap of size x between in particles in 1D
+ 
+ // select dimensionality
+-#define TRIAL_1D
+-//#define TRIAL_2D
+-//#define TRIAL_3D
++#if !defined(TRIAL_1D) && !defined(TRIAL_2D) && !defined(TRIAL_3D)
++#  define TRIAL_2D
++#endif
++#if (defined(TRIAL_1D) + defined(TRIAL_2D) + defined(TRIAL_3D)) != 1
++#  error "Define exactly one of TRIAL_1D, TRIAL_2D, or TRIAL_3D"
++#endif
+ 
+ /* define ONLY ONE of following boundary conditions */
++#if !defined(BC_ABSENT) && !defined(BC_1DPBC_Z) && !defined(BC_1DPBC_X) && \
++    !defined(BC_2DPBC_SQUARE) && !defined(BC_2DPBC_HEXAGON) && !defined(BC_2DPBC_NON_ORTHOGONAL) && \
++    !defined(BC_3DPBC_CUBE) && !defined(BC_3DPBC_TRUNCATED_OCTAHEDRON) && !defined(BC_SPHERE)
+ #  define BC_ABSENT /* free boundary condition */
++#endif
+ //#define  BC_1DPBC_Z   /* boundary condition in Z direction */
+ //#define  BC_1DPBC_X   /* boundary condition in X direction */
+ //#define  BC_2DPBC_SQUARE     /* boundary condition in (X,Y) plane */
+@@ -291,7 +298,36 @@
+ //#define  BC_SPHERE   /* sphere of size Rsphere */
+ 
+ /* define if trap potential is present */
++#if defined(TRAP_POTENTIAL) && defined(NO_TRAP_POTENTIAL)
++#  error "TRAP_POTENTIAL and NO_TRAP_POTENTIAL cannot both be defined"
++#endif
++#ifndef NO_TRAP_POTENTIAL
++#  ifndef TRAP_POTENTIAL
+ #    define TRAP_POTENTIAL
++#  endif
++#endif
++
++/* Exact Fourier-mode sampling for noninteracting particles in a harmonic trap. */
++#if defined(PIMC_HARMONIC_NORMAL_MODES) && defined(NO_PIMC_HARMONIC_NORMAL_MODES)
++#  error "PIMC_HARMONIC_NORMAL_MODES and NO_PIMC_HARMONIC_NORMAL_MODES cannot both be defined"
++#endif
++#ifndef NO_PIMC_HARMONIC_NORMAL_MODES
++#  ifndef PIMC_HARMONIC_NORMAL_MODES
++#    define PIMC_HARMONIC_NORMAL_MODES
++#  endif
++#endif
++
++/* Algoritmo Worm (Prokof'ev-Svistunov) para estadística de Bose-Einstein (1D/2D/3D).
++   Requiere: PIMC + INTERACTION_ABSENT (+ BC_ABSENT o PBC ortogonales).
++   Definir NO_WORM_ALGORITHM al compilar para desactivarlo sin editar main.h. */
++#if defined(WORM_ALGORITHM) && defined(NO_WORM_ALGORITHM)
++#  error "WORM_ALGORITHM and NO_WORM_ALGORITHM cannot both be defined"
++#endif
++#ifndef NO_WORM_ALGORITHM
++#  ifndef WORM_ALGORITHM
++#    define WORM_ALGORITHM
++#  endif
++#endif
+ 
+ /* if trap one-body terms are present in the trial w.f., enable ONE_BODY_TRIAL_TERMS*/
+ //#define ONE_BODY_TRIAL_TERMS
+@@ -332,6 +368,29 @@
+ 
+ //#define SPECKLES // define for applying speckle potential
+ 
++#if defined(PIMC_HARMONIC_NORMAL_MODES) && \
++  ((!defined(TRIAL_1D) && !defined(TRIAL_2D) && !defined(TRIAL_3D)) || !defined(TRAP_POTENTIAL) || !defined(BC_ABSENT) || \
++   defined(SPECKLES) || defined(VEXT_SPLINE_1D) || defined(VEXT_COS2) || \
++   defined(VEXT_SOLITON_FIXED_PHASE) || defined(EXTERNAL_POTENTIAL_Uo_R2) || \
++   defined(VEXT_IMPURITY_3DSW) || defined(EXTERNAL_POTENTIAL_CONSTANT_SPINFULL) || \
++   defined(VEXT_GAUSSIAN) || defined(VEXT_TRAP_DOUBLE_WELL))
++#  error PIMC_HARMONIC_NORMAL_MODES requires an unmodified harmonic trap
++#endif
++
++#if defined(PIMC_HARMONIC_NORMAL_MODES) && !defined(INTERACTION_ABSENT)
++#  error PIMC_HARMONIC_NORMAL_MODES requires INTERACTION_ABSENT
++#endif
++
++#if defined(WORM_ALGORITHM) && !defined(INTERACTION_ABSENT)
++#  error WORM_ALGORITHM requires INTERACTION_ABSENT
++#endif
++
++#if defined(WORM_ALGORITHM) && \
++  (defined(BC_SPHERE) || defined(BC_2DPBC_HEXAGON) || defined(BC_2DPBC_NON_ORTHOGONAL) || \
++   defined(BC_3DPBC_TRUNCATED_OCTAHEDRON))
++#  error WORM_ALGORITHM requires BC_ABSENT or orthogonal periodic boundary conditions
++#endif
++
+ // Choose one type of interpolation method
+ //#define SPLINES_2D // 2D interpolation: use 2D splines 
+ //#define POINT9 // 2D interpolation: use interpolation between nearest 9 points
+@@ -1286,6 +1345,7 @@ extern int Kurbakov_BC;
+ extern DOUBLE Kurbakov_softcore;
+ extern DOUBLE m_mu;
+ extern int check_kinetic_energy;
++extern int save_energy_iter;
+ extern DOUBLE one_body_momentum_i;
+ extern DOUBLE one_body_momentum_k;
+ extern DOUBLE E_from_growth_estimator;
+@@ -1294,6 +1354,70 @@ extern DOUBLE Rnow;
+ extern DOUBLE sum_of_two_wavefunctions_parameter1, sum_of_two_wavefunctions_parameter2, sum_of_two_wavefunctions_alpha;
+ extern DOUBLE numeric_derivative_dr;
+ 
++/* Variables globales del algoritmo worm */
++#ifdef WORM_ALGORITHM
++extern int worm_open;       /* 0 = sector-Z (anillos cerrados), 1 = sector-G (cadena abierta) */
++extern int worm_bead;       /* índice del bead donde está ira (cabeza del gusano) */
++extern int worm_particle;   /* índice de la partícula del gusano */
++extern int worm_bead_masha; /* índice del bead donde está masha (cola del gusano) */
++extern int worm_particle_masha; /* índice de la partícula donde está masha */
++extern long long worm_count_Z; /* pasos en sector Z */
++extern long long worm_count_G; /* pasos en sector G */
++extern long long worm_try_open;
++extern long long worm_acc_open;
++extern long long worm_try_close;
++extern long long worm_acc_close;
++extern long long worm_try_advance;
++extern long long worm_acc_advance;
++extern long long worm_try_recede;
++extern long long worm_acc_recede;
++extern long long worm_try_iramove;
++extern long long worm_acc_iramove;
++extern long long worm_try_swap;
++extern long long worm_acc_swap;
++extern int worm_max_gap_observed;
++extern long long *worm_gap_histogram;
++extern long long *worm_cycle_histogram;
++extern long long worm_cycle_samples;
++extern DOUBLE worm_C;       /* parámetro de fugacidad efectiva */
++extern int worm_swap_enabled; /* 1: permutaciones bosónicas (Swap activo), 0: distinguibles (sin Swap) */
++extern int worm_save_snapshots; /* 1: guarda outworm_snapshots.dat, 0: desactivado por defecto */
++extern int **worm_next;     /* puntero al siguiente en tiempo imaginario */
++extern int **worm_prev;     /* puntero al anterior en tiempo imaginario */
++extern DOUBLE worm_obdm_max; /* rango espacial máximo para histograma OBDM [-max, max] */
++extern int worm_obdm_grid;   /* resolución de la matriz OBDM */
++extern long long worm_obdm_samples_gap1; /* muestras acumuladas con gap == 1 */
++extern long long worm_obdm_samples_all;  /* muestras acumuladas con cualquier gap */
++extern long long **worm_obdm_matrix;     /* histograma 2D \rho_1(x, x') con gap == 1 */
++extern long long *worm_obdm_dist;        /* histograma 1D de distancia s = |r_ira - r_masha| */
++extern long long **worm_obdm_radial;     /* histograma 2D radial \rho_1(r_ira, r_masha) */
++extern long long **worm_obdm_matrix_all; /* histograma 2D para todos los gaps */
++extern long long *worm_obdm_dist_all;    /* histograma 1D de distancia para todos los gaps */
++void MeasureWormPermutations(void);
++void SaveWormPermutations(const char *filename);
++void MeasureWormOBDM(void);
++void SaveWormOBDM(const char *filename);
++extern long long worm_sf_samples;
++extern DOUBLE worm_sf_A_sum[3];
++extern DOUBLE worm_sf_A2_sum[3];
++extern DOUBLE worm_sf_Icl_sum[3];
++extern DOUBLE worm_sf_W2_sum;
++extern long long worm_sf_block_samples;
++extern DOUBLE worm_sf_block_A_sum[3];
++extern DOUBLE worm_sf_block_A2_sum[3];
++extern DOUBLE worm_sf_block_Icl_sum[3];
++extern DOUBLE worm_sf_block_W2_sum;
++extern long long worm_sf_num_blocks;
++extern DOUBLE worm_sf_rho_block_mean;
++extern DOUBLE worm_sf_rho_block_m2;
++extern DOUBLE worm_sf_block_weight_sum;
++extern DOUBLE worm_sf_block_weight_sum2;
++void MeasureWormSuperfluid(void);
++DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum);
++void AccumulateWormSuperfluidBlock(long long block_samples, DOUBLE rho_s_block);
++void SaveWormSuperfluid(const char *filename);
++#endif
++
+ void Measure(int, int);
+ 
+ #endif
+\ No newline at end of file
+diff --git a/memory.c b/memory.c
+index c3b2fbb..b03ca1c 100755
+--- a/memory.c
++++ b/memory.c
+@@ -53,9 +53,9 @@ void AllocateSingleWalker(struct Walker* W) {
+   // data which is copied by CopyWalker
+   // 1)
+ #ifndef NPARTICLES // i.e. allocate dynamically
+-  W->x = (DOUBLE*) Calloc("W->x", N, sizeof(DOUBLE));
+-  W->y = (DOUBLE*) Calloc("W->y", N, sizeof(DOUBLE));
+-  W->z = (DOUBLE*) Calloc("W->z", N, sizeof(DOUBLE));
++  W->x = (DOUBLE*) Calloc("W->xyz", 3 * N, sizeof(DOUBLE));
++  W->y = W->x + N;
++  W->z = W->y + N;
+   W->spin = (int*) Calloc("W->spin", N, sizeof(int));
+ #ifdef SPINFULL
+     W->psiT_sigma_inv = (DOUBLE*) Calloc("W->psiT_sigma_inv", N, sizeof(DOUBLE));
+@@ -210,7 +210,7 @@ void CopyWalker(struct Walker *out, const struct Walker *in) {
+ #ifdef INTERACTION_WITH_DAMPING
+   out->Edamping = in->Edamping;
+ #endif
+-  out->times_measured = out->times_measured
++  out->times_measured = in->times_measured;
+ 
+   // 1)
+   CaseX(ArrayCopy1D(out->x, in->x, i, N));
+@@ -736,6 +736,7 @@ void* CallocContiguous2D(const char* name, unsigned dim1, unsigned dim2, char *t
+   DOUBLE **pDOUBLE;
+   double **pdouble;
+   float **pfloat;
++  unsigned long int **pulong;
+   int **pint;
+   unsigned i;
+ 
+@@ -757,6 +758,12 @@ void* CallocContiguous2D(const char* name, unsigned dim1, unsigned dim2, char *t
+     for(i=1; i<dim1; i++) pfloat[i] = pfloat[0] + i*dim2; // set pointers
+     return pfloat;
+   }
++  else if(strcmp(type, "unsigned long int") == 0) {
++    pulong = (unsigned long int**) Calloc(name, dim1, sizeof(unsigned long int*));
++    pulong[0] = (unsigned long int*) Calloc(name, dim1*dim2, sizeof(unsigned long int)); // allocate contiguous memory
++    for(i=1; i<dim1; i++) pulong[i] = pulong[0] + i*dim2; // set pointers
++    return pulong;
++  }
+   else { //if(strcmp(type, "int") == 0) {
+     pint = (int**) Calloc(name, dim1, sizeof(int*));
+     pint[0] = (int*) Calloc(name, dim1*dim2, sizeof(int)); // allocate contiguous memory
+diff --git a/memory.h b/memory.h
+index 80ccd80..64d017b 100755
+--- a/memory.h
++++ b/memory.h
+@@ -24,6 +24,8 @@ extern void* CallocContiguous3D(const char* name, unsigned dim1, unsigned dim2,
+ #ifdef MEMORY_CONTIGUOUS
+ #define ArrayCalloc2D(p2D, name, i, dim1, dim2, type_static, type_dynamic) \
+    p2D = (type_static**) CallocContiguous2D(name, dim1, dim2, type_dynamic)
++#define ArrayCalloc3D(p3D, name, i, dim1, j, dim2, dim3, type_static, type_dynamic) \
++   p3D = (type_static***) CallocContiguous3D(name, dim1, dim2, dim3, type_dynamic)
+ #else 
+ #define ArrayCalloc2D(p2D, name, i, dim1, dim2, type_static, type_dynamic) { \
+   p2D = (type_static**) Calloc(name, dim1, sizeof(type_static*)); \
+@@ -79,7 +81,7 @@ extern void* CallocContiguous3D(const char* name, unsigned dim1, unsigned dim2,
+ #endif
+ 
+ //#ifdef MEMORY_CONTIGUOUS
+-//#define ArrayEmpty2D(pointer_array, i, dim1, j, dim2, type_static) \
++//#define ArrayEmpty2D(pointer_array, i, dim1, j, dim2, type_static)
+ //  memset(pointer_array[0], 0, dim1*dim2*sizeof(type_static)); // does not work!
+ //#else
+ #define ArrayEmpty2D(pointer_array, i, dim1, j, dim2, type_static) \
+diff --git a/mymath.c b/mymath.c
+index 69b537d..115c946 100755
+--- a/mymath.c
++++ b/mymath.c
+@@ -1486,6 +1486,10 @@ double Exponential_Integral_Ei( double x )
+ //     y = xExponential_Integral_Ei( x );                                     //
+ ////////////////////////////////////////////////////////////////////////////////
+ 
++static long double Continued_Fraction_Ei(long double x);
++static long double Power_Series_Ei(long double x);
++static long double Argument_Addition_Series_Ei(long double x);
++
+ long double xExponential_Integral_Ei( long double x )
+ {
+    if ( x < -5.0L ) return Continued_Fraction_Ei(x);
+diff --git a/mymath.h b/mymath.h
+index 918d3a8..f90ed04 100755
+--- a/mymath.h
++++ b/mymath.h
+@@ -29,9 +29,6 @@ double erfc_my(double x);
+ double E1(double x);
+ double      Exponential_Integral_Ei(double x);
+ long double xExponential_Integral_Ei(long double x);
+-static long double Continued_Fraction_Ei(long double x);
+-static long double Power_Series_Ei(long double x);
+-static long double Argument_Addition_Series_Ei(long double x);
+ 
+ DOUBLE Erfcx(DOUBLE x);
+ 
+diff --git a/parallel.c b/parallel.c
+index 05bd28e..9f47179 100755
+--- a/parallel.c
++++ b/parallel.c
+@@ -176,9 +176,10 @@ void ParallelRandInit(void) {
+ #ifndef USE_RAN2_GENERATOR
+   Error("define USE_RAN2_GENERATOR");
+ #endif
+-  rand_seed = (long int)(pow(2.,myid+3.)-1.);
++  rand_seed = -(long int)(pow(2.,myid+3.)-1.);
+ 
+-  Message(" Ran2() random number generator started with seed %i\n", rand_seed);
++  Message(" Ran2() random number generator started with seed %li\n", rand_seed);
++  (void)ran2(&rand_seed);
+ 
+   if(RandomSys()<0) Error("bad implementation of RandomSys(). It should not produce negative numbers");
+   if(RandomSys()>1) Error("bad implementation of RandomSys(). It should not produce numbers larger than 1");
+@@ -1234,10 +1235,19 @@ void ParallelRandInit(void) {
+ 
+ #pragma omp parallel
+   {
+-  myid = omp_get_thread_num();
+-  //rand_seed_parallel[myid] = (long int)(pow(2.,myid+3.)-1.);
+-  if(myid > rand_seed_parallel_length) Error("  Not enough seeds for parallel random number generator, %i > %i, recompile\n", myid, rand_seed_parallel_length);
+-  Message(" node %i, Ran2() random number generator started with seed %i\n", myid, rand_seed_parallel[myid]);
++    int tid = omp_get_thread_num();
++    if(tid >= rand_seed_parallel_length || tid >= OPENMP_MAX_NPROC) {
++#pragma omp critical
++      Error("  Not enough seeds for parallel random number generator, %i >= %i, recompile\n",
++            tid, rand_seed_parallel_length < OPENMP_MAX_NPROC ? rand_seed_parallel_length : OPENMP_MAX_NPROC);
++    }
++    if(rand_seed_parallel[tid] > 0) rand_seed_parallel[tid] = -rand_seed_parallel[tid];
++    if(rand_seed_parallel[tid] == 0) rand_seed_parallel[tid] = -(long)(tid + 1);
++#pragma omp critical
++    {
++      Message(" node %i, Ran2() random number generator started with seed %li\n", tid, rand_seed_parallel[tid]);
++    }
++    (void)ran2parallel(&rand_seed_parallel[tid]);
+ 
+     if(RandomSys()<0) Error("bad implementation of RandomSys(). It should not produce negative numbers");
+     if(RandomSys()>1) Error("bad implementation of RandomSys(). It should not produce numbers larger than 1");
+diff --git a/quantities.c b/quantities.c
+index baf55b5..4b6ac11 100755
+--- a/quantities.c
++++ b/quantities.c
+@@ -20,13 +20,569 @@
+ #include "mymath.h"
+ #include MATHINCLUDE
+ 
++DOUBLE Ekin_prim = 0.; // Primitive kinetic energy estimator
++
++#if defined(TRAP_POTENTIAL) && defined(BC_ABSENT) && defined(INTERACTION_ABSENT) && \
++    !defined(SPECKLES) && !defined(VEXT_SPLINE_1D) && !defined(VEXT_COS2) && \
++    !defined(VEXT_SOLITON_FIXED_PHASE) && !defined(EXTERNAL_POTENTIAL_Uo_R2) && \
++    !defined(VEXT_IMPURITY_3DSW) && !defined(EXTERNAL_POTENTIAL_CONSTANT_SPINFULL) && \
++    !defined(VEXT_GAUSSIAN) && !defined(VEXT_TRAP_DOUBLE_WELL)
++#  define PIMC_PURE_HARMONIC_TRAP
++#endif
++
++#ifdef WORM_ALGORITHM
++static int *pimc_visited = NULL;
++static int pimc_visited_cap = 0;
++#endif
++static DOUBLE *pimc_virial_buf = NULL;
++static int pimc_virial_cap = 0;
++static int pimc_scratch_atexit_registered = 0;
++
++static void FreePIMCScratch(void) {
++#ifdef WORM_ALGORITHM
++  if(pimc_visited != NULL) {
++    free(pimc_visited);
++    pimc_visited = NULL;
++  }
++  pimc_visited_cap = 0;
++#endif
++  if(pimc_virial_buf != NULL) {
++    free(pimc_virial_buf);
++    pimc_virial_buf = NULL;
++  }
++  pimc_virial_cap = 0;
++}
++
++#ifdef WORM_ALGORITHM
++static int EnsurePIMCVisited(int n_particles) {
++  if(!pimc_scratch_atexit_registered) {
++    atexit(FreePIMCScratch);
++    pimc_scratch_atexit_registered = 1;
++  }
++  if(n_particles > pimc_visited_cap) {
++    int *new_vis = (int*) realloc(pimc_visited, (size_t)n_particles * sizeof(int));
++    if(new_vis == NULL) return 0;
++    pimc_visited = new_vis;
++    pimc_visited_cap = n_particles;
++  }
++  return (pimc_visited != NULL);
++}
++#endif
++
++static int EnsurePIMCVirialBuf(int n_particles) {
++  if(!pimc_scratch_atexit_registered) {
++    atexit(FreePIMCScratch);
++    pimc_scratch_atexit_registered = 1;
++  }
++  if(n_particles > pimc_virial_cap) {
++    DOUBLE *new_buf = (DOUBLE*) realloc(pimc_virial_buf, (size_t)n_particles * 9 * sizeof(DOUBLE));
++    if(new_buf == NULL) return 0;
++    pimc_virial_buf = new_buf;
++    pimc_virial_cap = n_particles;
++  }
++  return (pimc_virial_buf != NULL);
++}
++
+ /********************************* Energy ************************************/
++/** @brief Unified Sector-Z measurement for PIMC (energy, radial density, permutations, superfluidity).
++ *  @param Epot Pointer to the potential energy.
++ *  @param Ekin Pointer to the kinetic energy.
++ *  @param Eff Pointer to the effective energy.
++ *  @param Edamping Pointer to the damping energy.
++ *  @param Eint Pointer to the interaction energy.
++ *  @param Eext Pointer to the external energy.
++ *  @param do_rad Nonzero to accumulate RD/RDz/RD_MATRIX/R2 in the same bead pass.
++ *  @param do_worm_perm Nonzero to accumulate worm permutation cycle statistics.
++ *  @param do_worm_sf Nonzero to accumulate worm superfluid estimator.
++ *  @return The total energy of the system.
++ */
++DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
++                          DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext,
++                          int do_rad, int do_worm_perm, int do_worm_sf) {
++  DOUBLE spring = 0.;
++  DOUBLE virial = 0.;
++  DOUBLE external = 0.;
++  DOUBLE interaction = 0.;
++  DOUBLE tau = 1. / (T * (DOUBLE) Nwalkers);
++  int bead, next_bead, particle;
++  int terms = 0;
++  DOUBLE dr[3];
++#ifndef INTERACTION_ABSENT
++  int other_particle;
++  DOUBLE r2_int;
++#endif
++#ifdef WORM_ALGORITHM
++  int worm_closed = (worm_next != NULL && worm_open == 0);
++  int sf_active = (do_worm_sf && worm_closed && Nwalkers > 0 && N > 0 && T > 0.0);
++  int sf_valid = sf_active;
++#ifdef BC_ABSENT
++#ifdef TRIAL_2D
++  DOUBLE sf_Az_twice = 0.0;
++  DOUBLE sf_Icl_2d = 0.0;
++#elif defined(TRIAL_3D)
++  DOUBLE sf_A_twice[3] = {0.0, 0.0, 0.0};
++  DOUBLE sf_Icl_3d[3] = {0.0, 0.0, 0.0};
++#endif
++#else
++  DOUBLE sf_Wx = 0.0, sf_Wy = 0.0, sf_Wz = 0.0;
++#endif
++#else
++  const int worm_closed = 0;
++  (void)do_worm_perm;
++  (void)do_worm_sf;
++#endif
++
++#ifdef PIMC_PURE_HARMONIC_TRAP
++  int use_nonworm_virial = !worm_closed && EnsurePIMCVirialBuf(N);
++  DOUBLE *ref_x = NULL, *ref_y = NULL, *ref_z = NULL;
++  DOUBLE *sx = NULL, *sx2 = NULL, *sy = NULL, *sy2 = NULL, *sz = NULL, *sz2 = NULL;
++  int has_nonworm_ref = 0;
++  (void)ref_x; (void)ref_y; (void)ref_z;
++  (void)sx; (void)sx2; (void)sy; (void)sy2; (void)sz; (void)sz2;
++  if(use_nonworm_virial) {
++    ref_x = pimc_virial_buf;
++    ref_y = ref_x + N;
++    ref_z = ref_y + N;
++    sx    = ref_z + N;
++    sx2   = sx + N;
++    sy    = sx2 + N;
++    sy2   = sy + N;
++    sz    = sy2 + N;
++    sz2   = sz + N;
++    memset(sx, 0, (size_t)N * 6 * sizeof(DOUBLE));
++  }
++#endif
++
++  /* Radial distribution accumulators */
++  DOUBLE RD_r2_acc = 0., RD_r4_acc = 0.;
++  DOUBLE RDz_r2_acc = 0., RDz_r4_acc = 0.;
++  DOUBLE inv_RD_step = (do_rad && RD.step > 0.) ? (1.0 / RD.step) : 0.;
++  DOUBLE inv_RDz_step = (do_rad && measure_RDz && RDz.step > 0.) ? (1.0 / RDz.step) : 0.;
++  DOUBLE inv_RD_mat_x = (do_rad && measure_RadDistrMATRIX && RD_MATRIX.step_x > 0.) ? (1.0 / RD_MATRIX.step_x) : 0.;
++  DOUBLE inv_RD_mat_y = (do_rad && measure_RadDistrMATRIX && RD_MATRIX.step_y > 0.) ? (1.0 / RD_MATRIX.step_y) : 0.;
++#ifdef BC_SPHERE
++  const int calculate_CM = ON;
++#else
++  const int calculate_CM = R2_subtract_CM;
++#endif
++
++  if(do_rad) {
++    RD.times_measured += Nwalkers;
++    if(measure_RDz) RDz.times_measured += Nwalkers;
++  }
++
++  for(bead=0; bead<Nwalkers; bead++) {
++    int is_alive = (W[bead].status == ALIVE);
++    DOUBLE xCM = 0., yCM = 0., zCM = 0.;
++    DOUBLE bead_R2 = 0., bead_R4 = 0., bead_Z2 = 0., bead_Z4 = 0.;
++#ifdef PIMC_PURE_HARMONIC_TRAP
++    int first_alive_bead = 0;
++    if(is_alive) {
++      if(use_nonworm_virial && !has_nonworm_ref) {
++        first_alive_bead = 1;
++        has_nonworm_ref = 1;
++      }
++      terms++;
++    }
++#else
++    if(is_alive) terms++;
++#endif
++
++    next_bead = (bead + 1 < Nwalkers) ? (bead + 1) : 0;
++
++    if(do_rad && calculate_CM) {
++      for(particle=0; particle<N; particle++) {
++        xCM += W[bead].x[particle];
++        yCM += W[bead].y[particle];
++        zCM += W[bead].z[particle];
++      }
++      xCM /= (DOUBLE) N;
++      yCM /= (DOUBLE) N;
++      zCM /= (DOUBLE) N;
++    }
++
++    for(particle=0; particle<N; particle++) {
++      DOUBLE x = W[bead].x[particle];
++      DOUBLE y = W[bead].y[particle];
++      DOUBLE z = W[bead].z[particle];
++      DOUBLE x2 = 0., y2 = 0., z2_raw = 0.;
++      CaseX(x2 = x * x);
++      CaseY(y2 = y * y);
++      CaseZ(z2_raw = z * z);
++
++      if(do_rad) {
++        DOUBLE r2, r, z2_cm;
++        int n;
++#ifdef BC_ABSENT
++        if(R2_subtract_CM) {
++          r2 = (x - xCM)*(x - xCM) + (y - yCM)*(y - yCM) + (z - zCM)*(z - zCM);
++        } else {
++          r2 = x2 + y2 + z2_raw;
++        }
++#else
++        r2 = x2;
++#endif
++        r = Sqrt(r2);
++#ifndef BC_SPHERE
++        bead_R2 += r2;
++        bead_R4 += r2 * r2;
++#endif
++
++#ifdef BC_ABSENT
++#ifdef TRIAL_1D
++        if(fabs(z) < RD.width) {
++#else
++        if(r < RD.width) {
++#endif
++#else
++        if(r < RD.width) {
++#endif
++          n = (int)(r * inv_RD_step);
++          if(n >= 0 && n < RD.size) RD.N[n]++;
++        }
++
++        z2_cm = (z - zCM) * (z - zCM);
++#ifdef TRIAL_2D
++#if defined(BC_2DPBC) || defined(BC_1DPBC_X)
++        z2_cm = y2;
++#endif
++#endif
++        bead_Z2 += z2_cm;
++        bead_Z4 += z2_cm * z2_cm;
++#ifdef BC_ABSENT
++        if(measure_RDz && r < RDz.width) {
++#else
++        if(measure_RDz) {
++#endif
++          n = (int)(Sqrt(z2_cm) * inv_RDz_step);
++          if(n >= 0 && n < RDz.size) RDz.N[n]++;
++        }
++
++        if(measure_RadDistrMATRIX) {
++          int nx = (int)(x * inv_RD_mat_x);
++          int ny = (int)(y * inv_RD_mat_y);
++          if(nx >= 0 && nx < gridRDx && ny >= 0 && ny < gridRDy) {
++            RD_MATRIX.N[nx][ny]++;
++            RD_MATRIX.times_measured++;
++          }
++        }
++      }
++
++#ifdef WORM_ALGORITHM
++      int raw_next = worm_closed ? worm_next[bead][particle] : particle;
++      if(worm_closed && raw_next < 0) sf_valid = 0;
++      int next_p = (raw_next >= 0) ? raw_next : particle;
++#else
++      int next_p = particle;
++#endif
++      DOUBLE x_next = W[next_bead].x[next_p];
++      DOUBLE y_next = W[next_bead].y[next_p];
++      DOUBLE z_next = W[next_bead].z[next_p];
++
++      if(is_alive) {
++        dr[0] = x - x_next;
++        dr[1] = y - y_next;
++        dr[2] = z - z_next;
++        spring += FindNearestImage(&dr[0], &dr[1], &dr[2]);
++
++#ifdef PIMC_PURE_HARMONIC_TRAP
++        {
++          DOUBLE v_harm = 0.;
++          CaseX(v_harm += omega_x2 * x2);
++          CaseY(v_harm += omega_y2 * y2);
++          CaseZ(v_harm += omega_z2 * z2_raw);
++          external += 0.5 * v_harm;
++        }
++        if(use_nonworm_virial) {
++          if(first_alive_bead) {
++            CaseX(ref_x[particle] = x);
++            CaseY(ref_y[particle] = y);
++            CaseZ(ref_z[particle] = z);
++          } else {
++            CaseX(DOUBLE dx = x - ref_x[particle]; sx[particle] += dx; sx2[particle] += dx * dx);
++            CaseY(DOUBLE dy = y - ref_y[particle]; sy[particle] += dy; sy2[particle] += dy * dy);
++            CaseZ(DOUBLE dz = z - ref_z[particle]; sz[particle] += dz; sz2[particle] += dz * dz);
++          }
++        }
++#elif defined(EXTERNAL_POTENTIAL)
++        external += Vext(x, y, z);
++#endif
++
++#ifdef WORM_ALGORITHM
++        if(sf_valid) {
++#ifdef BC_ABSENT
++#ifdef TRIAL_2D
++          sf_Az_twice += x * y_next - y * x_next;
++          sf_Icl_2d += x2 + y2;
++#elif defined(TRIAL_3D)
++          sf_A_twice[0] += y * z_next - z * y_next;
++          sf_A_twice[1] += z * x_next - x * z_next;
++          sf_A_twice[2] += x * y_next - y * x_next;
++          sf_Icl_3d[0] += y2 + z2_raw;
++          sf_Icl_3d[1] += z2_raw + x2;
++          sf_Icl_3d[2] += x2 + y2;
++#endif
++#else
++          CaseX(sf_Wx -= dr[0]);
++          CaseY(sf_Wy -= dr[1]);
++          CaseZ(sf_Wz -= dr[2]);
++#endif
++        }
++#endif
++      }
++#ifdef WORM_ALGORITHM
++      else if(sf_valid) {
++#ifdef BC_ABSENT
++#ifdef TRIAL_2D
++        sf_Az_twice += x * y_next - y * x_next;
++        sf_Icl_2d += x2 + y2;
++#elif defined(TRIAL_3D)
++        sf_A_twice[0] += y * z_next - z * y_next;
++        sf_A_twice[1] += z * x_next - x * z_next;
++        sf_A_twice[2] += x * y_next - y * x_next;
++        sf_Icl_3d[0] += y2 + z2_raw;
++        sf_Icl_3d[1] += z2_raw + x2;
++        sf_Icl_3d[2] += x2 + y2;
++#endif
++#else
++        dr[0] = x_next - x;
++        dr[1] = y_next - y;
++        dr[2] = z_next - z;
++        FindNearestImage(&dr[0], &dr[1], &dr[2]);
++        CaseX(sf_Wx += dr[0]);
++        CaseY(sf_Wy += dr[1]);
++        CaseZ(sf_Wz += dr[2]);
++#endif
++      }
++#endif
++    }
++
++    if(do_rad) {
++#ifdef BC_SPHERE
++      {
++        DOUBLE cm_r2 = xCM*xCM + yCM*yCM + zCM*zCM;
++        RD.r2 += cm_r2;
++        RD.r4 += cm_r2 * cm_r2;
++        RD_r2_acc += cm_r2;
++        bead_R2 += (DOUBLE) N * cm_r2;
++        bead_R4 += (DOUBLE) N * cm_r2 * cm_r2;
++      }
++#else
++      RD_r2_acc += bead_R2;
++      RD_r4_acc += bead_R4;
++#endif
++      RDz_r2_acc += bead_Z2;
++#ifdef TRIAL_1D
++      RDz_r4_acc += bead_Z2 * bead_Z2;
++#else
++      RDz_r4_acc += bead_Z4;
++#endif
++
++      if(measure_R2) {
++        W[bead].r2 = bead_R2 / (DOUBLE) N;
++        W[bead].r4 = bead_R4 / (DOUBLE) N;
++        W[bead].z2 = bead_Z2 / (DOUBLE) N;
++#ifdef TRIAL_1D
++        W[bead].z4 = bead_Z2 * bead_Z2 / (DOUBLE) N;
++#else
++        W[bead].z4 = bead_Z4 / (DOUBLE) N;
++#endif
++      }
++    }
++
++#ifndef INTERACTION_ABSENT
++    if(is_alive) {
++      for(particle=0; particle<N; particle++) {
++        for(other_particle=particle+1; other_particle<N; other_particle++) {
++          dr[0] = W[bead].x[particle] - W[bead].x[other_particle];
++          dr[1] = W[bead].y[particle] - W[bead].y[other_particle];
++          dr[2] = W[bead].z[particle] - W[bead].z[other_particle];
++          r2_int = FindNearestImage(&dr[0], &dr[1], &dr[2]);
++          interaction += InteractionEnergy(Sqrt(r2_int));
++        }
++      }
++    }
++#endif
++  }
++
++  if(do_rad && Nwalkers > 0 && N > 0) {
++    DOUBLE inv_samples = 1.0 / (DOUBLE)(Nwalkers * N);
++#ifndef BC_SPHERE
++    RD.r2 += RD_r2_acc;
++    RD.r4 = RD_r4_acc * inv_samples;
++#else
++    RD.r4 = RD.r4 * inv_samples;
++#endif
++    RD.r2recent = RD_r2_acc * inv_samples;
++
++    RDz.r2 += RDz_r2_acc;
++    RDz.r2recent = RDz_r2_acc * inv_samples;
++    RDz.r4 = RDz_r4_acc * inv_samples;
++  }
++
++#ifdef WORM_ALGORITHM
++  if(sf_valid) {
++#ifdef BC_ABSENT
++#ifdef TRIAL_2D
++    DOUBLE Az = 0.5 * sf_Az_twice;
++    DOUBLE Icl = sf_Icl_2d / (DOUBLE)Nwalkers;
++
++    worm_sf_samples++;
++    worm_sf_A_sum[2] += Az;
++    worm_sf_A2_sum[2] += Az * Az;
++    worm_sf_Icl_sum[2] += Icl;
++
++    worm_sf_block_samples++;
++    worm_sf_block_A_sum[2] += Az;
++    worm_sf_block_A2_sum[2] += Az * Az;
++    worm_sf_block_Icl_sum[2] += Icl;
++#elif defined(TRIAL_3D)
++    int axis;
++    worm_sf_samples++;
++    worm_sf_block_samples++;
++    for(axis = 0; axis < 3; axis++) {
++      DOUBLE A_ax = 0.5 * sf_A_twice[axis];
++      DOUBLE Icl_ax = sf_Icl_3d[axis] / (DOUBLE)Nwalkers;
++      worm_sf_A_sum[axis] += A_ax;
++      worm_sf_A2_sum[axis] += A_ax * A_ax;
++      worm_sf_Icl_sum[axis] += Icl_ax;
++      worm_sf_block_A_sum[axis] += A_ax;
++      worm_sf_block_A2_sum[axis] += A_ax * A_ax;
++      worm_sf_block_Icl_sum[axis] += Icl_ax;
++    }
++#endif
++#else
++    DOUBLE W2 = sf_Wx * sf_Wx + sf_Wy * sf_Wy + sf_Wz * sf_Wz;
++    worm_sf_samples++;
++    worm_sf_W2_sum += W2;
++    worm_sf_block_samples++;
++    worm_sf_block_W2_sum += W2;
++#endif
++  }
++#endif
++
++  if(terms == 0) {
++    *Epot = *Ekin = *Eff = *Edamping = *Eint = *Eext = 0.;
++    return 0.;
++  }
++
++  *Eext = external / ((DOUBLE) terms * N);
++  *Eint = interaction / ((DOUBLE) terms * N);
++  *Epot = *Eext + *Eint;
++  // Primitive kinetic energy estimator (Feynman-Barker formula requested by professor):
++  Ekin_prim = D / (2. * tau) - spring / (2. * (DOUBLE) terms * tau * tau * N);
++
++#ifdef WORM_ALGORITHM
++  {
++#ifdef PIMC_PURE_HARMONIC_TRAP
++    const int do_virial = 1;
++#else
++    const int do_virial = 0;
++#endif
++    int num_cycles = 0;
++    int cycle_ok = 0;
++    if(worm_closed && (do_worm_perm || do_virial) && EnsurePIMCVisited(N)) {
++      int total_limit = N * Nwalkers;
++      cycle_ok = 1;
++      memset(pimc_visited, 0, (size_t)N * sizeof(int));
++      if(do_worm_perm) worm_cycle_samples++;
++
++      for(particle=0; particle<N; particle++) {
++        if(pimc_visited[particle]) continue;
++        num_cycles++;
++        int L_cycle = 0;
++        int curr_p = particle;
++        int curr_w = 0;
++        int steps = 0;
++        int active_beads = 0;
++        int has_ref = 0;
++        CaseX(DOUBLE x0 = 0.);
++        CaseX(DOUBLE sum_dx = 0.);
++        CaseX(DOUBLE sum_dx2 = 0.);
++        CaseY(DOUBLE y0 = 0.);
++        CaseY(DOUBLE sum_dy = 0.);
++        CaseY(DOUBLE sum_dy2 = 0.);
++        CaseZ(DOUBLE z0 = 0.);
++        CaseZ(DOUBLE sum_dz = 0.);
++        CaseZ(DOUBLE sum_dz2 = 0.);
++
++        do {
++          if(curr_w == 0) {
++            pimc_visited[curr_p] = 1;
++            L_cycle++;
++          }
++          if(do_virial && W[curr_w].status == ALIVE) {
++            if(!has_ref) {
++              CaseX(x0 = W[curr_w].x[curr_p]);
++              CaseY(y0 = W[curr_w].y[curr_p]);
++              CaseZ(z0 = W[curr_w].z[curr_p]);
++              has_ref = 1;
++            } else {
++              CaseX(DOUBLE dx = W[curr_w].x[curr_p] - x0; sum_dx += dx; sum_dx2 += dx * dx);
++              CaseY(DOUBLE dy = W[curr_w].y[curr_p] - y0; sum_dy += dy; sum_dy2 += dy * dy);
++              CaseZ(DOUBLE dz = W[curr_w].z[curr_p] - z0; sum_dz += dz; sum_dz2 += dz * dz);
++            }
++            active_beads++;
++          }
++          curr_p = worm_next[curr_w][curr_p];
++          if(curr_p < 0) break;
++          curr_w = (curr_w + 1 < Nwalkers) ? (curr_w + 1) : 0;
++          steps++;
++          if(steps >= total_limit || L_cycle > N) break;
++        } while(!(curr_w == 0 && curr_p == particle));
++
++        if(do_worm_perm && worm_cycle_histogram != NULL && L_cycle <= N) {
++          worm_cycle_histogram[L_cycle] += L_cycle;
++        }
++        if(do_virial && active_beads > 0) {
++          DOUBLE inv_m = 1.0 / (DOUBLE)active_beads;
++          CaseX(virial += omega_x2 * (sum_dx2 - sum_dx * sum_dx * inv_m));
++          CaseY(virial += omega_y2 * (sum_dy2 - sum_dy * sum_dy * inv_m));
++          CaseZ(virial += omega_z2 * (sum_dz2 - sum_dz * sum_dz * inv_m));
++        }
++      }
++    }
++
++#ifdef PIMC_PURE_HARMONIC_TRAP
++    if(worm_closed && cycle_ok) {
++      DOUBLE zero_mode_factor = (DOUBLE)num_cycles / (DOUBLE)N;
++      *Ekin = (D * T / 2.) * zero_mode_factor + virial / (2. * (DOUBLE) terms * N);
++      *Eff = *Edamping = 0.;
++      return *Epot + *Ekin;
++    }
++#endif
++  }
++#endif
++
++#ifdef PIMC_PURE_HARMONIC_TRAP
++  if(use_nonworm_virial && terms > 0) {
++    DOUBLE inv_terms = 1.0 / (DOUBLE)terms;
++    for(particle=0; particle<N; particle++) {
++      CaseX(virial += omega_x2 * (sx2[particle] - sx[particle] * sx[particle] * inv_terms));
++      CaseY(virial += omega_y2 * (sy2[particle] - sy[particle] * sy[particle] * inv_terms));
++      CaseZ(virial += omega_z2 * (sz2[particle] - sz[particle] * sz[particle] * inv_terms));
++    }
++    *Ekin = D * T / 2. + virial / (2. * (DOUBLE) terms * N);
++  } else {
++    *Ekin = Ekin_prim;
++  }
++#else
++  *Ekin = Ekin_prim;
++#endif
++  *Eff = *Edamping = 0.;
++  return *Epot + *Ekin;
++}
++
+ // returns energy of the system averaged over all walkers
+ DOUBLE Energy(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext) {
+   DOUBLE dEpot, dEkin, dEff, dEdamping, dEint, dEext;
+   int w;
+   int terms = 0;
+ 
++  if(MC == PIMC) {
++    return MeasurePIMCSectorZ(Epot, Ekin, Eff, Edamping, Eint, Eext, 0, 0, 0);
++  }
++
+   *Epot = *Ekin = *Eff = *Edamping = *Eint = *Eext = 0.;
+   terms = 0;
+   for(w=0; w<Nwalkers; w++) {
+@@ -69,6 +625,7 @@ DOUBLE WalkerEnergy0(struct Walker *W) {
+ }
+ 
+ DOUBLE WalkerEnerg_sum_of_two_wavefunctions(struct Walker *walker, DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *EFF, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext) {
++  (void)Edamping;
+   DOUBLE U1, U2, r;
+   DOUBLE E1,Epot1,Ekin1,EFF1,Edamping1,Eint1,Eext1;
+   DOUBLE E2,Epot2,Ekin2,EFF2,Edamping2,Eint2,Eext2;
+@@ -103,7 +660,7 @@ DOUBLE WalkerEnergy(struct Walker *walker, DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *E
+   int i,j,k;
+   DOUBLE dr[3] = {0,0,0};
+   DOUBLE r, r2;
+-  DOUBLE Force, dF;
++  DOUBLE Force;
+ #ifdef CRYSTAL
+ #ifdef CRYSTAL_SYMMETRIC
+   DOUBLE M1, e;
+@@ -449,6 +1006,9 @@ DOUBLE WalkerPotentialEnergyTilde(struct Walker *W) {
+ /************************ External Energy ************************************/
+ DOUBLE Vext(DOUBLE x, DOUBLE y, DOUBLE z) {
+   DOUBLE E = 0.;
++  (void)x;
++  (void)y;
++  (void)z;
+ 
+ #ifdef SPECKLES
+   E += SpecklesEpot(x, y);
+@@ -509,6 +1069,9 @@ DOUBLE Vext(DOUBLE x, DOUBLE y, DOUBLE z) {
+ /************************ External Energy Tilde ******************************/
+ // [V, [T, V]]
+ DOUBLE VextTilde(DOUBLE x, DOUBLE y, DOUBLE z) {
++  (void)x;
++  (void)y;
++  (void)z;
+ 
+ #ifdef TRAP_POTENTIAL // i.e. the anisotropic oscillator
+ #ifdef TRIAL_1D
+@@ -527,6 +1090,8 @@ DOUBLE VextTilde(DOUBLE x, DOUBLE y, DOUBLE z) {
+ /************************ Interaction Energy *********************************/
+ // spinfull interaction energy
+ DOUBLE InteractionEnergy_ij(DOUBLE r, int spin1, int spin2) {
++  (void)spin1;
++  (void)spin2;
+ 
+ #ifdef INTERACTION_SPINFULL_DIPOLE_BILAYER
+   if(spin1 == spin2)
+@@ -580,6 +1145,7 @@ DOUBLE InteractionEnergy_ij(DOUBLE r, int spin1, int spin2) {
+ 
+ // spinless interaction energy
+ DOUBLE InteractionEnergy(DOUBLE r) {
++  (void)r;
+ #ifdef INTERACTION_ABSENT
+   return 0.;
+ #endif
+@@ -928,6 +1494,9 @@ DOUBLE InteractionDamping(DOUBLE r) {
+ /************************ Interaction Energy *********************************/
+ // spinfull interaction energy
+ DOUBLE InteractionEnergyWithImages_ij(DOUBLE x, DOUBLE y, DOUBLE z) {
++  (void)x;
++  (void)y;
++  (void)z;
+ #ifdef INTERACTION_SUM_OVER_IMAGES 
+   return InteractionEnergySumOverImages(x, y, z);
+ #endif
+@@ -943,6 +1512,7 @@ DOUBLE InteractionEnergyWithImages_ij(DOUBLE x, DOUBLE y, DOUBLE z) {
+ /************************ Interaction Energy Tilde ***************************/
+ // [V, [T, V]]
+ DOUBLE InteractionEnergyTilde(DOUBLE r) {
++  (void)r;
+ 
+ #ifdef INTERACTION_ABSENT
+   return 0.;
+@@ -982,7 +1552,7 @@ DOUBLE InteractionEnergyTilde(DOUBLE r) {
+ void MeasurePairDistribution(void) {
+   int w,i,j,k,n;
+   DOUBLE r, r2, dr[3] = {0,0,0};
+-  DOUBLE R2;
++  DOUBLE R2 = 0.;
+   int PD_position;
+   static int wait = 1;
+ #ifdef SPINFULL
+@@ -1122,12 +1692,12 @@ void MeasurePairDistribution(void) {
+ 
+ /****************************** pair distribution *****************************/
+ void MeasureHyperradiusDistribution(void) {
+-  int w,i,j,k,n;
++  /*int w,i,j,k,n;
+   DOUBLE HR, r2, dr[3] = {0,0,0};
+   DOUBLE CM12[3] = {0,0,0};
+   DOUBLE rho2;
+   int HD_position;
+-  static int wait = 1;
++  static int wait = 1;*/
+ 
+   //HD.times_measured += Nwalkers;
+ 
+@@ -1190,16 +1760,14 @@ void MeasureHyperradiusDistribution(void) {
+ /**************************** radial distribution *****************************/
+ void MeasureRadialDistribution(void) {
+   int w;
+-  static int i=0;
+   static int first_time = ON;
+ 
+   //if(++i != Nmeasure) return;
+ 
+   if(first_time == OFF && MC == DIFFUSION) SaveMeanR2DMC();
+-  i=0;
+ 
+   RD.r2recent = RD.r4 = 0.;
+-  if(measure_RDz) RDz.r2recent = RDz.r4 = 0.;
++  RDz.r2recent = RDz.r4 = 0.;
+ 
+   for(w=0; w<Nwalkers; w++) {
+     MeasureRadialDistributionWalker(&W[w]);
+@@ -1211,14 +1779,12 @@ void MeasureRadialDistribution(void) {
+   //RD.r4 = Sqrt(RD.r4);
+   RD.r4 = RD.r4 / (DOUBLE) (Nwalkers * N);
+ 
+-  if(measure_RDz) {
+   RDz.r2recent = RDz.r2recent / (DOUBLE) (Nwalkers * N);
+   //RDz.r4 = RDz.r4 / (DOUBLE) (Nwalkers * N) - RDz.r2recent*RDz.r2recent;
+   RDz.r4 = RDz.r4 / (DOUBLE) (Nwalkers * N);
+   //RDz.r2recent = Sqrt(RDz.r2recent);
+   //RDz.r4 = Sqrt(RDz.r4);
+ }
+-}
+ 
+ /**************************** radial distribution walker **********************/
+ void MeasureRadialDistributionWalker(struct Walker *W) {
+@@ -1294,23 +1860,21 @@ void MeasureRadialDistributionWalker(struct Walker *W) {
+     r = Sqrt(r2);
+ 
+ #ifndef BC_SPHERE // on a sphere measure CM r2
+-#pragma omp atomic
+-    RD.r2 += r2;
+-#pragma omp atomic
+-    RD.r4 += r2*r2;
+-#pragma omp atomic
+-    RD.r2recent += r2;
+     R2 += r2;
+     R4 += r2*r2;
+ #endif
+ 
+ #ifdef BC_ABSENT // trap
++#ifdef TRIAL_1D
+     if(fabs(W->z[i]) < RD.width) {
++#else
++    if(r < RD.width) {
++#endif
+ #else // hom. system
+     if(r < RD.width) {
+ #endif
+       n = (int) (r/RD.step);
+-      if(n<RD.size) {
++      if(n >= 0 && n < RD.size) {
+ #pragma omp atomic
+         RD.N[n]++;
+         if(MC == DIFFUSION) W->RD[W->RD_position][n]++; // pure estimator
+@@ -1339,12 +1903,22 @@ void MeasureRadialDistributionWalker(struct Walker *W) {
+       //RDz.r2recent += z2;
+       //RDz.r4 += z2*z2;
+       n = (int) (Sqrt(z2)/RDz.step);
+-      if(n<RDz.size) {
++      if(n >= 0 && n < RDz.size) {
+ #pragma omp atomic
+         RDz.N[n]++;
+         if(MC == DIFFUSION) W->RDz[W->RD_position][n]++; // pure estimator
+       }
+     }
++  }
++
++#ifndef BC_SPHERE // on a sphere measure CM r2
++#pragma omp atomic
++  RD.r2 += R2;
++#pragma omp atomic
++  RD.r4 += R4;
++#pragma omp atomic
++  RD.r2recent += R2;
++#endif
+ 
+ #pragma omp atomic
+   RDz.r2 += Z2;
+@@ -1357,7 +1931,6 @@ void MeasureRadialDistributionWalker(struct Walker *W) {
+ #pragma omp atomic
+   RDz.r4 += Z4;
+ #endif
+-  }
+ 
+ #ifdef BC_SPHERE // on a sphere calculate mean square CM size
+   r2 = xCM*xCM + yCM*yCM + zCM*zCM;
+@@ -1378,7 +1951,7 @@ void MeasureRadialDistributionWalker(struct Walker *W) {
+       nx = (int) (W->x[i]/RD_MATRIX.step_x);
+       ny = (int) (W->y[i]/RD_MATRIX.step_y);
+ 
+-      if(nx<gridRDx && ny<gridRDy) {
++      if(nx >= 0 && nx < gridRDx && ny >= 0 && ny < gridRDy) {
+ #pragma omp atomic
+         RD_MATRIX.N[nx][ny]++;
+ #pragma omp atomic
+@@ -1455,11 +2028,14 @@ int MeasureOBDM(int w) {
+   int McMillan_spin = 0; // type of the particle to move
+   DOUBLE *u_ij, *u_mi; // define locally for parallelization
+   DOUBLE u_m;
+-  int sign_u_m;
+   DOUBLE xm = 0.;
+   DOUBLE ym = 0.;
+   DOUBLE zm = 0.;
+   DOUBLE u, r, r2, dr[3] = {0,0,0};
++  (void)McMillan_spin;
++  (void)xm;
++  (void)ym;
++  (void)zm;
+ #ifdef ONE_BODY_TRIAL_TERMS
+   DOUBLE U_one_body_old = 0;
+   DOUBLE U_one_body_new = 0;
+@@ -1568,7 +2144,6 @@ int MeasureOBDM(int w) {
+     CaseZ(zm = Random()*L);
+ #endif
+     u_m = 0;
+-    sign_u_m = 1;
+ 
+     //#ifdef ONE_BODY_TRIAL_TERMS // effect of the external field, in general can depend on index
+     //      u_m += OneBodyU(xm, ym, zm);
+@@ -1822,8 +2397,11 @@ int MeasureOBDMfromU(void) {
+ }
+ 
+ int MeasureOBDMfromUWalker(int w) {
+-  int i,j,m,n,sign_displacement;
+-  DOUBLE u_old, u_new, u;
++  int i,m,n,sign_displacement;
++#if defined(OBDM_FERMIONS) || defined(TRIAL_1D)
++  int j;
++#endif
++  DOUBLE u_old, u;
+   DOUBLE r;
+ #ifdef HARD_SPHERE_HYPERRADIUS
+   int overlap;
+@@ -2077,6 +2655,7 @@ int MeasureOBDMpure(void) {
+ int MeasureOBDMorbital(void) {
+   int r_3D = OFF; // distance r in (x,y,z), otherwize in (x,y)
+   int zm_same_as_z = ON; // keep z'=z, otherwise integrate over z and z'
++  (void)zm_same_as_z;
+ #ifdef BC_Q2D
+   DOUBLE Lintz = 3.; // integration [-Lintz, Lintz]
+   //DOUBLE dummy, sigma = 0.5;
+@@ -2352,7 +2931,6 @@ int PermutationParity(DOUBLE *r) {
+ void MeasureOBDMMatrix(void) {
+   int w,i,j,m,n1,n2;
+   DOUBLE u_m;
+-  int sign_u_m;
+   DOUBLE xm, ym, zm;
+   DOUBLE u, r2, dr[3] = {0,0,0};
+ #ifdef OBDM_FERMIONS
+@@ -2405,7 +2983,6 @@ void MeasureOBDMMatrix(void) {
+       else
+         zm = OBDM_MATRIX.min + (DOUBLE)m *OBDM_MATRIX.step;
+ 
+-      sign_u_m = 1;
+       u_m = OneBodyU(xm, ym, zm, 0, w);
+ 
+       // fill u_m and u_im
+@@ -2743,8 +3320,8 @@ int MeasureTBDMfromU(void) {
+ int MeasureTBDMfromUWalker(int w) {
+   int i,j,m,n;
+   int sign_displacement;
+-  DOUBLE u_old, u_new, u;
+-  DOUBLE dr[3],r2,r;
++  DOUBLE u_old, u;
++  DOUBLE r;
+ #ifdef HARD_SPHERE_HYPERRADIUS
+   int overlap;
+ #endif
+@@ -3002,9 +3579,9 @@ void EmptyDistributionArrays(void) {
+ void MeasureStaticStructureFactor(int w) {
+   int i,n;
+   DOUBLE cosF, sinF;
+-//#ifdef SPINFULL
++#ifdef SPINFULL
+   DOUBLE sinF1, cosF1, sinF2, cosF2;
+-//#endif
++#endif
+   DOUBLE Sk_contr;
+   int Sk_position;
+ #ifdef TRIAL_1D
+@@ -3067,7 +3644,9 @@ void MeasureStaticStructureFactor(int w) {
+ #else // 2D and 3D cases
+   for(nk=0; nk<Sk.size; nk++) {
+     sinF = cosF = 0.;
++#ifdef SPINFULL
+     cosF1 = cosF2 = sinF1 = sinF2 = 0.; //????
++#endif
+ 
+     k1 = Sk.kx[nk];
+     k2 = Sk.ky[nk];
+@@ -3224,14 +3803,11 @@ void MeasureOrderParameter(void) {
+ /****************************** Initialize Form Factor ************************/
+ void InitializeFormFactor(void) {
+ #ifdef TRIAL_1D
+-  DOUBLE dk_min;
+-
+ #ifdef BC_ABSENT // trap
+-  dk_min = 0.;
+-
+   Message("  Form factor spacing: SKT_dk = %lf\n", SKT_dk);
+   Message("  range covered %lf<k<%lf\n", SKT_dk, SKT_dk*(DOUBLE)(gridSKT_k));
+ #else // hom. system
++  DOUBLE dk_min;
+   if(SKT_dk == 0) { // in units of pi*n
+     SKT_dk = 2./(DOUBLE)gridSKT_k; // 0<k<2pi
+   }
+@@ -3265,12 +3841,16 @@ void MeasureFormFactor(int w) {
+   //static int index_of_current_position = -1;
+   int index_displaced;
+ #ifndef TRIAL_1D //2D,3D
++#ifndef MEASURE_FORM_FACTOR_FOR_SUM_RULES
+   DOUBLE k1,k2,k3;
++#endif
+ #else //1D
+-  DOUBLE sign,kF,dk_min,k1;
+-  int j;
+-
+-  kF = PI*n;
++#ifndef MEASURE_FORM_FACTOR_FOR_SUM_RULES
++  DOUBLE k1;
++#ifndef BC_ABSENT
++  DOUBLE kF = PI*n;
++#endif
++#endif
+ #endif
+ 
+   if(MC != DIFFUSION) return;
+@@ -3280,7 +3860,7 @@ void MeasureFormFactor(int w) {
+ 
+   for(k=0; k<gridSKT_k; k++) {
+     rhoIm = rhoRe = 0.;
+-#ifdef BC_ABSENT
++#if !defined(MEASURE_FORM_FACTOR_FOR_SUM_RULES) && defined(BC_ABSENT)
+     DOUBLE r2accum = 0.;
+ #endif
+     for(i=0; i<N; i++) {
+@@ -3380,7 +3960,7 @@ void MeasureFormFactor(int w) {
+ #endif*/
+ 
+   if(W[w].times_measured>=gridSKT_t) {
+-    int index_oldest = (W[w].Sk_tau_position + 1) % gridSKT_t;
++    //int index_oldest = (W[w].Sk_tau_position + 1) % gridSKT_t;
+     for(i=0; i<gridSKT_t; i++) {
+       for(k=0; k<gridSKT_k; k++) {
+         index_displaced = W[w].Sk_tau_position - i; // mixed
+@@ -3515,7 +4095,6 @@ void MeasureLindemannRatio(void) {
+ /****************** Measure Wave Function Projection ***************************/
+ void MeasureWaveFunctionProjection(void) {
+   static int first_time = ON;
+-  static double k;
+   double dr[3] = {0,0,0};
+   double r2,r;
+   double psi1, psi2;
+@@ -3524,7 +4103,6 @@ void MeasureWaveFunctionProjection(void) {
+ 
+   if(first_time == ON) {
+     Warning("  Measuring reweighting, instead of energy projection <psi_1|psi_2> is saved\n");
+-    k = PI / L;
+   }
+ 
+   ratio = norm = 0.;
+@@ -3729,9 +4307,10 @@ void MeasureEffectivePotential(void) {
+ 
+ /************************** Measure Pure Potential Energy *********************/
+ void MeasurePurePotentialEnergy(void) {
+-  int w,i;
++  int w;
++  unsigned long int i;
+   static int pure_position = 0;
+-  static int wait = 1;
++  static unsigned long int wait = 1;
+   int inew, iold;
+ 
+   for(w=0; w<Nwalkers; w++) {
+@@ -3740,8 +4319,8 @@ void MeasurePurePotentialEnergy(void) {
+     if(!wait) {
+       inew = pure_position;
+       for(i=0; i<Epot_pure.size; i++) { // loop over time
+-        iold = inew - i; // position of a previous measurement
+-        if(iold<0) iold += Epot_pure.size; // check bounds
++        iold = inew - (int)i; // position of a previous measurement
++        if(iold<0) iold += (int)Epot_pure.size; // check bounds
+ 
+         Epot_pure.f[i] += W[w].Epot_pure[iold];
+       }
+@@ -3787,7 +4366,6 @@ void MeasureHessianMatrix(void) {
+   DOUBLE V_plus_dxi_minus_dxj;
+   DOUBLE V_minus_dxi_plus_dxj;
+   DOUBLE V_minus_dxi_minus_dxj;
+-  DOUBLE xi,yi,zi,xj,yj,zj;
+   DOUBLE dx;
+   DOUBLE *r, **FirstDerivative, **Hessian;
+ 
+@@ -3842,7 +4420,7 @@ void MeasureHessianMatrix(void) {
+ // F = (\nabla \Psi) / \Psi
+ // f"/f = u" + (u')^2
+ DOUBLE MeasureKineticEnergyNumerically(struct Walker *walker) {
+-  int i, j;
++  int i;
+ 
+   DOUBLE epsilon, epsilon2; // accuracy
+   DOUBLE coord_store; // store coordinates
+diff --git a/quantities.h b/quantities.h
+index f9fee01..cb4f719 100755
+--- a/quantities.h
++++ b/quantities.h
+@@ -33,6 +33,9 @@
+ #endif
+ 
+ DOUBLE Energy(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext);
++DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext,
++                          int do_rad, int do_worm_perm, int do_worm_sf);
++extern DOUBLE Ekin_prim; // Primitive kinetic energy estimator (Feynman-Barker formula)
+ DOUBLE WalkerEnergy(struct Walker *walker, DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *EFF, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext);
+ DOUBLE WalkerEnergy0(struct Walker *W);
+ DOUBLE Vext(DOUBLE x, DOUBLE y, DOUBLE z);
+diff --git a/randnorm.c b/randnorm.c
+index 0400faa..481ac8e 100755
+--- a/randnorm.c
++++ b/randnorm.c
+@@ -11,12 +11,11 @@
+ #include "parallel.h"
+ #endif
+ 
+-long int rand_seed = 1023;
++long int rand_seed = -1023;
+ 
+ #ifdef _OPENMP
+ //long int rand_seed_parallel[OPENMP_MAX_NPROC];
+ //#define rand_seed_parallel_length 2048 // number of elements
+-int rand_seed_parallel_length = 2048;
+ long rand_seed_parallel[] = {101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 
+ 281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421, 431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487, 491, 499, 503, 509, 521, 523, 
+ 541, 547, 557, 563, 569, 571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631, 641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701, 709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773, 787, 797, 
+@@ -47,7 +46,7 @@ long rand_seed_parallel[] = {101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 1
+ 7351, 7369, 7393, 7411, 7417, 7433, 7451, 7457, 7459, 7477, 7481, 7487, 7489, 7499, 7507, 7517, 7523, 7529, 7537, 7541, 7547, 7549, 7559, 7561, 7573, 7577, 7583, 7589, 7591, 7603, 7607, 7621, 7639, 
+ 7643, 7649, 7669, 7673, 7681, 7687, 7691, 7699, 7703, 7717, 7723, 7727, 7741, 7753, 7757, 7759, 7789, 7793, 7817, 7823, 7829, 7841, 7853, 7867, 7873, 7877, 7879, 7883, 7901, 7907, 7919, 7927, 7933, 
+ 7937, 7949, 7951, 7963, 7993, 8009, 8011, 8017, 8039, 8053, 8059, 8069, 8081, 8087, 8089, 8093, 8101, 8111, 8117, 8123, 8147, 8161, 8167, 8171, 8179, 8191, 8209, 8219, 8221, 8231, 8233, 8237, 8243, 
+-.8263, 8269, 8273, 8287, 8291, 8293, 8297, 8311, 8317, 8329, 8353, 8363, 8369, 8377, 8387, 8389, 8419, 8423, 8429, 8431, 8443, 8447, 8461, 8467, 8501, 8513, 8521, 8527, 8537, 8539, 8543, 8563, 8573, 
++8263, 8269, 8273, 8287, 8291, 8293, 8297, 8311, 8317, 8329, 8353, 8363, 8369, 8377, 8387, 8389, 8419, 8423, 8429, 8431, 8443, 8447, 8461, 8467, 8501, 8513, 8521, 8527, 8537, 8539, 8543, 8563, 8573, 
+ 8581, 8597, 8599, 8609, 8623, 8627, 8629, 8641, 8647, 8663, 8669, 8677, 8681, 8689, 8693, 8699, 8707, 8713, 8719, 8731, 8737, 8741, 8747, 8753, 8761, 8779, 8783, 8803, 8807, 8819, 8821, 8831, 8837, 
+ 8839, 8849, 8861, 8863, 8867, 8887, 8893, 8923, 8929, 8933, 8941, 8951, 8963, 8969, 8971, 8999, 9001, 9007, 9011, 9013, 9029, 9041, 9043, 9049, 9059, 9067, 9091, 9103, 9109, 9127, 9133, 9137, 9151, 
+ 9157, 9161, 9173, 9181, 9187, 9199, 9203, 9209, 9221, 9227, 9239, 9241, 9257, 9277, 9281, 9283, 9293, 9311, 9319, 9323, 9337, 9341, 9343, 9349, 9371, 9377, 9391, 9397, 9403, 9413, 9419, 9421, 9431, 
+@@ -82,6 +81,7 @@ long rand_seed_parallel[] = {101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 1
+ 17293, 17299, 17317, 17321, 17327, 17333, 17341, 17351, 17359, 17377, 17383, 17387, 17389, 17393, 17401, 17417, 17419, 17431, 17443, 17449, 17467, 17471, 17477, 17483, 17489, 17491, 17497, 17509, 17519, 
+ 17539, 17551, 17569, 17573, 17579, 17581, 17597, 17599, 17609, 17623, 17627, 17657, 17659, 17669, 17681, 17683, 17707, 17713, 17729, 17737, 17747, 17749, 17761, 17783, 17789, 17791, 17807, 17827, 17837, 
+ 17839, 17851, 17863, 17881, 17891, 17903, 17909, 17911, 17921, 17923, 17929, 17939, 17957, 17959, 17971, 17977, 17981, 17987, 17989, 18013, 18041, 18043, 18047, 18049, 18059, 18061, 18077, 18089};
++int rand_seed_parallel_length = (int)(sizeof(rand_seed_parallel) / sizeof(rand_seed_parallel[0]));
+ #endif
+ 
+ 
+@@ -186,8 +186,9 @@ double genrand(void) {
+ /*********************** Initialize random generator **************************/
+ void RandInit(void) {
+ #ifdef USE_RAN2_GENERATOR
+-  rand_seed = 1023;
+-  Message(" Ran2() random number generator started with seed %i\n", rand_seed);
++  rand_seed = (RAN2_SEED > 0) ? -(long int)RAN2_SEED : ((RAN2_SEED < 0) ? (long int)RAN2_SEED : -1023L);
++  Message(" Ran2() random number generator started with seed %li\n", rand_seed);
++  (void)ran2(&rand_seed);
+ #else 
+   srand((unsigned)time(NULL));
+   Message(" System random number generator is used\n");
+@@ -211,7 +212,7 @@ void RandomNormal(DOUBLE *x1, DOUBLE *x2, const DOUBLE dummy, const DOUBLE sigma
+   //  //randomize();
+   //  first_time = OFF;
+   //}
+-  while(S>=1.) {
++  while(S>=1. || S<=0.) {
+     U1 = Random();
+     U2 = Random();
+ 
+@@ -233,6 +234,12 @@ void RandomNormal(DOUBLE *x1, DOUBLE *x2, const DOUBLE dummy, const DOUBLE sigma
+ #ifdef TRIAL_3D
+ // return (x,y,z)
+ void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const DOUBLE sigma) {
++#ifdef _OPENMP
++  DOUBLE unused;
++
++  RandomNormal(x1, x2, dummy, sigma);
++  RandomNormal(x3, &unused, dummy, sigma);
++#else
+   static int empty = ON;
+   static DOUBLE x;
+ 
+@@ -255,6 +262,7 @@ void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const
+ 
+   *x2 = R*Cos(phi);
+   *x3 = R*Sin(phi);
++#endif
+ }
+ #endif
+ 
+@@ -324,13 +332,14 @@ DOUBLE ran2(long *idum) {
+    static long idum2=123456789;
+    static long iy=0; 
+    static long iv[NTAB];
++   static int initialized=0;
+    DOUBLE temp;
+ 
+-   if (*idum <= 0) {
+-      if (-(*idum) < 1) {
++   if (*idum <= 0 || !initialized) {
++      if (*idum == 0) {
+          *idum=1;
+       }
+-      else {
++      else if (*idum < 0) {
+          *idum=-(*idum);
+       } /* if */
+       idum2=(*idum);
+@@ -345,6 +354,7 @@ DOUBLE ran2(long *idum) {
+          } /* if */
+       } /* for j */
+       iy=iv[0];
++      initialized=1;
+    } /* if */
+    k=(*idum)/IQ1;
+    *idum=IA1*(*idum-k*IQ1)-k*IR1;
+@@ -373,54 +383,70 @@ DOUBLE ran2(long *idum) {
+ } /* ran2 */
+ 
+ /**************************** Ran2 parallel **********************************/
++typedef struct {
++   long idum;
++   long idum2;
++   long iy;
++   int initialized;
++   long iv[NTAB];
++} Ran2ThreadStateCore;
++
++typedef struct {
++   Ran2ThreadStateCore core;
++   char cache_pad[64 - (sizeof(Ran2ThreadStateCore) % 64)];
++} Ran2ThreadState;
++
++static Ran2ThreadState ran2_state_parallel[OPENMP_MAX_NPROC];
++
+ DOUBLE ran2parallel(long *idum) {
+    int j;
+    long k;
+-   static long idum2_parallel[OPENMP_MAX_NPROC]={123456789};
+-   static long iy_parallel[OPENMP_MAX_NPROC]={0}; 
+-   static long iv_parallel[OPENMP_MAX_NPROC][NTAB];
+    DOUBLE temp;
+-   int myid;
++   int myid = omp_get_thread_num();
++   Ran2ThreadStateCore *st = &ran2_state_parallel[myid].core;
+ 
+-   myid = omp_get_thread_num();
+-
+-   if (*idum <= 0) {
+-      if (-(*idum) < 1) {
+-         *idum=1;
++   if (*idum <= 0 || !st->initialized) {
++      long seed = *idum;
++      if (seed == 0) {
++         seed = 1;
+       }
+-      else {
+-         *idum=-(*idum);
++      else if (seed < 0) {
++         seed = -seed;
+       } /* if */
+-      idum2_parallel[myid]=(*idum);
++      st->idum = seed;
++      st->idum2 = seed;
+       for (j=NTAB+7; j>=0; j--) {
+-         k=(*idum)/IQ1;
+-         *idum=IA1*(*idum-k*IQ1)-k*IR1;
+-         if (*idum < 0) {
+-            *idum += IM1;
++         k=st->idum/IQ1;
++         st->idum=IA1*(st->idum-k*IQ1)-k*IR1;
++         if (st->idum < 0) {
++            st->idum += IM1;
+          } /* if */
+          if (j < NTAB) {
+-            iv_parallel[myid][j]=*idum;
++            st->iv[j]=st->idum;
+          } /* if */
+       } /* for j */
+-      iy_parallel[myid]=iv_parallel[myid][0];
++      st->iy=st->iv[0];
++      st->initialized=1;
++      /* Clear negative reseed marker once so hot calls do not write to shared rand_seed_parallel[] */
++      if (*idum <= 0) *idum = 1;
+    } /* if */
+-   k=(*idum)/IQ1;
+-   *idum=IA1*(*idum-k*IQ1)-k*IR1;
+-   if (*idum < 0) {
+-      *idum += IM1;
++   k=st->idum/IQ1;
++   st->idum=IA1*(st->idum-k*IQ1)-k*IR1;
++   if (st->idum < 0) {
++      st->idum += IM1;
+    } /* if */
+-   k=idum2_parallel[myid]/IQ2;
+-   idum2_parallel[myid]=IA2*(idum2_parallel[myid]-k*IQ2)-k*IR2;
+-   if (idum2_parallel[myid] < 0) {
+-      idum2_parallel[myid] += IM2;
++   k=st->idum2/IQ2;
++   st->idum2=IA2*(st->idum2-k*IQ2)-k*IR2;
++   if (st->idum2 < 0) {
++      st->idum2 += IM2;
+    } /* if */
+-   j=iy_parallel[myid]/NDIV;
+-   iy_parallel[myid]=iv_parallel[myid][j]-idum2_parallel[myid];
+-   iv_parallel[myid][j] = *idum;
+-   if (iy_parallel[myid] < 1) {
+-      iy_parallel[myid] += IMM1;
++   j=st->iy/NDIV;
++   st->iy=st->iv[j]-st->idum2;
++   st->iv[j] = st->idum;
++   if (st->iy < 1) {
++      st->iy += IMM1;
+    } /* if */
+-   temp=AM*(DOUBLE)(iy_parallel[myid]);
++   temp=AM*(DOUBLE)(st->iy);
+    if (temp > RNMX) {
+       return(RNMX);
+    }
+diff --git a/rw.c b/rw.c
+index 61888bc..6e5bb36 100755
+--- a/rw.c
++++ b/rw.c
+@@ -1,6 +1,7 @@
+ /*rw.c*/
+ 
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include "rw.h"
+ #include "main.h"
+@@ -19,8 +20,8 @@
+ #  include "parallel.h"
+ #endif
+ 
+-#define CHECK(text, type, address) {if(strcmp(ch,text)==0) {    fscanf(in, type, address); Message("\n  %s" type, text, *address);    }  }
+-#define CHECKs(text, type, address) {if(strcmp(ch,text)==0) {    fscanf(in, type, address);      Message("\n  %s" type, text, address);    }  }
++#define CHECK(text, type, address) { if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { Message("\n  %s" type, text, *address); } continue; } }
++#define CHECKs(text, type, address) { if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { Message("\n  %s%s", text, address); } continue; } }
+ 
+ /******************************** Load Config ******************************/
+ int LoadParameters(void) {
+@@ -48,7 +49,7 @@ int LoadParameters(void) {
+   RD_MATRIX.maxx = RD_MATRIX.maxy = 0.;
+   Dpar = (DOUBLE) DIMENSION;
+ 
+-  while(fscanf(in, "%s\n", ch) != EOF) {
++  while(fscanf(in, "%511s", ch) == 1) {
+     CHECK("MC=","%i", &MC);
+     CHECK("SmartMC=","%i", &SmartMC);
+     CHECK("N=","%i", &N);
+@@ -79,24 +80,24 @@ int LoadParameters(void) {
+     CHECK("Apar12=", "%" LF "", &Apar12);
+     CHECK("Bpar12=", "%" LF "", &Bpar12);
+     CHECK("Cpar12=", "%" LF "", &Cpar12);
+-    CHECKs("file_particles=", "%s", file_particles);
+-    CHECKs("file_wf=", "%s", file_wf);
+-    CHECKs("file_wf1b=", "%s", file_wf1b);
+-    CHECKs("file_energy=", "%s", file_energy);
+-    CHECKs("file_OBDM=", "%s", file_OBDM);
+-    CHECKs("file_OBDM_MATRIX=", "%s", file_OBDM_MATRIX);
+-    CHECKs("file_PD=", "%s", file_PD);
+-    CHECKs("file_PD_pure=", "%s", file_PD_pure);
+-    CHECKs("file_RD=", "%s", file_RD);
+-    CHECKs("file_PDz=", "%s", file_PDz);
+-    CHECKs("file_RDz=", "%s", file_RDz);
+-    CHECKs("file_R2=", "%s", file_R2);
+-    CHECKs("file_z2=", "%s", file_z2);
+-    CHECKs("file_R2_pure=", "%s", file_R2_pure);
+-    CHECKs("file_z2_pure=", "%s", file_z2_pure);
+-    CHECKs("file_Sk=", "%s", file_Sk);
+-    CHECKs("file_Sk_pure=", "%s", file_Sk_pure);
+-    CHECKs("file_SD=", "%s", file_SD);
++    CHECKs("file_particles=", "%24s", file_particles);
++    CHECKs("file_wf=", "%24s", file_wf);
++    CHECKs("file_wf1b=", "%24s", file_wf1b);
++    CHECKs("file_energy=", "%24s", file_energy);
++    CHECKs("file_OBDM=", "%24s", file_OBDM);
++    CHECKs("file_OBDM_MATRIX=", "%24s", file_OBDM_MATRIX);
++    CHECKs("file_PD=", "%24s", file_PD);
++    CHECKs("file_PD_pure=", "%24s", file_PD_pure);
++    CHECKs("file_RD=", "%24s", file_RD);
++    CHECKs("file_PDz=", "%24s", file_PDz);
++    CHECKs("file_RDz=", "%24s", file_RDz);
++    CHECKs("file_R2=", "%24s", file_R2);
++    CHECKs("file_z2=", "%24s", file_z2);
++    CHECKs("file_R2_pure=", "%24s", file_R2_pure);
++    CHECKs("file_z2_pure=", "%24s", file_z2_pure);
++    CHECKs("file_Sk=", "%24s", file_Sk);
++    CHECKs("file_Sk_pure=", "%24s", file_Sk_pure);
++    CHECKs("file_SD=", "%24s", file_SD);
+     CHECK("verbosity=", "%i", &verbosity);
+     CHECK("Nmeasure=", "%li", &Nmeasure);
+     CHECK("grid_trial=", "%i", &grid_trial);
+@@ -261,6 +262,14 @@ int LoadParameters(void) {
+     CHECK("sum_of_two_wavefunctions_parameter2=", "%" LF "", &sum_of_two_wavefunctions_parameter2);
+     CHECK("sum_of_two_wavefunctions_alpha=", "%" LF "", &sum_of_two_wavefunctions_alpha);
+     CHECK("numeric_derivative_dr=", "%" LF "", &numeric_derivative_dr);
++    CHECK("save_energy_iter=", "%i", &save_energy_iter);
++#ifdef WORM_ALGORITHM
++    CHECK("worm_C=", "%" LF "", &worm_C);
++    CHECK("worm_swap=", "%i", &worm_swap_enabled);
++    CHECK("worm_save_snapshots=", "%i", &worm_save_snapshots);
++    CHECK("worm_obdm_max=", "%" LF "", &worm_obdm_max);
++    CHECK("worm_obdm_grid=", "%i", &worm_obdm_grid);
++#endif
+   }
+ 
+   a2 = a*a;
+@@ -672,17 +681,27 @@ int LoadParticleCoordinates(void) {
+   FILE *in;
+   int w, i;
+   DOUBLE Ew;
++  char particles_path[512];
+ 
+   if(verbosity) Warning("Loading walker coordinates ...\n  ");
+ 
+-  in = fopen(INPATH "in3Dprev.in", "r");
++  if(file_particles[0] == '/' || strncmp(file_particles, "./", 2) == 0) {
++    snprintf(particles_path, sizeof(particles_path), "%s", file_particles);
++  }
++  else {
++    snprintf(particles_path, sizeof(particles_path), "%s%s", INPATH, file_particles);
++  }
++  in = fopen(particles_path, "r");
+   if(in == NULL) {
+     perror("\nError:");
+-    Error("\ncan't read %s", file_particles);
++    Error("\ncan't read %s", particles_path);
+   }
+ 
+   // Define number of walkers
+-  fscanf(in, "%i\n", &Nwalkers);
++  if(fscanf(in, "%i\n", &Nwalkers) != 1 || Nwalkers < 1) {
++    fclose(in);
++    Error("Invalid walker count in %s", particles_path);
++  }
+   if(Nwalkers>NwalkersMax) {
+     Warning("  Increasing number of maximal walkers in order to be able to load saved coordinates! %i -> %i\n", NwalkersMax, Nwalkers);
+     NwalkersMax = Nwalkers;
+@@ -692,7 +711,10 @@ int LoadParticleCoordinates(void) {
+ 
+   E = 0.;
+   for(w=0; w<Nwalkers; w++) {
+-    fscanf(in, "%" LF "\n", &Ew);
++    if(fscanf(in, "%" LF "\n", &Ew) != 1) {
++      fclose(in);
++      Error("Unexpected EOF reading energy for walker %i in %s", w + 1, particles_path);
++    }
+ 
+ #ifdef RESCALE_COORDINATES_TO_OSC_UNITS // rescale to oscillator units
+     Ew /= (2.*a*a);
+@@ -701,7 +723,10 @@ int LoadParticleCoordinates(void) {
+     W[w].E = Ew;
+     E += Ew;
+     for(i=0; i<N; i++) {
+-      fscanf(in, "%" LF " %" LF " %" LF  "\n", &W[w].x[i], &W[w].y[i], &W[w].z[i]);
++      if(fscanf(in, "%" LF " %" LF " %" LF  "\n", &W[w].x[i], &W[w].y[i], &W[w].z[i]) != 3) {
++        fclose(in);
++        Error("Unexpected EOF reading coordinates (walker %i, particle %i) in %s", w + 1, i + 1, particles_path);
++      }
+ 
+ #ifdef RESCALE_COORDINATES_TO_OSC_UNITS // Coordinates are stored in scattering length distances
+       W[w].x[i] *= a;
+@@ -804,7 +829,7 @@ int SaveCoordinates(char *file_particles) {
+   FILE *out;
+   int w, i;
+   static int times_saved = 0;
+-  char filename[20];
++  char filename[64];
+ #ifdef SPINFULL
+   FILE *file_spin, *file_coord_spin;
+ #endif
+@@ -816,7 +841,7 @@ int SaveCoordinates(char *file_particles) {
+   if(file_particles_append<2)
+     out = fopen(file_particles, file_particles_append?"a":"w");
+   else {
+-    sprintf(filename, "in3Dprev.%i", times_saved++);
++    snprintf(filename, sizeof(filename), "in3Dprev.%i", times_saved++);
+     out = fopen(filename, "w");
+   }
+ 
+@@ -946,6 +971,78 @@ int SaveEnergyCls(DOUBLE E) {
+   return 0;
+ }
+ 
++/******************************** Save Energy PIMC **************************/
++static FILE *pimc_energy_out = NULL;
++static int pimc_energy_initialized = OFF;
++static int pimc_energy_atexit_registered = OFF;
++
++void FlushEnergyPIMC(void) {
++  if(pimc_energy_out != NULL) {
++    fflush(pimc_energy_out);
++  }
++}
++
++void CloseEnergyPIMC(void) {
++  if(pimc_energy_out != NULL) {
++    fclose(pimc_energy_out);
++    pimc_energy_out = NULL;
++  }
++}
++
++int SaveEnergyPIMC(DOUBLE E, DOUBLE Epot, DOUBLE Ekin, DOUBLE Ekin_prim) {
++  char header[128];
++  const char *header_text = "# Etot Epot Ekin Ekin_prim";
++
++  if(!save_energy_iter) return 0;
++
++  if(!pimc_energy_initialized) {
++    pimc_energy_initialized = ON;
++    if(file_append) pimc_energy_out = fopen(file_energy, "a+");
++    else pimc_energy_out = fopen(file_energy, "w");
++    if(pimc_energy_out == NULL) {
++      perror("\nError:");
++      Warning("can't write to energy file %s\n", file_energy);
++      return 1;
++    }
++
++    if(file_append) {
++      if(fseek(pimc_energy_out, 0, SEEK_END) != 0) {
++        CloseEnergyPIMC();
++        Warning("can't seek energy file %s\n", file_energy);
++        return 1;
++      }
++      if(ftell(pimc_energy_out) == 0) {
++        fprintf(pimc_energy_out, "%s\n", header_text);
++      }
++      else {
++        rewind(pimc_energy_out);
++        if(fgets(header, sizeof(header), pimc_energy_out) == NULL ||
++           strncmp(header, header_text, strlen(header_text)) != 0 ||
++           fseek(pimc_energy_out, 0, SEEK_END) != 0) {
++          CloseEnergyPIMC();
++          Warning("can't append PIMC columns to incompatible energy file %s\n", file_energy);
++          return 1;
++        }
++      }
++    }
++    else {
++      fprintf(pimc_energy_out, "%s\n", header_text);
++    }
++
++    setvbuf(pimc_energy_out, NULL, _IOFBF, 65536);
++    if(!pimc_energy_atexit_registered) {
++      atexit(CloseEnergyPIMC);
++      pimc_energy_atexit_registered = ON;
++    }
++  }
++
++  if(pimc_energy_out == NULL) return 1;
++
++  fprintf(pimc_energy_out, "%.15" LE " %.15" LE " %.15" LE " %.15" LE "\n",
++          E*energy_unit, Epot*energy_unit, Ekin*energy_unit, Ekin_prim*energy_unit);
++  return 0;
++}
++
+ /******************************** Save Energy DMC ************************/
+ int SaveEnergyDMC(DOUBLE E) {
+   FILE *out;
+@@ -1283,10 +1380,24 @@ int SavePairDistribtuionR2(void) {
+ }
+ 
+ /*********************** Save Radial Distribution ****************************/
++static FILE *rd_out = NULL;
++static FILE *rd_out_pure = NULL;
++static int rd_atexit_registered = OFF;
++
++void CloseRadialDistribution(void) {
++  if(rd_out != NULL) {
++    fclose(rd_out);
++    rd_out = NULL;
++  }
++  if(rd_out_pure != NULL) {
++    fclose(rd_out_pure);
++    rd_out_pure = NULL;
++  }
++}
++
+ int SaveRadialDistribution(void) {
+   int i;
+   DOUBLE r;
+-  FILE *out, *out2 = NULL;
+   int save_pure = ON;
+   char file_name[40], file_name_pure[40];
+   DOUBLE normalization, normalization2;
+@@ -1312,12 +1423,19 @@ int SaveRadialDistribution(void) {
+   strcpy(file_name, "outrdx.dat");
+ #endif
+ 
+-  out = fopen(file_name, (initialized || file_append)?"a":"w");
+-  if(out == NULL) {
++  if(rd_out == NULL) {
++    rd_out = fopen(file_name, (initialized || file_append)?"a":"w");
++    if(rd_out == NULL) {
+       perror("\nError:");
+       Warning("can't save radial distribution function to file %s\n", file_name);
+       return 1;
+     }
++    setvbuf(rd_out, NULL, _IOFBF, 65536);
++    if(!rd_atexit_registered) {
++      atexit(CloseRadialDistribution);
++      rd_atexit_registered = ON;
++    }
++  }
+ 
+   if(MC != DIFFUSION) save_pure = OFF;
+ 
+@@ -1326,18 +1444,24 @@ int SaveRadialDistribution(void) {
+       Warning("Attempt to save pure radial distribution function without any measurement\n");
+       save_pure = OFF;
+     }
++  }
++
++  if(save_pure) {
+ #ifdef BC_ABSENT
+     strcpy(file_name_pure, file_RD_pure);
+ #else
+     strcpy(file_name_pure, "outrdxp.dat");
+ #endif
+ 
+-    out2 = fopen(file_name_pure, (initialized || file_append)?"a":"w");
+-    if(out2 == NULL) {
++    if(rd_out_pure == NULL) {
++      rd_out_pure = fopen(file_name_pure, (initialized || file_append)?"a":"w");
++      if(rd_out_pure == NULL) {
+         perror("\nError:");
+         Warning("can't save pure radial distribution function to file %s\n", file_name_pure);
+         return 1;
+       }
++      setvbuf(rd_out_pure, NULL, _IOFBF, 65536);
++    }
+   }
+ 
+ #ifdef BC_ABSENT // Save distribution in a trap
+@@ -1357,16 +1481,16 @@ int SaveRadialDistribution(void) {
+   for(i=0; i<RD.size; i++) {
+     r = RD.min + (DOUBLE) (i+0.5) * RD.step;
+ #ifdef TRIAL_1D
+-    fprintf(out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]);
+-    if(save_pure) fprintf(out2, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]);
++    fprintf(rd_out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]);
++    if(save_pure) fprintf(rd_out_pure, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]);
+ #endif
+ #ifdef TRIAL_2D
+-    fprintf(out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]/r);
+-    if(save_pure) fprintf(out2, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]/r);
++    fprintf(rd_out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]/r);
++    if(save_pure) fprintf(rd_out_pure, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]/r);
+ #endif
+ #ifdef TRIAL_3D
+-    fprintf(out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]/(r*r));
+-    if(save_pure) fprintf(out2, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]/(r*r));
++    fprintf(rd_out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]/(r*r));
++    if(save_pure) fprintf(rd_out_pure, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]/(r*r));
+ #endif
+ }
+ 
+@@ -1376,8 +1500,8 @@ int SaveRadialDistribution(void) {
+ 
+   for(i=0; i<RD.size; i++) {
+     r = RD.min + (DOUBLE) (i+0.5) * RD.step;
+-    fprintf(out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]);
+-    if(save_pure) fprintf(out2, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]);
++    fprintf(rd_out, "%" LF " %.15" LE "\n", r, normalization*(DOUBLE)RD.N[i]);
++    if(save_pure) fprintf(rd_out_pure, "%" LF " %.15" LE "\n", r, normalization2*(DOUBLE)RD_pure.N[i]);
+   }
+ #endif
+ 
+@@ -1386,8 +1510,8 @@ int SaveRadialDistribution(void) {
+     RD_pure.times_measured = 0;
+   }
+ 
+-  fclose(out);
+-  if(save_pure) fclose(out2);
++  fflush(rd_out);
++  if(save_pure && rd_out_pure != NULL) fflush(rd_out_pure);
+ 
+   initialized = ON;
+ 
+@@ -2260,15 +2384,34 @@ int SavePureZ2(DOUBLE f) {
+ 
+ /**************************** Save Mean R2 ************************************/
+ void SaveMeanR2(void) {
+-  xR2 += RD.r2recent;
+-  SaveR2(RD.r2recent/(DOUBLE)RD.times_measured, RD.r4/(DOUBLE)RD.times_measured);
++  DOUBLE r2_mean, r4_mean, z2_mean, z4_mean;
++
++  if(MC == PIMC) {
++    /* MeasureRadialDistribution() already divided r2recent and r4 by (Nwalkers * N). */
++    r2_mean = RD.r2recent;
++    r4_mean = RD.r4;
++    z2_mean = RDz.r2recent;
++    z4_mean = RDz.r4;
++  }
++  else if(Nwalkers > 0 && N > 0) {
++    DOUBLE inv_samples = 1.0 / (DOUBLE) (Nwalkers * N);
++    r2_mean = RD.r2recent * inv_samples;
++    r4_mean = RD.r4 * inv_samples;
++    z2_mean = RDz.r2recent * inv_samples;
++    z4_mean = RDz.r4 * inv_samples;
++  }
++  else {
++    r2_mean = r4_mean = z2_mean = z4_mean = 0.;
++  }
++
++  xR2 += r2_mean;
++  SaveR2(r2_mean, r4_mean);
+ 
+-  zR2 += RDz.r2recent;
+-  SaveZ2(RDz.r2recent/(DOUBLE)RDz.times_measured, RDz.r4/(DOUBLE)RDz.times_measured);
++  zR2 += z2_mean;
++  SaveZ2(z2_mean, z4_mean);
+ 
+   RD.r2recent = RD.r4 = 0.;
+   RDz.r2recent = RDz.r4 = 0.;
+-  //RD.times_measured = RDz.times_measured = 0;
+ 
+   R2times_measured++;
+ }
+@@ -3361,9 +3504,9 @@ void SaveBlockData(int block) { // save distributions
+ 
+ #ifdef MPI
+   }
+-  EmptyDistributionArrays();
+   time_done_in_parallel -= MPI_Wtime();
+ #endif
++  EmptyDistributionArrays();
+ }
+ 
+ /*********************** Save Effective Potential ****************************/
+diff --git a/rw.h b/rw.h
+index 9fdbd75..67074d2 100755
+--- a/rw.h
++++ b/rw.h
+@@ -15,6 +15,9 @@ int SaveCoordinates(char *file_particles);
+ int SaveEnergyVMC(DOUBLE E, DOUBLE EFF);
+ int SaveEnergyDMC(DOUBLE E);
+ int SaveEnergyCls(DOUBLE E);
++int SaveEnergyPIMC(DOUBLE E, DOUBLE Epot, DOUBLE Ekin, DOUBLE Ekin_prim);
++void FlushEnergyPIMC(void);
++void CloseEnergyPIMC(void);
+ int SaveOBDM(void);
+ int SaveOBDMpure(void);
+ int SaveTBDM(void);
+@@ -22,6 +25,7 @@ int SaveOBDMMatrix(void);
+ int SaveTBDMMatrix(void);
+ int SavePairDistribution(void);
+ int SaveRadialDistribution(void);
++void CloseRadialDistribution(void);
+ int SaveRadialZDistribution(void);
+ int LoadRadialZDistribution(void);
+ int SaveR2(DOUBLE f1, DOUBLE f2);
+diff --git a/utils.c b/utils.c
+index e2bd3ca..69feccd 100755
+--- a/utils.c
++++ b/utils.c
+@@ -17,32 +17,64 @@
+ #  include "parallel.h"
+ #endif
+ 
+-/************************************ Error ********************************/
+-void Error(const char * format, ...) {
+-  va_list arg;
+-  FILE *out;
+-  char text[100];
++static FILE *mc_log_file = NULL;
++static int mc_log_initialized = OFF;
++static int mc_log_atexit_registered = OFF;
+ 
++static void CloseLogFile(void) {
++  if(mc_log_file != NULL) {
++    fflush(mc_log_file);
++    fclose(mc_log_file);
++    mc_log_file = NULL;
++  }
++}
++
++static void BuildLogPath(char *path, size_t size) {
+ #ifndef MPI
+-  out = fopen(OUTPATH "MC.log","a");
++  snprintf(path, size, "%sMC.log", OUTPATH);
+ #else
+-  char num[2]=" ";
+-  num[0] = '0'+myid;
+-  strcpy(text, OUTPATH "MC");
+-  strcat(text, num);
+-  strcat(text, ".log");
+-  out = fopen(text, "a");
++  snprintf(path, size, "%sMC%d.log", OUTPATH, myid);
+ #endif
++}
++
++static void WriteToLogFile(const char *prefix, const char *text, int truncate_on_first) {
++  if(mc_log_file == NULL) {
++    char log_path[256];
++    BuildLogPath(log_path, sizeof(log_path));
++    mc_log_file = fopen(log_path, (truncate_on_first && !mc_log_initialized) ? "w" : "a");
++    if(mc_log_file != NULL) {
++      mc_log_initialized = ON;
++      if(!mc_log_atexit_registered) {
++        atexit(CloseLogFile);
++        mc_log_atexit_registered = ON;
++      }
++    }
++  }
++  if(mc_log_file != NULL) {
++    if(prefix != NULL && prefix[0] != '\0') fputs(prefix, mc_log_file);
++    fputs(text, mc_log_file);
++    fflush(mc_log_file);
++  }
++}
++
++/************************************ Error ********************************/
++void Error(const char * format, ...) {
++  va_list arg;
++  char text[2048];
+ 
+   va_start(arg, format);
+-  vsprintf(text, format, arg);
++  vsnprintf(text, sizeof(text), format, arg);
+   va_end(arg);
+ 
++#ifdef _OPENMP
++#pragma omp critical(mc_log_io)
++#endif
++  {
+     fprintf(stderr, "\nFATAL ERROR:\n");
+     fprintf(stderr, "%s\n", text);
+-
+-  fprintf(out, "\nFATAL ERROR:\n %s", text);
+-  fclose(out);
++    WriteToLogFile("\nFATAL ERROR:\n ", text, OFF);
++    CloseLogFile();
++  }
+ 
+ #ifdef MPI
+ // MPI_Finalize();
+@@ -55,23 +87,17 @@ void Error(const char * format, ...) {
+ void Warning(const char *format, ...) {
+   va_list arg;
+   static int CR = ON, x=20;
+-  FILE *out;
+-  char text[200];
+-
+-#ifndef MPI
+-  out = fopen(OUTPATH "MC.log", "a");
+-#else
+-  char num[2]=" ";
+-  num[0] = '0'+myid;
+-  strcpy(text, OUTPATH "MC");
+-  strcat(text, num);
+-  strcat(text, ".log");
+-  out = fopen(text, "a");
+-#endif
++  char text[2048];
++  size_t len;
+ 
+   va_start(arg, format);
+-  vsprintf(text, format, arg);
++  vsnprintf(text, sizeof(text), format, arg);
++  va_end(arg);
+ 
++#ifdef _OPENMP
++#pragma omp critical(mc_log_io)
++#endif
++  {
+     if(video == OFF) {
+       printf("WARNING: %s", text);
+     }
+@@ -82,9 +108,10 @@ void Warning(const char *format, ...) {
+       }
+       setcolor(LIGHTRED);
+       outtextxy(x,21,text);
+-    if(text[strlen(text)-1] != '\n') {
++      len = strlen(text);
++      if(len > 0 && text[len-1] != '\n') {
+         CR = OFF;
+-      x += strlen(text)*9;
++        x += (int)len*9;
+       }
+       else {
+         CR = ON;
+@@ -92,34 +119,25 @@ void Warning(const char *format, ...) {
+       }
+     }
+ 
+-  if(out) {
+-    fprintf(out, "WARNING: %s", text);
+-    fclose(out);
++    WriteToLogFile("WARNING: ", text, OFF);
+   }
+ }
+ 
+-/************************************** Warning ****************************/
++/************************************** Message ****************************/
+ void Message(const char * format, ...) {
+   va_list arg;
+-  static int initialized = OFF;
+   static int CR = ON, x=20;
+-  FILE *out;
+-  char text[200];
+-
+-#ifndef MPI
+-  out = fopen(OUTPATH "MC.log", initialized++?"a":"w");
+-#else
+-  char num[2]=" ";
+-  num[0] = '0'+myid;
+-  strcpy(text, OUTPATH "MC");
+-  strcat(text, num);
+-  strcat(text, ".log");
+-  out = fopen(text, initialized++?"a":"w");
+-#endif
++  char text[2048];
++  size_t len;
+ 
+   va_start(arg, format);
+-  vsprintf(text, format, arg);
++  vsnprintf(text, sizeof(text), format, arg);
++  va_end(arg);
+ 
++#ifdef _OPENMP
++#pragma omp critical(mc_log_io)
++#endif
++  {
+     if(video == OFF) {
+       printf("%s", text);
+     }
+@@ -130,9 +148,10 @@ void Message(const char * format, ...) {
+       }
+       setcolor(WHITE);
+       outtextxy(x,1,text);
+-    if(text[strlen(text)-1] != '\n') {
++      len = strlen(text);
++      if(len > 0 && text[len-1] != '\n') {
+         CR = OFF;
+-      x += strlen(text)*9;
++        x += (int)len*9;
+       }
+       else {
+         CR = ON;
+@@ -140,23 +159,22 @@ void Message(const char * format, ...) {
+       }
+     }
+ 
+-  if(out) {
+-    fprintf(out, "%s", text);
+-    fclose(out);
++    WriteToLogFile(NULL, text, ON);
+   }
+ }
+ 
+ /*************************************** Exit *******************************/
+ void Exit(int status, const char * format, ...) {
+-
+   va_list arg;
++  char text[2048];
+ 
+-  Warning(format);
+-  fprintf(stderr,"\nExit message: ");
+   va_start(arg, format);
+-  fprintf(stderr, format, arg);
++  vsnprintf(text, sizeof(text), format, arg);
+   va_end(arg);
+ 
++  Warning("%s", text);
++  fprintf(stderr, "\nExit message: %s", text);
++
+   exit(status);
+ }
+ 
+diff --git a/vmc.h b/vmc.h
+index 0e69086..71a4f1e 100755
+--- a/vmc.h
++++ b/vmc.h
+@@ -48,6 +48,9 @@ void AdjustCenterOfMassWalker(struct Walker *Walker);
+ 
+ /********************** Reduce To The Box XYZ *****************************/
+ INLINE void ReduceToTheBoxXYZ(DOUBLE *x, DOUBLE *y, DOUBLE *z) {
++  (void)x;
++  (void)y;
++  (void)z;
+ 
+ //x=x-L*int(x/L)
+ //x=x-L*int(2*x/L)
+@@ -196,6 +199,9 @@ INLINE DOUBLE FindNearestImageCenterOfMass(DOUBLE *x, DOUBLE *y, DOUBLE *z) {
+ /*************************** Find Image **************************************/
+ /* find for the particle i the image of the pair particle j within L/2 */
+ INLINE DOUBLE FindNearestImage(DOUBLE *x, DOUBLE *y, DOUBLE *z) {
++  (void)x;
++  (void)y;
++  (void)z;
+ 
+ #ifdef BC_3DPBC_CUBE // homogeneous 3D system
+ #ifdef IMAGES_FLOOR
