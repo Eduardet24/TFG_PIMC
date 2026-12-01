@@ -19,45 +19,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import linregress
 
-from pimc_common import read_cfg_value as config_value
+from pimc_common import read_cfg_value as config_value, read_pimc_observable
 
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = PROJECT_DIR / 'Resultados' / '1DArmonico'
 OUTPUT_NAME = 'convergencia_energia_potencialvsBeads.png'
 CAMPAIGN_NAME = 'lote_modos_normales_blck1000'
-
-
-def read_pimc_observable(energy_file, column=1):
-    """Estimate observable mean and standard error from production-block means."""
-    data = np.loadtxt(energy_file, comments='#', ndmin=2)
-    if isinstance(column, int) and data.shape[1] <= column:
-        return None
-    if data.shape[1] < 3:
-        return None
-
-    run_config = (energy_file.parent / 'MC.cfg').read_text(encoding='utf-8')
-    niter = int(config_value(run_config, 'Niter'))
-    nmeasure = int(config_value(run_config, 'Nmeasure'))
-    if nmeasure <= 0 or niter % nmeasure != 0:
-        raise ValueError(f'Niter/Nmeasure no válido en {energy_file.parent / "MC.cfg"}')
-    samples_per_block = niter // nmeasure
-
-    if column == 'etot_half':
-        values = 0.5 * data[:, 0]
-    else:
-        values = data[:, column]
-
-    complete_blocks = values.size // samples_per_block
-    if complete_blocks < 2 or values.size % samples_per_block:
-        raise ValueError(f'{energy_file} no contiene bloques de producción completos')
-
-    block_means = values[:complete_blocks * samples_per_block].reshape(
-        complete_blocks, samples_per_block
-    ).mean(axis=1)
-    mean = float(np.mean(block_means))
-    error = float(np.std(block_means, ddof=1) / np.sqrt(block_means.size))
-    return mean, error, complete_blocks
 
 
 def fit_and_plot(axis, n_beads, inverse_n2, values, errors, label_name, color, marker='o'):
@@ -97,6 +65,10 @@ def main():
     parser.add_argument(
         '--temperature', type=float, default=None,
         help='Temperatura T a analizar (por defecto la indicada en MC.cfg)'
+    )
+    parser.add_argument(
+        '--no-show', action='store_true',
+        help='No mostrar la ventana interactiva de matplotlib'
     )
     args = parser.parse_args()
 
@@ -231,7 +203,9 @@ def main():
     output_file = campaign_dir / out_name
     figure.savefig(output_file, dpi=300, bbox_inches='tight')
     print(f'\nFigura guardada en: {output_file}')
-    plt.show()
+    if not args.no_show:
+        plt.show()
+    plt.close(figure)
 
 
 if __name__ == '__main__':

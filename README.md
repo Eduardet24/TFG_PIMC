@@ -115,8 +115,8 @@ python3 scripts/Script_Comparacion_N_Particulas_2D.py --run --particles 5
 | :--- | :--- |
 | `Script_Lote_PIMC.py` | Automatización de barridos en $(T, N_{\text{beads}})$. |
 | `Script_Armonico1D_basico.py` | Densidad $n(x)$, residuos y energías por virial de la corrida actual. |
-| `Script_EPvsBeads` | Convergencia de $E_{\text{pot}}$ frente a $1/N_{\text{beads}}$ y extrapolación al continuo. |
-| `Script_EPvsT` | Comparación de $E_{\text{pot}}(T)$ frente a los modelos clásico y cuántico exacto. |
+| `Script_EPvsBeads.py` | Convergencia de $E_{\text{pot}}$ frente a $1/N_{\text{beads}}$ y extrapolación al continuo. |
+| `Script_EPvsT.py` | Comparación de $E_{\text{pot}}(T)$ frente a los modelos clásico y cuántico exacto. |
 | `Script_Convergencia_AR0.py` | Ajustes cuadráticos de convergencia para series `AR0` / `AR50`. |
 | `Script_Caminos_Armonico_2D.py` | Visualización de caminos cerrados y fluctuaciones del centroide en 2D. |
 | `Script_Comparacion_N_Particulas_2D.py` | Benchmark $N>1$ en 2D frente a curvas analíticas distinguible y Bose canónica. |

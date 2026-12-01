@@ -91,6 +91,10 @@ def main():
                         help='nombre del subdirectorio para guardar esta campaña')
     parser.add_argument('--build', action='store_true',
                         help='compila MC_1D (1D sin Worm) antes de ejecutar')
+    parser.add_argument('--clean-incomplete', action='store_true',
+                        help='limpia y reintenta carpetas no vacías que no estén completas')
+    parser.add_argument('--force', action='store_true',
+                        help='limpia y vuelve a ejecutar todas las corridas, incluso las completas')
     parser.add_argument('-j', '--jobs', type=int, default=min(4, os.cpu_count() or 1),
                         help='simulaciones en paralelo al usar --run')
     args = parser.parse_args()
@@ -148,14 +152,21 @@ def main():
 
     to_execute = []
     for temperature, beads, run_dir, run_config, expected_rows in planned_runs:
-        if completed_run(run_dir, expected_rows):
+        is_complete = completed_run(run_dir, expected_rows)
+        has_contents = run_dir.exists() and any(run_dir.iterdir())
+        if is_complete and not args.force:
             print(f'OMITIR completo: T={temperature:g}, N={beads}')
             continue
-        if run_dir.exists() and any(run_dir.iterdir()):
-            print(f'BLOQUEAR carpeta no vacía (no se sobrescribe): {run_dir}')
-            continue
-
-        print(f'PREPARAR T={temperature:g}, N={beads}: {run_dir}')
+        if has_contents:
+            if args.force:
+                print(f'FORZAR (limpiar y reejecutar) T={temperature:g}, N={beads}: {run_dir}')
+            elif args.clean_incomplete:
+                print(f'LIMPIAR incompleta T={temperature:g}, N={beads}: {run_dir}')
+            else:
+                print(f'BLOQUEAR carpeta no vacía (no se sobrescribe): {run_dir}')
+                continue
+        else:
+            print(f'PREPARAR T={temperature:g}, N={beads}: {run_dir}')
         if args.run:
             to_execute.append((temperature, beads, run_dir, run_config, expected_rows))
 
@@ -164,6 +175,8 @@ def main():
 
     def _run_one(item):
         temperature, beads, run_dir, run_config, expected_rows = item
+        if run_dir.exists():
+            shutil.rmtree(run_dir)
         run_dir.mkdir(parents=True, exist_ok=True)
         copy_run_inputs(run_dir, run_config, binary)
         env = os.environ.copy()

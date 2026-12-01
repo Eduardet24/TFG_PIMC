@@ -110,6 +110,44 @@ def blocked_ratio_stats(values, counts):
     return mean, error
 
 
+def read_pimc_observable(energy_file, column=1):
+    """Estima media y error estándar por bloques de producción desde `oute.dat`.
+
+    Devuelve `(mean, error, complete_blocks)` o `None` si el archivo no tiene
+    suficientes columnas para el observable solicitado.
+    """
+    energy_path = Path(energy_file)
+    data = np.loadtxt(energy_path, comments="#", ndmin=2)
+    if data.shape[1] < 3:
+        return None
+    if isinstance(column, int) and data.shape[1] <= column:
+        return None
+
+    cfg_path = energy_path.parent / "MC.cfg"
+    run_config = cfg_path.read_text(encoding="utf-8")
+    niter = int(read_cfg_value(run_config, "Niter"))
+    nmeasure = int(read_cfg_value(run_config, "Nmeasure"))
+    if nmeasure <= 0 or niter % nmeasure != 0:
+        raise ValueError(f"Niter/Nmeasure no válido en {cfg_path}")
+    samples_per_block = niter // nmeasure
+
+    if column == "etot_half":
+        values = 0.5 * data[:, 0]
+    else:
+        values = data[:, column]
+
+    complete_blocks = values.size // samples_per_block
+    if complete_blocks < 2 or values.size % samples_per_block:
+        raise ValueError(f"{energy_path} no contiene bloques de producción completos")
+
+    block_means = values[: complete_blocks * samples_per_block].reshape(
+        complete_blocks, samples_per_block
+    ).mean(axis=1)
+    mean = float(np.mean(block_means))
+    error = float(np.std(block_means, ddof=1) / np.sqrt(block_means.size))
+    return mean, error, complete_blocks
+
+
 _NUMPY_TRAPEZOID = getattr(np, "trapezoid", getattr(np, "trapz", None))
 
 
