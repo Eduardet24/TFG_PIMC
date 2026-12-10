@@ -15,8 +15,9 @@ Características principales:
     imaginario módulo β y rotación rígida 2D en la trampa armónica isótropa)
     junto a una traslación rígida de carriles por envolvente para evitar el
     solapamiento entre partículas distintas.
-  - Convención visual de alto contraste:
-      * Azul sólido: cuentas y enlaces sin modificar (datos reales PIMC).
+  - Convención visual combinando color propio por partícula y colores de alto
+    contraste para las transiciones:
+      * Partícula 1 / 2 / 3: Azul, Naranja dorado y Morado sólidos (sin modificar).
       * Verde esmeralda sólido: cuentas y enlaces añadidos/creados.
       * Rojo carmesí discontinuo (círculo hueco y línea discontinua): cuentas y
         enlaces eliminados o cortados.
@@ -54,23 +55,25 @@ SCRIPT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = SCRIPT_DIR / "Resultados" / "Figuras_Worm_Dornheim"
 OVERLEAF_DIR = SCRIPT_DIR.parent / "overleaf" / "imágenes"
 
-# Rutas preferentes de snapshots reales en régimen cuántico (baja temperatura).
-# P_10 (T=0.5, P=10 rodajas, N=4) muestra el intervalo completo [0, beta] con la
-# densidad vertical de la bibliografía, ciclo real de permutación en
-# Advance/Recede y un intercambio Swap limpio.
+# Rutas preferentes de snapshots reales en régimen cuántico (baja temperatura)
+# SIN cruces de permutación previos en Open/Close/Advance/Recede/IraSpatialMove,
+# de modo que las 3 partículas aparecen limpias y separadas y el intercambio solo
+# ocurre explícitamente en Swap.
+# N_3_swap (T=0.5, P=30, N=3) contiene exactamente 3 partículas reales y los 6
+# movimientos completos en un único archivo coherente.
 PREFERRED_TOPOLOGICAL_SNAPSHOTS = [
-    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "P_10" / "outworm_snapshots.dat",
-    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "T_0.25_swap" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "N_3_swap" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "P_30" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "T_0.5_swap" / "outworm_snapshots.dat",
     SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "P_20" / "outworm_snapshots.dat",
-    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "N_2_swap" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "P_10" / "outworm_snapshots.dat",
     SCRIPT_DIR / "outworm_snapshots.dat",
 ]
 
-# Paleta cromática por partícula (Azul / Naranja / Morado) y semántica de movimiento
-# Cada partícula tiene un color propio bien separado en el círculo cromático
-# respecto al verde esmeralda (añadido) y al rojo carmesí discontinuo (eliminado).
+# Paleta cromática por partícula (Azul / Naranja / Morado) + transiciones
+# de alto contraste (Verde esmeralda sólido = añadido, Rojo carmesí discontinuo = eliminado).
 PARTICLE_STYLE_BLUE = ("#1d4ed8", "#3b82f6", "#1e3a8a")    # (línea, relleno, borde) Azul real
-PARTICLE_STYLE_ORANGE = ("#d97706", "#f59e0b", "#92400e")  # Naranja dorado (alto contraste con rojo)
+PARTICLE_STYLE_ORANGE = ("#d97706", "#f59e0b", "#92400e")  # Naranja dorado
 PARTICLE_STYLE_PURPLE = ("#7c3aed", "#a78bfa", "#4c1d95")  # Morado intenso
 PARTICLE_STYLE_CYAN = ("#0891b2", "#22d3ee", "#164e63")    # Respaldo si hay 4+ partículas
 
@@ -87,16 +90,7 @@ COLOR_INK = "#111827"          # Tinta neutra para ejes y etiquetas matemáticas
 
 
 def _particle_styles_for_lanes(n_lanes):
-    """Asigna colores diferenciados por carril (Azul, Naranja, Morado).
-
-    Con 2 partículas (p. ej. Swap o N=2) usa Azul y Morado para maximizar el
-    contraste con el corte rojo discontinuo sobre la segunda partícula; con 3
-    partículas usa Azul, Naranja dorado y Morado.
-    """
-    if n_lanes == 1:
-        return [PARTICLE_STYLE_BLUE]
-    if n_lanes == 2:
-        return [PARTICLE_STYLE_BLUE, PARTICLE_STYLE_PURPLE]
+    """Asigna colores diferenciados por carril (Azul, Naranja dorado, Morado)."""
     styles = [PARTICLE_STYLE_BLUE, PARTICLE_STYLE_ORANGE, PARTICLE_STYLE_PURPLE, PARTICLE_STYLE_CYAN]
     return [styles[i % len(styles)] for i in range(n_lanes)]
 
@@ -357,17 +351,9 @@ def _get_active_particles(move, before, after):
 
 
 def _select_particles(move, before, after):
-    """Selecciona las líneas de mundo a dibujar siguiendo la claridad de la bibliografía."""
+    """Selecciona hasta 3 líneas de mundo (activas + espectadoras) en todos los movimientos, incluido Swap."""
     npart = after["n_particles"]
     active = _get_active_particles(move, before, after)
-
-    if move == "Swap":
-        sel = sorted(active)
-        if len(sel) < 2:
-            for p in range(npart):
-                if p not in sel and len(sel) < 2:
-                    sel.append(p)
-        return sorted(sel)
 
     sel = sorted(active)
     for p in range(npart):
@@ -608,7 +594,7 @@ class _HandlerStyledBeadLine(HandlerBase):
             transform=trans,
         )
         if self.line_style == "--":
-            line.set_dashes((2.8, 2.0))
+            line.set_dashes((2.2, 1.8))
         radius = 0.37 * height
         circle = Circle(
             (xmid, ymid),
@@ -898,7 +884,17 @@ def draw_worm_move_panel(ax, move, before, after, label_title=None, force_full_b
         _place(float(ra[w, p_d]), float(y_of(w)), r"$\delta$", dirs_lr, COLOR_REM_LINE)
         _place(float(ra[wn, p_a]), float(y_of(wn)), r"$\alpha$", dirs_ur, style_by_p[p_a][2])
         if 0 <= y_of(mb) < n_show:
-            _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ul, style_by_p[mp][2])
+            # Explorar ambos lados por encima de Masha (j_0+1) para elegir siempre
+            # el hueco blanco más amplio lejos de Ira (j_0) y de las partículas vecinas.
+            masha_dirs = [
+                (-dx1, dy1, "right", "center"),
+                (-dx2, dy2, "right", "center"),
+                (dx1, dy1, "left", "center"),
+                (dx2, dy2, "left", "center"),
+                (0.42 * unit_x, dy1, "left", "center"),
+                (-0.42 * unit_x, dy1, "right", "center"),
+            ]
+            _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", masha_dirs, style_by_p[mp][2])
     elif move == "IraSpatialMove":
         ib, ip = after["ira"]
         mb, mp = after["masha"]
