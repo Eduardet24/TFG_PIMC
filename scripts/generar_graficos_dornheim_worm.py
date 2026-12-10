@@ -1,676 +1,138 @@
 #!/usr/bin/env python3
 """
-Generador de figuras y diagramas de transiciones discretas del Worm Algorithm
-basados en la formulación y esquemas de Tim Dornheim (PhD 2014).
+Generador de diagramas de transiciones del algoritmo Worm basados en los
+snapshots reales recogidos de las simulaciones PIMC (``outworm_snapshots.dat``),
+con el diseño limpio de la bibliografía (Boninsegni, Prokof'ev y Svistunov /
+Dornheim) y paleta cromática de alto contraste.
 
-Soporta dos modalidades:
-  1. Por defecto: reconstruye con alta resolución y paleta diferencial los esquemas
-     discretos de Dornheim (Open/Close, Advance/Recede, Bisección, Swap y Panel Completo)
-     garantizando que la cadena completa esté siempre definida y que las anotaciones
-     sean nítidas y legibles.
-  2. Modo --from-simulation: lee snapshots before/after registrados por el código C.
+Características principales:
+  - Lee directamente las configuraciones ``before`` y ``after`` guardadas por el
+    motor en C (``WORM_SAVE_SNAPSHOTS=1``) para todos los movimientos aceptados:
+    ``Open``, ``Close``, ``Advance``, ``Recede``, ``Swap`` e ``IraSpatialMove``.
+  - Conserva a **escala 1:1 exacta** las fluctuaciones cuánticas reales de cada
+    partícula (sin comprimir horizontalmente los desplazamientos del ``.dat``),
+    aprovechando únicamente simetrías exactas (desplazamiento cíclico en tiempo
+    imaginario módulo β y rotación rígida 2D en la trampa armónica isótropa)
+    junto a una traslación rígida de carriles por envolvente para evitar el
+    solapamiento entre partículas distintas.
+  - Convención visual de alto contraste:
+      * Azul sólido: cuentas y enlaces sin modificar (datos reales PIMC).
+      * Verde esmeralda sólido: cuentas y enlaces añadidos/creados.
+      * Rojo carmesí discontinuo (círculo hueco y línea discontinua): cuentas y
+        enlaces eliminados o cortados.
+      * Etiquetas matemáticas limpias sin cajas (I, M, alpha, delta) con
+        colocación automática libre de colisiones.
 
-Cada ejecución actualiza automáticamente los archivos PNG (300 DPI) y PDF en:
-  - Resultados/Figuras_Worm_Dornheim/
-  - ../overleaf/imágenes/
+Genera en ``Resultados/Figuras_Worm_Dornheim/`` (y opcionalmente sincroniza con
+``../overleaf/imágenes/`` si no se pasa ``--no-overleaf``):
+  - ``figura_panel_completo_worm.{png,pdf}`` (panel maestro estilo bibliografía)
+  - ``worm_open_close.{png,pdf}``
+  - ``worm_advance_recede.{png,pdf}``
+  - ``worm_swap.{png,pdf}``
+  - ``worm_ira_spatial.{png,pdf}``
 """
 
 import argparse
-import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
-import tempfile
 
-from matplotlib.collections import LineCollection
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.legend_handler import HandlerBase
+from matplotlib.lines import Line2D
+from matplotlib.patches import Circle
 import numpy as np
 
-# Rutas de salida
+
+# ==============================================================================
+# RUTAS Y PALETA DE COLORES DE ALTO CONTRASTE
+# ==============================================================================
+
 SCRIPT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = SCRIPT_DIR / "Resultados" / "Figuras_Worm_Dornheim"
 OVERLEAF_DIR = SCRIPT_DIR.parent / "overleaf" / "imágenes"
-DEFAULT_DORNHEIM_PDF = SCRIPT_DIR.parent / "Bibliografía" / "PhD Dornheim 2014.pdf"
 
-_DORNHEIM_CACHE = {}
-_DORNHEIM_FALLBACK_WARNED = False
+# Rutas preferentes de snapshots reales en régimen cuántico (baja temperatura).
+# P_10 (T=0.5, P=10 rodajas, N=4) muestra el intervalo completo [0, beta] con la
+# densidad vertical de la bibliografía, ciclo real de permutación en
+# Advance/Recede y un intercambio Swap limpio.
+PREFERRED_TOPOLOGICAL_SNAPSHOTS = [
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "P_10" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "T_0.25_swap" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "P_20" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez" / "datos" / "N_2_swap" / "outworm_snapshots.dat",
+    SCRIPT_DIR / "outworm_snapshots.dat",
+]
 
+# Paleta cromática por partícula (Azul / Naranja / Morado) y semántica de movimiento
+# Cada partícula tiene un color propio bien separado en el círculo cromático
+# respecto al verde esmeralda (añadido) y al rojo carmesí discontinuo (eliminado).
+PARTICLE_STYLE_BLUE = ("#1d4ed8", "#3b82f6", "#1e3a8a")    # (línea, relleno, borde) Azul real
+PARTICLE_STYLE_ORANGE = ("#d97706", "#f59e0b", "#92400e")  # Naranja dorado (alto contraste con rojo)
+PARTICLE_STYLE_PURPLE = ("#7c3aed", "#a78bfa", "#4c1d95")  # Morado intenso
+PARTICLE_STYLE_CYAN = ("#0891b2", "#22d3ee", "#164e63")    # Respaldo si hay 4+ partículas
 
-# ==============================================================================
-# PALETA DE COLORES DIFERENCIAL Y CONFIGURACIÓN VISUAL
-# ==============================================================================
+COLOR_ADDED_LINE = "#15803d"   # Verde esmeralda intenso para enlaces añadidos/creados
+COLOR_ADDED_FILL = "#22c55e"   # Relleno verde vivo para cuentas añadidas
+COLOR_ADDED_EDGE = "#14532d"   # Borde verde bosque
 
-# Partícula 1 (cerrada / espectadora)
-COLOR_P1 = "#1b7837"           # Verde esmeralda profundo
-COLOR_P1_BEAD = "#2ca02c"      # Verde vivo para las cuentas de P1
+COLOR_REM_LINE = "#dc2626"     # Rojo carmesí vivo para enlaces cortados/eliminados
+COLOR_REM_EDGE = "#dc2626"     # Borde rojo carmesí discontinuo para cuentas eliminadas
 
-# Partícula 2 (trayectoria de la partícula donde opera el gusano)
-COLOR_P2 = "#d95f02"           # Naranja terracota intenso
-COLOR_P2_BEAD = "#fd8d3c"      # Naranja cálido para cuentas de P2
-
-# Resto de la cadena definida de la Partícula 2 (tramos fuera del worm activo)
-COLOR_P2_REST = "#b25d00"      # Ocre tostado distintivo
-COLOR_P2_REST_BEAD = "#e69f00" # Ámbar para cuentas del resto de cadena
-
-# Modificaciones topológicas y remuestreos (Advance, Bisección, enlace cortado/añadido)
-COLOR_MODIFIED = "#0066cc"     # Azul real vibrante
-COLOR_MODIFIED_BEAD = "#3182bd"
-
-# Permutación cuántica Swap (enlace de intercambio entre partículas)
-COLOR_SWAP = "#7b1fa2"         # Púrpura intenso
-COLOR_SWAP_BEAD = "#9c27b0"    # Violeta para cuentas del enlace swap
-
-# Extremos cuánticos del gusano
-COLOR_IRA = "#d90429"          # Rojo carmesí intenso (cabeza Ira)
-COLOR_MASHA = "#008080"        # Teal / Verde azulado profundo (cola Masha)
+COLOR_GUIDE = "#64748b"        # Guías horizontales discontinuas j_0 y j_0 + 1
+COLOR_BETA_GUIDE = "#334155"   # Guía horizontal discontinua en tau = beta
+COLOR_INK = "#111827"          # Tinta neutra para ejes y etiquetas matemáticas
 
 
-def save_figure(fig, filename):
-    """Guarda en Resultados (PNG 300 DPI y PDF) y copia a Overleaf si es accesible."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    png_out = OUTPUT_DIR / filename
-    pdf_out = png_out.with_suffix(".pdf")
+def _particle_styles_for_lanes(n_lanes):
+    """Asigna colores diferenciados por carril (Azul, Naranja, Morado).
 
-    # Renderizar una sola vez y copiar a Overleaf si es posible
-    fig.savefig(png_out, dpi=300, bbox_inches="tight")
-    fig.savefig(pdf_out, bbox_inches="tight")
+    Con 2 partículas (p. ej. Swap o N=2) usa Azul y Morado para maximizar el
+    contraste con el corte rojo discontinuo sobre la segunda partícula; con 3
+    partículas usa Azul, Naranja dorado y Morado.
+    """
+    if n_lanes == 1:
+        return [PARTICLE_STYLE_BLUE]
+    if n_lanes == 2:
+        return [PARTICLE_STYLE_BLUE, PARTICLE_STYLE_PURPLE]
+    styles = [PARTICLE_STYLE_BLUE, PARTICLE_STYLE_ORANGE, PARTICLE_STYLE_PURPLE, PARTICLE_STYLE_CYAN]
+    return [styles[i % len(styles)] for i in range(n_lanes)]
 
-    copied_overleaf = False
-    try:
-        OVERLEAF_DIR.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(png_out, OVERLEAF_DIR / png_out.name)
-        shutil.copy2(pdf_out, OVERLEAF_DIR / pdf_out.name)
-        copied_overleaf = True
-    except OSError as exc:
-        print(f"  [AVISO] No se pudo exportar a {OVERLEAF_DIR}: {exc}")
-
-    plt.close(fig)
-    dest = "Resultados/ y overleaf/imágenes/" if copied_overleaf else "Resultados/"
-    print(f"  [REEMPLAZADO] {filename:<42} -> {dest}")
-    return copied_overleaf
-
-
-def clean_obsolete_didactic_files():
-    """Elimina los archivos del antiguo 'estilo didáctico' en ambas carpetas de salida."""
-    obsolete = [
-        "worm_open_close",
-        "worm_advance_recede",
-        "worm_ira_spatial_move",
-        "worm_swap",
-    ]
-    removed_count = 0
-    for name in obsolete:
-        for folder in [OUTPUT_DIR, OVERLEAF_DIR]:
-            for ext in [".png", ".pdf"]:
-                fpath = folder / f"{name}{ext}"
-                if fpath.exists():
-                    try:
-                        fpath.unlink()
-                        removed_count += 1
-                    except OSError:
-                        pass
-    if removed_count > 0:
-        print(f"  [LIMPIEZA] Eliminados {removed_count} archivos obsoletos del estilo didáctico.")
-
-
-# ==============================================================================
-# PARSEO DE ESQUEMAS DISCRETOS DE TIM DORNHEIM (PHD 2014)
-# ==============================================================================
-
-BOXES = [
-    (50.300011, 22.603624, 196.052818, 168.40049),   # Subplot Izquierdo
-    (266.299671, 22.603624, 412.052478, 168.40049)   # Subplot Derecho
+# Nombres base de gráficos antiguos obsoletos que se limpian automáticamente
+OBSOLETE_FIGURE_STEMS = [
+    "dornheim_fig7_open_close",
+    "dornheim_fig8_advance_recede_bisection",
+    "dornheim_fig9_swap",
+    "worm_simulacion_open",
+    "worm_simulacion_close",
+    "worm_simulacion_advance",
+    "worm_simulacion_recede",
+    "worm_simulacion_iraspatialmove",
+    "worm_simulacion_swap",
+    "worm_ira_spatial_move",
 ]
 
 
-def _build_fallback_dornheim_paths(page_num):
-    """Genera trayectorias esquemáticas autocontenidas si falta el PDF externo."""
-    tau = np.linspace(0.0, 20.0, 21)
-    p1 = list(zip(-1.25 + 0.30 * np.sin(0.25 * np.pi * tau / 2.5 + 0.3), tau))
-    p2_full = list(zip(1.10 + 0.32 * np.cos(0.22 * np.pi * tau / 2.2), tau))
-    beads = {0: {"red": [], "blue": []}, 1: {"red": [], "blue": []}}
-
-    if page_num == 22:
-        p_ins = list(zip(1.05 + 0.22 * np.sin(0.5 * (tau[4:13] - 4.0)), tau[4:13]))
-        cut_link = p2_full[9:12]
-        return [(0, "blue", p1), (0, "red", p_ins), (1, "blue", p1), (1, "blue", p2_full), (1, "red", cut_link)], beads
-
-    if page_num == 24:
-        adv_seg = p2_full[8:13]
-        bis_x = np.array([p2_full[k][0] for k in range(6, 14)], dtype=float)
-        bis_x[1:-1] += np.array([-0.24, -0.35, -0.28, -0.10, 0.14, 0.22])
-        bis_seg = list(zip(bis_x, tau[6:14]))
-        return [
-            (0, "blue", p1),
-            (0, "blue", p2_full[2:9]),
-            (0, "red", adv_seg),
-            (1, "blue", p1),
-            (1, "blue", p2_full),
-            (1, "red", bis_seg),
-        ], beads
-
-    if page_num == 26:
-        p1_low = p1[0:13]
-        p1_high = p1[16:21]
-        bridge_tau = tau[13:17]
-        bridge_x = np.linspace(p2_full[12][0], p1_high[0][0], 5)[1:]
-        p5 = list(p2_full[2:13]) + list(zip(bridge_x, bridge_tau))
-        return [
-            (0, "blue", p1),
-            (0, "blue", p2_full),
-            (0, "red", p2_full[2:13]),
-            (1, "blue", p1_low),
-            (1, "blue", p1_high),
-            (1, "red", p5),
-        ], beads
-
-    raise ValueError(f"Página Dornheim no soportada: {page_num}")
-
-
-def ensure_dornheim_svg(page_num, pdf_path=None):
-    """Localiza o genera el SVG de la página de Dornheim si existen PDF y pdftocairo."""
-    legacy_svg = Path(tempfile.gettempdir()) / f"page_{page_num}.svg"
-    if legacy_svg.is_file():
-        return legacy_svg
-
-    cached_svg = Path(tempfile.gettempdir()) / f"dornheim_page_{page_num}.svg"
-    if cached_svg.is_file():
-        return cached_svg
-
-    pdf = Path(pdf_path) if pdf_path is not None else Path(
-        os.environ.get("DORNHEIM_PDF", str(DEFAULT_DORNHEIM_PDF))
-    )
-    if pdf.is_file() and shutil.which("pdftocairo"):
-        try:
-            subprocess.run(
-                ["pdftocairo", "-svg", "-f", str(page_num), "-l", str(page_num),
-                 str(pdf), str(cached_svg)],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            if cached_svg.is_file():
-                return cached_svg
-        except (OSError, subprocess.SubprocessError):
-            pass
-    return None
-
-
-def to_dornheim_coords(px, py, box_idx):
-    x0, y0, x1, y1 = BOXES[box_idx]
-    x = -3.0 + 6.0 * (px - x0) / (x1 - x0)
-    tau = 20.0 * (y1 - py) / (y1 - y0)
-    return x, tau
-
-
-def parse_dornheim_svg(svg_file):
-    text = Path(svg_file).read_text(encoding="utf-8", errors="ignore")
-
-    matches = re.findall(r'<path[^>]+stroke=\"(rgb\([^)]+\))\"[^>]*d=\"([^\"]+)\"', text)
-    paths = []
-    for stroke, d in matches:
-        if stroke == "rgb(0%, 0%, 0%)":
-            continue
-        if d.count('L') < 1:
-            continue
-        tokens = d.replace('M', ' ').replace('L', ' ').split()
-        coords = [float(t) for t in tokens]
-        pts = list(zip(coords[0::2], coords[1::2]))
-        avg_x = sum(p[0] for p in pts) / len(pts)
-        box_idx = 0 if avg_x < 230 else 1
-        col = 'red' if '100%, 0%, 0%' in stroke else 'blue'
-        converted = [to_dornheim_coords(px, py, box_idx) for px, py in pts]
-        paths.append((box_idx, col, converted))
-
-    circle_matches = re.findall(r'<path[^>]+fill=\"(rgb\([^)]+\))\"[^>]+d=\"M\s*([\d\.]+)\s+([\d\.]+)\s+C[^\"]+\"', text)
-    beads = {0: {'red': [], 'blue': []}, 1: {'red': [], 'blue': []}}
-    for fill, mx, my in circle_matches:
-        px = float(mx) - 3.0
-        py = float(my)
-        box_idx = 0 if px < 230 else 1
-        x, tau = to_dornheim_coords(px, py, box_idx)
-        if '100%, 0%, 0%' in fill:
-            col = 'red'
-        elif '0%, 0%, 100%' in fill:
-            col = 'blue'
-        else:
-            continue
-        beads[box_idx][col].append((x, tau))
-
-    return paths, beads
-
-
-def load_dornheim_paths(page_num, pdf_path=None):
-    """Carga y cachea las trayectorias SVG de Dornheim o usa fallback autocontenido."""
-    global _DORNHEIM_FALLBACK_WARNED
-    cache_key = (page_num, str(pdf_path) if pdf_path else "")
-    if cache_key in _DORNHEIM_CACHE:
-        return _DORNHEIM_CACHE[cache_key]
-
-    svg_path = ensure_dornheim_svg(page_num, pdf_path=pdf_path)
-    if svg_path is not None and svg_path.is_file():
-        parsed = parse_dornheim_svg(svg_path)
-    else:
-        if not _DORNHEIM_FALLBACK_WARNED:
-            print("  [AVISO] No se encontró el PDF de Dornheim o pdftocairo; usando trayectorias esquemáticas autocontenidas.")
-            _DORNHEIM_FALLBACK_WARNED = True
-        parsed = _build_fallback_dornheim_paths(page_num)
-
-    _DORNHEIM_CACHE[cache_key] = parsed
-    return parsed
-
-
-def setup_dornheim_axis(ax, xlabel="x", ylabel=r"$\tau/\epsilon$"):
-    """Configuración tipográfica clara con marcas internas y rejilla suave de orientación."""
-    ax.set_xlim(-3.0, 3.0)
-    ax.set_ylim(0.0, 20.0)
-    ax.set_xticks([-3.0, -1.5, 0.0, 1.5, 3.0])
-    ax.set_yticks([0, 5, 10, 15, 20])
-    ax.set_xlabel(xlabel, fontsize=13, fontweight="bold")
-    ax.set_ylabel(ylabel, fontsize=13, fontweight="bold")
-    ax.tick_params(direction='in', length=6, width=1.1, top=True, right=True, labelsize=11)
-    ax.grid(True, linestyle=":", alpha=0.45, color="#b0b0b0")
-
-
-def draw_annot_box(ax, x, y, text, color, fontsize=11.5, weight='bold', ha='left', va='center', xycoords='data'):
-    """Dibuja una anotación con fondo blanco redondeado para máxima legibilidad."""
-    transform = ax.transAxes if xycoords == 'axes fraction' else ax.transData
-    return ax.text(x, y, text, color=color, fontsize=fontsize, weight=weight, ha=ha, va=va,
-                   transform=transform,
-                   bbox=dict(boxstyle="round,pad=0.24", facecolor="white", edgecolor=color, alpha=0.92, lw=0.85),
-                   zorder=10)
+def configure_publication_style():
+    """Configura tipografía serif y matemáticas estilo Computer Modern (LaTeX)."""
+    plt.rcParams.update({
+        "font.family": "serif",
+        "mathtext.fontset": "cm",
+        "axes.unicode_minus": False,
+        "savefig.facecolor": "white",
+        "figure.facecolor": "white",
+    })
 
 
 # ==============================================================================
-# FIGURAS DISCRETAS INDIVIDUALES (PÁGINAS 22, 24 Y 26)
-# ==============================================================================
-
-def make_dornheim_fig7_open_close(pdf_path=None):
-    paths22, _ = load_dornheim_paths(22, pdf_path=pdf_path)
-
-    fig, axs = plt.subplots(1, 2, figsize=(11.5, 5.4), dpi=300)
-
-    # Subplot 0: Insert / Remove
-    ax = axs[0]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths22[0][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    xs_mod0, ts_mod0 = zip(*paths22[1][2])
-    ax.plot(xs_mod0, ts_mod0, color=COLOR_MODIFIED, lw=3.0, zorder=4)
-    ax.scatter(xs_mod0, ts_mod0, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=58, zorder=5)
-
-    ax.scatter([xs_mod0[-1]], [ts_mod0[-1]], color=COLOR_IRA, edgecolor='black', s=130, zorder=6, marker='o')
-    ax.scatter([xs_mod0[0]], [ts_mod0[0]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{Insert\ /\ Remove}$", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1\n(Cerrada)", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.2, 18.2, "Gusano insertado\n(Sector G)", COLOR_MODIFIED, fontsize=11, ha="center")
-    draw_annot_box(ax, xs_mod0[-1] + 0.35, ts_mod0[-1], r"$\mathcal{I}$ (Ira)", COLOR_IRA, fontsize=11.5)
-    draw_annot_box(ax, xs_mod0[0] + 0.35, ts_mod0[0], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5)
-
-    # Subplot 1: Open / Close
-    ax = axs[1]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths22[2][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    xs2, ts2 = zip(*paths22[3][2])
-    ax.plot(xs2, ts2, color=COLOR_P2, lw=2.2, zorder=2)
-    ax.scatter(xs2, ts2, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=46, zorder=3)
-
-    xs_mod1, ts_mod1 = zip(*paths22[4][2])
-    ax.plot(xs_mod1, ts_mod1, color=COLOR_MODIFIED, lw=3.0, linestyle='--', zorder=4)
-    ax.scatter(xs_mod1, ts_mod1, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=58, zorder=5)
-
-    ax.scatter([xs_mod1[-1]], [ts_mod1[-1]], color=COLOR_IRA, edgecolor='black', s=130, zorder=6, marker='o')
-    ax.scatter([xs_mod1[0]], [ts_mod1[0]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{Open\ /\ Close}$ ($Z \leftrightarrow G$)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1\n(Cerrada)", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.2, 18.2, "Partícula 2\n(Sector Z)", COLOR_P2, fontsize=11, ha="center")
-    draw_annot_box(ax, xs_mod1[-1] + 0.35, ts_mod1[-1], r"$\mathcal{I}$ (Ira)", COLOR_IRA, fontsize=11.5)
-    draw_annot_box(ax, xs_mod1[0] + 0.35, ts_mod1[0], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5)
-    draw_annot_box(ax, 2.2, 8.5, "Enlace cortado (Open)\no cerrado (Close)", COLOR_MODIFIED, fontsize=10.5, ha="center")
-
-    plt.tight_layout()
-    return save_figure(fig, "dornheim_fig7_open_close.png")
-
-
-def make_dornheim_fig8_advance_recede_bisection(pdf_path=None):
-    paths24, _ = load_dornheim_paths(24, pdf_path=pdf_path)
-    p2_full = paths24[4][2] # Trayectoria completa de la Partícula 2 (tau 0..20)
-
-    fig, axs = plt.subplots(1, 2, figsize=(11.5, 5.4), dpi=300)
-
-    # Subplot 0: Advance / Recede (con resto de cadena definida)
-    ax = axs[0]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths24[0][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    # Resto de la cadena definida de Partícula 2 (tau 0..2 y 12..20)
-    rest_1 = p2_full[0:3]   # tau 0..2
-    rest_2 = p2_full[12:21] # tau 12..20
-    xs_r1, ts_r1 = zip(*rest_1)
-    xs_r2, ts_r2 = zip(*rest_2)
-    ax.plot(xs_r1, ts_r1, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r1, ts_r1, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-    ax.plot(xs_r2, ts_r2, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r2, ts_r2, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-
-    # Gusano preexistente (tau 2..8)
-    worm_base = p2_full[2:9]
-    xs_wb, ts_wb = zip(*worm_base)
-    ax.plot(xs_wb, ts_wb, color=COLOR_P2, lw=2.6, zorder=3)
-    ax.scatter(xs_wb, ts_wb, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=50, zorder=4)
-
-    # Segmento de Advance nuevo (tau 8..12)
-    xs_adv, ts_adv = zip(*paths24[2][2])
-    ax.plot(xs_adv, ts_adv, color=COLOR_MODIFIED, lw=3.2, zorder=4)
-    ax.scatter(xs_adv, ts_adv, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=60, zorder=5)
-
-    ira_old = (xs_adv[0], ts_adv[0])
-    ira_new = (xs_adv[-1], ts_adv[-1])
-    masha = (xs_wb[0], ts_wb[0])
-
-    ax.scatter([ira_new[0]], [ira_new[1]], color=COLOR_MODIFIED, edgecolor='black', s=140, zorder=6, marker='o')
-    ax.scatter([ira_old[0]], [ira_old[1]], color=COLOR_IRA, edgecolor='black', s=120, zorder=6, marker='o')
-    ax.scatter([masha[0]], [masha[1]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{Advance\ /\ Recede}$ (Sector $G$)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1\n(Cerrada)", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, ira_new[0] + 0.35, ira_new[1], r"$\mathcal{I}_{\mathrm{new}}$ (Advance $\uparrow$)", COLOR_MODIFIED, fontsize=11.5)
-    draw_annot_box(ax, ira_old[0] + 0.35, ira_old[1] - 0.5, r"$\mathcal{I}_{\mathrm{old}}$ (Recede $\downarrow$)", COLOR_IRA, fontsize=11.5)
-    draw_annot_box(ax, masha[0] - 0.4, masha[1] - 0.2, r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5, ha="right")
-    draw_annot_box(ax, 2.25, 16.5, "Resto de cadena\ndefinida (Partícula 2)", COLOR_P2_REST, fontsize=10.5, ha="center")
-    draw_annot_box(ax, 2.35, 10.0, "Cuentas añadidas\n(Advance azul)", COLOR_MODIFIED, fontsize=10.5, ha="center")
-
-    # Subplot 1: Bisection
-    ax = axs[1]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths24[3][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    xs2, ts2 = zip(*paths24[4][2])
-    ax.plot(xs2, ts2, color=COLOR_P2, lw=2.2, zorder=2)
-    ax.scatter(xs2, ts2, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=46, zorder=3)
-
-    xs_bis, ts_bis = zip(*paths24[5][2])
-    ax.plot(xs_bis, ts_bis, color=COLOR_MODIFIED, lw=3.0, linestyle='--', zorder=4)
-    ax.scatter(xs_bis, ts_bis, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=58, zorder=5)
-
-    ax.set_title(r"$\mathbf{Bisección\ /\ IraSpatialMove}$", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.2, 18.2, "Partícula 2", COLOR_P2, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.25, 9.5, "Segmento interno\nremuestreado (azul)", COLOR_MODIFIED, fontsize=10.5, ha="center")
-
-    plt.tight_layout()
-    return save_figure(fig, "dornheim_fig8_advance_recede_bisection.png")
-
-
-def make_dornheim_fig9_swap(pdf_path=None):
-    paths24, _ = load_dornheim_paths(24, pdf_path=pdf_path)
-    paths26, _ = load_dornheim_paths(26, pdf_path=pdf_path)
-    p2_full = paths24[4][2] # Trayectoria completa Partícula 2
-
-    fig, axs = plt.subplots(1, 2, figsize=(11.5, 5.4), dpi=300)
-
-    # Subplot 0: Antes del Swap
-    ax = axs[0]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths26[0][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    rest_1 = p2_full[0:3]   # tau 0..2
-    rest_2 = p2_full[12:21] # tau 12..20
-    xs_r1, ts_r1 = zip(*rest_1)
-    xs_r2, ts_r2 = zip(*rest_2)
-    ax.plot(xs_r1, ts_r1, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r1, ts_r1, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-    ax.plot(xs_r2, ts_r2, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r2, ts_r2, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-
-    worm_base = p2_full[2:13] # tau 2..12
-    xs_wb, ts_wb = zip(*worm_base)
-    ax.plot(xs_wb, ts_wb, color=COLOR_P2, lw=2.6, zorder=3)
-    ax.scatter(xs_wb, ts_wb, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=50, zorder=4)
-
-    ax.scatter([xs_wb[-1]], [ts_wb[-1]], color=COLOR_IRA, edgecolor='black', s=130, zorder=6, marker='o')
-    ax.scatter([xs_wb[0]], [ts_wb[0]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{Antes\ del\ Swap}$ (Sector $G$)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1\n(Cerrada)", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, xs_wb[-1] + 0.35, ts_wb[-1], r"$\mathcal{I}$ (Ira en Part. 2)", COLOR_IRA, fontsize=11.5)
-    draw_annot_box(ax, xs_wb[0] + 0.35, ts_wb[0], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5)
-    draw_annot_box(ax, 2.25, 16.5, "Resto de cadena\ndefinida (Partícula 2)", COLOR_P2_REST, fontsize=10.5, ha="center")
-
-    # Subplot 1: Después del Swap
-    ax = axs[1]
-    setup_dornheim_axis(ax)
-    xs_p1_a, ts_p1_a = zip(*paths26[3][2]) # tau 0..12
-    ax.plot(xs_p1_a, ts_p1_a, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs_p1_a, ts_p1_a, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    xs_p1_b, ts_p1_b = zip(*paths26[4][2]) # tau 16..20
-    ax.plot(xs_p1_b, ts_p1_b, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs_p1_b, ts_p1_b, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=46, zorder=3)
-
-    p5 = paths26[5][2]
-    worm_p2 = p5[0:11]    # tau 2..12
-    swap_link = p5[10:15] # tau 12..16 cross
-    xs_w2, ts_w2 = zip(*worm_p2)
-    xs_sw, ts_sw = zip(*swap_link)
-
-    ax.plot(xs_w2, ts_w2, color=COLOR_P2, lw=2.6, zorder=3)
-    ax.scatter(xs_w2, ts_w2, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=50, zorder=4)
-
-    ax.plot(xs_sw, ts_sw, color=COLOR_SWAP, lw=3.4, zorder=5)
-    ax.scatter(xs_sw, ts_sw, color=COLOR_SWAP_BEAD, edgecolor=COLOR_SWAP, s=62, zorder=6)
-
-    # Resto de cadena Partícula 2
-    ax.plot(xs_r1, ts_r1, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r1, ts_r1, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-    ax.plot(xs_r2, ts_r2, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r2, ts_r2, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-
-    ira_new_sw = (xs_p1_a[-1], ts_p1_a[-1])
-    ira_old_sw = (xs_w2[-1], ts_w2[-1])
-    masha_sw = (xs_w2[0], ts_w2[0])
-
-    ax.scatter([ira_new_sw[0]], [ira_new_sw[1]], color=COLOR_IRA, edgecolor='black', s=140, zorder=7, marker='o')
-    ax.scatter([ira_old_sw[0]], [ira_old_sw[1]], color=COLOR_SWAP, edgecolor='black', s=120, zorder=7, marker='o')
-    ax.scatter([masha_sw[0]], [masha_sw[1]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=7, marker='s')
-
-    ax.set_title(r"$\mathbf{Después\ del\ Swap}$ (Permutación Cuántica)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, 0.3, 14.5, r"Enlace Swap $\longrightarrow$", COLOR_SWAP, fontsize=12, ha="center")
-    draw_annot_box(ax, ira_new_sw[0] - 0.4, ira_new_sw[1] + 0.8, r"$\mathcal{I}_{\mathrm{new}}$ (Nueva Ira)", COLOR_IRA, fontsize=11.5, ha="right")
-    draw_annot_box(ax, ira_old_sw[0] + 0.35, ira_old_sw[1] - 0.5, r"$\mathcal{I}_{\mathrm{old}}$ (Vieja Ira)", COLOR_SWAP, fontsize=11.5)
-    draw_annot_box(ax, masha_sw[0] + 0.35, masha_sw[1], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5)
-
-    plt.tight_layout()
-    return save_figure(fig, "dornheim_fig9_swap.png")
-
-
-# ==============================================================================
-# PANEL COMPLETO 2x2: TODOS LOS MOVIMIENTOS WORM
-# ==============================================================================
-
-def make_dornheim_panel_completo(pdf_path=None):
-    paths22, _ = load_dornheim_paths(22, pdf_path=pdf_path)
-    paths24, _ = load_dornheim_paths(24, pdf_path=pdf_path)
-    paths26, _ = load_dornheim_paths(26, pdf_path=pdf_path)
-    p2_full = paths24[4][2] # Trayectoria completa Partícula 2 (tau 0..20)
-
-    fig, axs = plt.subplots(2, 2, figsize=(13.5, 11.5), dpi=300)
-
-    # --------------------------------------------------------------------------
-    # (0, 0): Open / Close
-    # --------------------------------------------------------------------------
-    ax = axs[0, 0]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths22[2][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=44, zorder=3)
-
-    xs2, ts2 = zip(*paths22[3][2])
-    ax.plot(xs2, ts2, color=COLOR_P2, lw=2.2, zorder=2)
-    ax.scatter(xs2, ts2, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=44, zorder=3)
-
-    xs_mod, ts_mod = zip(*paths22[4][2])
-    ax.plot(xs_mod, ts_mod, color=COLOR_MODIFIED, lw=3.0, linestyle='--', zorder=4)
-    ax.scatter(xs_mod, ts_mod, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=56, zorder=5)
-
-    ax.scatter([xs_mod[-1]], [ts_mod[-1]], color=COLOR_IRA, edgecolor='black', s=130, zorder=6, marker='o')
-    ax.scatter([xs_mod[0]], [ts_mod[0]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{(a)\ Movimiento\ Open\ /\ Close}$ ($Z \leftrightarrow G$)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, xs_mod[-1] + 0.35, ts_mod[-1], r"$\mathcal{I}$ (Ira)", COLOR_IRA, fontsize=11.5)
-    draw_annot_box(ax, xs_mod[0] + 0.35, ts_mod[0], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1\n(Cerrada)", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.2, 18.2, "Partícula 2\n(Sector Z/G)", COLOR_P2, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.25, 8.5, "Enlace cortado (Open)\no cerrado (Close)", COLOR_MODIFIED, fontsize=10.5, ha="center")
-
-    # --------------------------------------------------------------------------
-    # (0, 1): Advance / Recede (con cadena completa definida)
-    # --------------------------------------------------------------------------
-    ax = axs[0, 1]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths24[0][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=44, zorder=3)
-
-    # Resto de la cadena definida de Partícula 2 (tau 0..2 y 12..20)
-    rest_1 = p2_full[0:3]   # tau 0..2
-    rest_2 = p2_full[12:21] # tau 12..20
-    xs_r1, ts_r1 = zip(*rest_1)
-    xs_r2, ts_r2 = zip(*rest_2)
-    ax.plot(xs_r1, ts_r1, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r1, ts_r1, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-    ax.plot(xs_r2, ts_r2, color=COLOR_P2_REST, lw=2.0, linestyle=':', zorder=2)
-    ax.scatter(xs_r2, ts_r2, color=COLOR_P2_REST_BEAD, edgecolor=COLOR_P2_REST, s=38, zorder=3)
-
-    worm_base = p2_full[2:9]
-    xs_wb, ts_wb = zip(*worm_base)
-    ax.plot(xs_wb, ts_wb, color=COLOR_P2, lw=2.6, zorder=3)
-    ax.scatter(xs_wb, ts_wb, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=50, zorder=4)
-
-    xs_adv, ts_adv = zip(*paths24[2][2])
-    ax.plot(xs_adv, ts_adv, color=COLOR_MODIFIED, lw=3.2, zorder=4)
-    ax.scatter(xs_adv, ts_adv, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=60, zorder=5)
-
-    ira_old = (xs_adv[0], ts_adv[0])
-    ira_new = (xs_adv[-1], ts_adv[-1])
-    masha = (xs_wb[0], ts_wb[0])
-
-    ax.scatter([ira_new[0]], [ira_new[1]], color=COLOR_MODIFIED, edgecolor='black', s=140, zorder=6, marker='o')
-    ax.scatter([ira_old[0]], [ira_old[1]], color=COLOR_IRA, edgecolor='black', s=120, zorder=6, marker='o')
-    ax.scatter([masha[0]], [masha[1]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{(b)\ Movimiento\ Advance\ /\ Recede}$ (Sector $G$)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1\n(Cerrada)", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.2, 18.2, "Resto de cadena\n(Partícula 2)", COLOR_P2_REST, fontsize=10.5, ha="center")
-    draw_annot_box(ax, ira_new[0] + 0.35, ira_new[1], r"$\mathcal{I}_{\mathrm{new}}$ (Advance $\uparrow$)", COLOR_MODIFIED, fontsize=10.5)
-    draw_annot_box(ax, ira_old[0] + 0.35, ira_old[1] - 0.35, r"$\mathcal{I}_{\mathrm{old}}$ (Recede $\downarrow$)", COLOR_IRA, fontsize=10.5)
-    draw_annot_box(ax, masha[0] + 0.35, masha[1], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10.5)
-    draw_annot_box(ax, 0.2, 10.5, "Cuentas añadidas\n(Advance azul)", COLOR_MODIFIED, fontsize=10.0, ha="center")
-    draw_annot_box(ax, 0.25, 4.5, "Partícula 2\n(Gusano activo)", COLOR_P2, fontsize=10.0, ha="center")
-
-    # --------------------------------------------------------------------------
-    # (1, 0): Bisección / IraSpatialMove
-    # --------------------------------------------------------------------------
-    ax = axs[1, 0]
-    setup_dornheim_axis(ax)
-    xs1, ts1 = zip(*paths24[3][2])
-    ax.plot(xs1, ts1, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs1, ts1, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=44, zorder=3)
-
-    xs2, ts2 = zip(*paths24[4][2])
-    ax.plot(xs2, ts2, color=COLOR_P2, lw=2.2, zorder=2)
-    ax.scatter(xs2, ts2, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=44, zorder=3)
-
-    xs_bis, ts_bis = zip(*paths24[5][2])
-    ax.plot(xs_bis, ts_bis, color=COLOR_MODIFIED, lw=3.0, linestyle='--', zorder=4)
-    ax.scatter(xs_bis, ts_bis, color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=58, zorder=5)
-
-    ira_bis = (xs_bis[-1], ts_bis[-1])
-    masha_bis = (xs_bis[0], ts_bis[0])
-    ax.scatter([ira_bis[0]], [ira_bis[1]], color=COLOR_IRA, edgecolor='black', s=125, zorder=6, marker='o')
-    ax.scatter([masha_bis[0]], [masha_bis[1]], color=COLOR_MASHA, edgecolor='black', s=125, zorder=6, marker='s')
-
-    ax.set_title(r"$\mathbf{(c)\ Bisección\ /\ IraSpatialMove}$", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, -2.4, 18.2, "Partícula 1", COLOR_P1, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.2, 18.2, "Partícula 2", COLOR_P2, fontsize=11, ha="center")
-    draw_annot_box(ax, 2.25, 9.5, "Segmento interno\nremuestreado (azul)", COLOR_MODIFIED, fontsize=10.5, ha="center")
-    draw_annot_box(ax, ira_bis[0] + 0.35, ira_bis[1] + 0.35, r"$\mathcal{I}$ (Ira)", COLOR_IRA, fontsize=10.5)
-    draw_annot_box(ax, masha_bis[0] - 0.35, masha_bis[1] - 0.35, r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10.5, ha="right")
-
-    # --------------------------------------------------------------------------
-    # (1, 1): Movimiento Swap (Permutación Cuántica)
-    # --------------------------------------------------------------------------
-    ax = axs[1, 1]
-    setup_dornheim_axis(ax)
-    xs_p1_a, ts_p1_a = zip(*paths26[3][2])
-    ax.plot(xs_p1_a, ts_p1_a, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs_p1_a, ts_p1_a, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=44, zorder=3)
-
-    xs_p1_b, ts_p1_b = zip(*paths26[4][2])
-    ax.plot(xs_p1_b, ts_p1_b, color=COLOR_P1, lw=2.2, zorder=2)
-    ax.scatter(xs_p1_b, ts_p1_b, color=COLOR_P1_BEAD, edgecolor=COLOR_P1, s=44, zorder=3)
-
-    p5 = paths26[5][2]
-    worm_p2 = p5[0:11]
-    swap_link = p5[10:15]
-    xs_w2, ts_w2 = zip(*worm_p2)
-    xs_sw, ts_sw = zip(*swap_link)
-
-    ax.plot(xs_w2, ts_w2, color=COLOR_P2, lw=2.6, zorder=3)
-    ax.scatter(xs_w2, ts_w2, color=COLOR_P2_BEAD, edgecolor=COLOR_P2, s=50, zorder=4)
-
-    # Conserva visible el tramo restante de P2 abierta con un color bien distinguible.
-    color_p2_open_rest = "#4b5563"
-    color_p2_open_rest_bead = "#9ca3af"
-    p2_legacy = p2_full[12:21]
-    xs_legacy, ts_legacy = zip(*p2_legacy)
-    ax.plot(xs_legacy, ts_legacy, color=color_p2_open_rest, lw=2.2, zorder=2)
-    ax.scatter(xs_legacy, ts_legacy, color=color_p2_open_rest_bead, edgecolor=color_p2_open_rest, s=42, zorder=3)
-
-    ax.plot(xs_sw, ts_sw, color=COLOR_SWAP, lw=3.4, zorder=5)
-    ax.scatter(xs_sw, ts_sw, color=COLOR_SWAP_BEAD, edgecolor=COLOR_SWAP, s=62, zorder=6)
-
-    ira_new_sw = (xs_p1_a[-1], ts_p1_a[-1])
-    ira_old_sw = (xs_w2[-1], ts_w2[-1])
-    masha_sw = (xs_w2[0], ts_w2[0])
-    p1_open_end = (xs_p1_b[0], ts_p1_b[0])
-
-    ax.scatter([ira_new_sw[0]], [ira_new_sw[1]], color=COLOR_IRA, edgecolor='black', s=140, zorder=7, marker='o')
-    ax.scatter([ira_old_sw[0]], [ira_old_sw[1]], color=COLOR_SWAP, edgecolor='black', s=120, zorder=7, marker='o')
-    ax.scatter([masha_sw[0]], [masha_sw[1]], color=COLOR_MASHA, edgecolor='black', s=130, zorder=7, marker='s')
-    ax.scatter([p1_open_end[0]], [p1_open_end[1]], facecolor='white', edgecolor=COLOR_P1, linewidth=2, s=100, zorder=8, marker='o')
-
-    ax.set_title(r"$\mathbf{(d)\ Movimiento\ Swap}$ (Permutación Cuántica)", fontsize=14, fontweight="bold", pad=10)
-    draw_annot_box(ax, 0.3, 14.5, r"Enlace Swap $\longrightarrow$", COLOR_SWAP, fontsize=12, ha="center")
-    draw_annot_box(ax, -2.35, 14.1, "Cadena P1 abierta\n(enlace cortado)", COLOR_IRA, fontsize=9.5, ha="center")
-    draw_annot_box(ax, 2.45, 18.1, "Cadena P2 abierta\n(tramo restante)", color_p2_open_rest, fontsize=9.5, ha="center")
-    draw_annot_box(ax, ira_new_sw[0] - 0.35, ira_new_sw[1] + 0.85, r"$\mathcal{I}_{\mathrm{new}}$ (Nueva Ira)", COLOR_IRA, fontsize=10.5, ha="right")
-    draw_annot_box(ax, ira_old_sw[0] + 0.35, ira_old_sw[1] - 0.5, r"$\mathcal{I}_{\mathrm{old}}$ (Vieja Ira)", COLOR_SWAP, fontsize=11.5)
-    draw_annot_box(ax, masha_sw[0] + 0.35, masha_sw[1], r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=11.5)
-
-    plt.tight_layout()
-    save_figure(fig, "figura_panel_completo_worm.png")
-
-
-# ==============================================================================
-# MODALIDAD SIMULACIÓN C (PROYECCIONES REALES BEFORE/AFTER)
+# LECTURA Y ANÁLISIS TOPOLÓGICO DE SNAPSHOTS DE SIMULACIÓN (outworm_snapshots.dat)
 # ==============================================================================
 
 def read_worm_snapshots(snapshot_file):
+    """Lee todos los eventos ``before``/``after`` de un archivo ``outworm_snapshots.dat``."""
+    snapshot_file = Path(snapshot_file)
     events = {}
     current_move = None
     current_phase = None
@@ -713,6 +175,7 @@ def read_worm_snapshots(snapshot_file):
 
 
 def open_worm_edges(state):
+    """Devuelve el conjunto de aristas ``(bead, particle)`` que forman la cadena abierta del gusano."""
     if not state["worm_open"]:
         return set()
 
@@ -727,7 +190,7 @@ def open_worm_edges(state):
         if current == ira or current in visited:
             break
         visited.add(current)
-        next_particle = state["next"][bead, particle]
+        next_particle = int(state["next"][bead, particle])
         if next_particle < 0:
             break
         edges.add(current)
@@ -738,410 +201,874 @@ def open_worm_edges(state):
     return edges
 
 
-PARTICLE_PALETTE = [
-    (COLOR_P1, COLOR_P1_BEAD),
-    (COLOR_P2, COLOR_P2_BEAD),
-    ("#8c564b", "#c49c94"),
-    ("#e377c2", "#f7b6d2"),
-    ("#7f7f7f", "#c7c7c7"),
-    ("#bcbd22", "#dbdb8d"),
-    ("#17becf", "#9edae5"),
-]
+def bead_exists(state, w, p):
+    """Indica si el bead ``(w, p)`` existe físicamente (no está borrado dentro del gap del gusano).
+
+    En el motor C (``pimc.c``), ``Recede`` desconecta el bead eliminado dejando
+    ``worm_prev[w][p] == -1`` y ``worm_next[w][p] == -1``. Esos huecos no deben
+    dibujarse porque representan espacio vacío entre Ira y Masha en el Sector G.
+    """
+    if state["next"][w, p] >= 0 or state["prev"][w, p] >= 0:
+        return True
+    if state["worm_open"] and ((w, p) == state["ira"] or (w, p) == state["masha"]):
+        return True
+    return False
 
 
-def _particle_colors(particle, p0_color=COLOR_P1, p0_bead=COLOR_P1_BEAD,
-                     p1_color=COLOR_P2, p1_bead=COLOR_P2_BEAD):
-    if particle == 0:
-        return p0_color, p0_bead
-    if particle == 1:
-        return p1_color, p1_bead
-    return PARTICLE_PALETTE[particle % len(PARTICLE_PALETTE)]
+def _has_required_moves(events, required):
+    """Comprueba que un diccionario de snapshots contiene pares completos before/after."""
+    return all(
+        mv in events and "before" in events[mv] and "after" in events[mv]
+        for mv in required
+    )
 
 
-def _add_segments(ax, segments, **kwargs):
-    if segments:
-        ax.add_collection(LineCollection(segments, **kwargs))
+def _read_snapshot_temperature(snapshot_path):
+    """Lee la temperatura T de la simulación desde MC.log o MC.cfg vecino, si existe."""
+    folder = Path(snapshot_path).parent
+    for fname in ("MC.log", "MC.cfg"):
+        fpath = folder / fname
+        if fpath.is_file():
+            txt = fpath.read_text(encoding="utf-8", errors="ignore")
+            m = re.search(r"(?:Temperature|\bT)\s*=\s*([0-9.eE+-]+)", txt)
+            if m:
+                try:
+                    return float(m.group(1))
+                except ValueError:
+                    pass
+    return None
 
 
-def draw_simulation_state(ax, state, title):
-    n_beads = state["n_beads"]
-    n_particles = state["n_particles"]
-    tau = np.arange(n_beads + 1) / n_beads
-    open_edges = open_worm_edges(state)
+def _spatial_displacement_abs(events):
+    """Devuelve el desplazamiento euclídeo 2D real de Ira en ``IraSpatialMove``."""
+    if not _has_required_moves(events, ["IraSpatialMove"]):
+        return 0.0
+    b = events["IraSpatialMove"]["before"]
+    a = events["IraSpatialMove"]["after"]
+    ib, ip = a["ira"]
+    return float(np.hypot(a["x"][ib, ip] - b["x"][ib, ip], a["y"][ib, ip] - b["y"][ib, ip]))
 
-    open_segments = []
-    closed_by_particle = [[] for _ in range(n_particles)]
-    for bead in range(n_beads):
-        next_bead = (bead + 1) % n_beads
-        t0, t1 = tau[bead], tau[bead + 1]
-        for particle in range(n_particles):
-            next_particle = int(state["next"][bead, particle])
-            if next_particle < 0:
+
+def discover_default_snapshots():
+    """Selecciona automáticamente snapshots reales en régimen cuántico (baja T).
+
+    Devuelve ``(ruta_topologica, ruta_espacial)``:
+      - ``ruta_topologica`` prioriza simulaciones en régimen cuántico con pocas
+        rodajas (``P_10``, T=0.5, P=10) para mostrar todo ``[0, beta]`` con
+        fluctuaciones cuánticas reales y un ciclo de permutación explícito.
+      - ``ruta_espacial`` elige el snapshot de baja temperatura (T <= 0.5) con
+        el mayor desplazamiento espacial real de Ira (p. ej. ``T_0.25_swap``,
+        T=0.25, desplazamiento 0.202), evitando seleccionar simulaciones de alta
+        temperatura donde las trayectorias son casi rígidas/clásicas.
+    """
+    required_topo = ["Open", "Close", "Advance", "Recede", "Swap"]
+    topo_path = None
+
+    for candidate in PREFERRED_TOPOLOGICAL_SNAPSHOTS:
+        if candidate.is_file():
+            try:
+                ev = read_worm_snapshots(candidate)
+                if _has_required_moves(ev, required_topo):
+                    topo_path = candidate
+                    break
+            except ValueError:
                 continue
-            seg = [
-                (state["x"][bead, particle], t0),
-                (state["x"][next_bead, next_particle], t1),
-            ]
-            if (bead, particle) in open_edges:
-                open_segments.append(seg)
-            else:
-                closed_by_particle[particle].append(seg)
 
-    for particle, segs in enumerate(closed_by_particle):
-        c_line, _ = _particle_colors(particle)
-        _add_segments(ax, segs, colors=c_line, linewidths=1.5, zorder=2)
-    _add_segments(ax, open_segments, colors=COLOR_MODIFIED, linewidths=2.4, zorder=3)
-
-    bead_times = np.arange(n_beads) / n_beads
-    for particle in range(n_particles):
-        c_line, c_bead = _particle_colors(particle)
-        ax.scatter(state["x"][:, particle], bead_times,
-                   color=c_bead, edgecolor=c_line, s=18, zorder=4)
-
-    xmin = float(np.min(state["x"]))
-    xmax = float(np.max(state["x"]))
-    span = max(xmax - xmin, 0.5)
-    offset = max(0.06, 0.04 * span)
-
-    if state["worm_open"]:
-        ira_bead, ira_particle = state["ira"]
-        masha_bead, masha_particle = state["masha"]
-        ax.scatter([state["x"][ira_bead, ira_particle]], [bead_times[ira_bead]],
-                   color=COLOR_IRA, edgecolor="black", linewidth=1.0, s=70, zorder=5)
-        draw_annot_box(ax, state["x"][ira_bead, ira_particle] + offset, bead_times[ira_bead],
-                       r"$\mathcal{I}$ (Ira)", COLOR_IRA, fontsize=10.5)
-
-        ax.scatter([state["x"][masha_bead, masha_particle]], [bead_times[masha_bead]],
-                   color=COLOR_MASHA, edgecolor="black", linewidth=1.0, s=70, zorder=5, marker="s")
-        draw_annot_box(ax, state["x"][masha_bead, masha_particle] - offset, bead_times[masha_bead],
-                       r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10.5, ha="right")
-
-    padding = max(0.35, 0.12 * span)
-    ax.set_xlim(xmin - padding, xmax + padding)
-    ax.set_ylim(0, 1)
-    ax.set_xlabel("x (coordenada de la simulación)", fontsize=12, fontweight="bold")
-    ax.set_ylabel(r"$\tau/\beta$", fontsize=12, fontweight="bold")
-    ax.set_title(title, fontsize=12, fontweight="bold")
-    ax.grid(True, linestyle=":", alpha=0.45, color="#b0b0b0")
-    ax.set_axisbelow(True)
-    ax.tick_params(direction="in", top=True, right=True, labelsize=10.5)
-
-
-def _draw_sim_panel_worldlines(ax, state, p0_color=COLOR_P1, p0_bead=COLOR_P1_BEAD,
-                               p1_color=COLOR_P2, p1_bead=COLOR_P2_BEAD,
-                               rest_edges=None, skip_edges=None):
-    """Dibuja las trayectorias reales de la simulación diferenciando partículas y tramos."""
-    n_beads = state["n_beads"]
-    n_particles = state["n_particles"]
-    tau = np.arange(n_beads + 1) / n_beads
-    rest_edges = rest_edges or set()
-    skip_edges = skip_edges or set()
-
-    rest_segments = []
-    particle_segments = [[] for _ in range(n_particles)]
-    for bead in range(n_beads):
-        next_bead = (bead + 1) % n_beads
-        t0, t1 = tau[bead], tau[bead + 1]
-        for particle in range(n_particles):
-            next_particle = int(state["next"][bead, particle])
-            if next_particle < 0 or (bead, particle) in skip_edges:
+    if topo_path is None:
+        for candidate in sorted(SCRIPT_DIR.rglob("outworm_snapshots.dat")):
+            try:
+                ev = read_worm_snapshots(candidate)
+                if _has_required_moves(ev, required_topo):
+                    topo_path = candidate
+                    break
+            except ValueError:
                 continue
-            seg = [
-                (state["x"][bead, particle], t0),
-                (state["x"][next_bead, next_particle], t1),
-            ]
-            if (bead, particle) in rest_edges:
-                rest_segments.append(seg)
-            else:
-                particle_segments[particle].append(seg)
 
-    _add_segments(ax, rest_segments, colors="#4b5563", linestyles=":", linewidths=2.0, zorder=2)
-    for particle, segs in enumerate(particle_segments):
-        c_edge, _ = _particle_colors(particle, p0_color=p0_color, p0_bead=p0_bead,
-                                     p1_color=p1_color, p1_bead=p1_bead)
-        _add_segments(ax, segs, colors=c_edge, linestyles="-", linewidths=2.0, zorder=2)
-
-    bead_times = np.arange(n_beads) / n_beads
-    for particle in range(n_particles):
-        c_edge, c_bead = _particle_colors(particle, p0_color=p0_color, p0_bead=p0_bead,
-                                          p1_color=p1_color, p1_bead=p1_bead)
-        ax.scatter(state["x"][:, particle], bead_times, color=c_bead, edgecolor=c_edge, s=26, zorder=3)
-
-
-def _setup_sim_panel_axis(ax, state, title):
-    xmin = float(np.min(state["x"]))
-    xmax = float(np.max(state["x"]))
-    span = max(xmax - xmin, 0.5)
-    ax.set_xlim(xmin - 0.38 * span, xmax + 0.42 * span)
-    ax.set_ylim(0.0, 1.0)
-    ax.set_xlabel("x (simulación)", fontsize=12, fontweight="bold")
-    ax.set_ylabel(r"$\tau/\beta$", fontsize=12, fontweight="bold")
-    ax.set_title(title, fontsize=13.5, fontweight="bold", pad=10)
-    ax.grid(True, linestyle=":", alpha=0.45, color="#b0b0b0")
-    ax.set_axisbelow(True)
-    ax.tick_params(direction="in", length=5, width=1.0, top=True, right=True, labelsize=10.5)
-    return xmin, xmax, span
-
-
-def make_simulation_panel_completo(snapshot_file):
-    """Genera figura_panel_completo_worm (2x2) a partir de los snapshots reales de simulación."""
-    events = read_worm_snapshots(snapshot_file)
-    required = ["Open", "Advance", "IraSpatialMove", "Swap"]
-    missing = [m for m in required if m not in events or "before" not in events[m] or "after" not in events[m]]
-    if missing:
-        raise ValueError(f"Faltan eventos completos en {snapshot_file}: {missing}")
-
-    fig, axs = plt.subplots(2, 2, figsize=(13.5, 11.5), dpi=300)
-
-    # --------------------------------------------------------------------------
-    # (0, 0): Open / Close
-    # --------------------------------------------------------------------------
-    ax = axs[0, 0]
-    b_open = events["Open"]["before"]
-    a_open = events["Open"]["after"]
-    n_beads = a_open["n_beads"]
-    tau = np.arange(n_beads + 1) / n_beads
-    _, _, span = _setup_sim_panel_axis(ax, a_open, r"$\mathbf{(a)\ Movimiento\ Open\ /\ Close}$ ($Z \leftrightarrow G$)")
-    _draw_sim_panel_worldlines(ax, a_open)
-
-    # Enlace cortado en Open (presente en before, -1 en after)
-    cut_edges = [
-        (m, p, int(b_open["next"][m, p]))
-        for m in range(n_beads)
-        for p in range(a_open["n_particles"])
-        if b_open["next"][m, p] >= 0 and a_open["next"][m, p] < 0
-    ]
-    for m, p, np_b in cut_edges:
-        nb = (m + 1) % n_beads
-        ax.plot([b_open["x"][m, p], b_open["x"][nb, np_b]], [tau[m], tau[m + 1]],
-                color=COLOR_MODIFIED, lw=3.0, linestyle="--", zorder=4)
-
-    ira_b, ira_p = a_open["ira"]
-    masha_b, masha_p = a_open["masha"]
-    ix, itau = a_open["x"][ira_b, ira_p], tau[ira_b]
-    mx, mtau = a_open["x"][masha_b, masha_p], tau[masha_b]
-    ax.scatter([ix], [itau], color=COLOR_IRA, edgecolor="black", s=120, zorder=6, marker="o")
-    ax.scatter([mx], [mtau], color=COLOR_MASHA, edgecolor="black", s=120, zorder=6, marker="s")
-
-    dx = 0.05 * span
-    draw_annot_box(ax, 0.03, 0.94, "Partícula 1\n(Sector G)", COLOR_P1, fontsize=10,
-                   ha="left", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, 0.97, 0.94, "Partícula 2\n(Cerrada)", COLOR_P2, fontsize=10,
-                   ha="right", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, ix - dx, float(np.clip(itau - 0.07, 0.06, 0.94)),
-                   r"$\mathcal{I}$ (Ira)", COLOR_IRA, fontsize=10.5, ha="right")
-    draw_annot_box(ax, mx + dx, float(np.clip(mtau + 0.05, 0.06, 0.94)),
-                   r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10.5, ha="left")
-    draw_annot_box(ax, 0.97, 0.07, "Enlace cortado (Open)\no cerrado (Close)", COLOR_MODIFIED,
-                   fontsize=9.5, ha="right", va="bottom", xycoords="axes fraction")
-
-    # --------------------------------------------------------------------------
-    # (0, 1): Advance / Recede
-    # --------------------------------------------------------------------------
-    ax = axs[0, 1]
-    b_adv = events["Advance"]["before"]
-    a_adv = events["Advance"]["after"]
-    n_beads = a_adv["n_beads"]
-    tau = np.arange(n_beads + 1) / n_beads
-    _, _, span = _setup_sim_panel_axis(ax, a_adv, r"$\mathbf{(b)\ Movimiento\ Advance\ /\ Recede}$ (Sector $G$)")
-
-    open_after = open_worm_edges(a_adv)
-    all_edges_adv = {
-        (m, p) for m in range(n_beads) for p in range(a_adv["n_particles"]) if a_adv["next"][m, p] >= 0
-    }
-    rest_adv = all_edges_adv - open_after
-    added_edges = [
-        (m, p, int(a_adv["next"][m, p]))
-        for m in range(n_beads)
-        for p in range(a_adv["n_particles"])
-        if b_adv["next"][m, p] < 0 and a_adv["next"][m, p] >= 0
-    ]
-    added_set = {(m, p) for m, p, _ in added_edges}
-
-    _draw_sim_panel_worldlines(ax, a_adv, rest_edges=rest_adv, skip_edges=added_set)
-    for m, p, np_a in added_edges:
-        nb = (m + 1) % n_beads
-        ax.plot([a_adv["x"][m, p], a_adv["x"][nb, np_a]], [tau[m], tau[m + 1]],
-                color=COLOR_MODIFIED, lw=3.4, zorder=5)
-        ax.scatter([a_adv["x"][nb, np_a]], [tau[nb]], color=COLOR_MODIFIED_BEAD, edgecolor=COLOR_MODIFIED, s=55, zorder=5)
-
-    ib_b, ib_p = b_adv["ira"]
-    ia_b, ia_p = a_adv["ira"]
-    ma_b, ma_p = a_adv["masha"]
-    ax.scatter([a_adv["x"][ia_b, ia_p]], [tau[ia_b]], color=COLOR_MODIFIED, edgecolor="black", s=130, zorder=6, marker="o")
-    ax.scatter([b_adv["x"][ib_b, ib_p]], [tau[ib_b]], color=COLOR_IRA, edgecolor="black", s=115, zorder=6, marker="o")
-    ax.scatter([a_adv["x"][ma_b, ma_p]], [tau[ma_b]], color=COLOR_MASHA, edgecolor="black", s=120, zorder=6, marker="s")
-
-    dx = 0.05 * span
-    draw_annot_box(ax, 0.03, 0.94, "Partícula 1", COLOR_P1, fontsize=10,
-                   ha="left", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, 0.97, 0.94, "Partícula 2\n(Gusano activo)", COLOR_P2, fontsize=10,
-                   ha="right", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, a_adv["x"][ia_b, ia_p] + dx, float(np.clip(tau[ia_b] + 0.04, 0.06, 0.94)),
-                   r"$\mathcal{I}_{\mathrm{new}}$ (Advance $\uparrow$)", COLOR_MODIFIED, fontsize=10)
-    draw_annot_box(ax, b_adv["x"][ib_b, ib_p] + dx, float(np.clip(tau[ib_b] - 0.04, 0.06, 0.94)),
-                   r"$\mathcal{I}_{\mathrm{old}}$ (Recede $\downarrow$)", COLOR_IRA, fontsize=10)
-    draw_annot_box(ax, a_adv["x"][ma_b, ma_p] + dx, float(np.clip(tau[ma_b] + 0.05, 0.06, 0.94)),
-                   r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10)
-    draw_annot_box(ax, 0.03, 0.07, "Enlace añadido\n(Advance azul)", COLOR_MODIFIED, fontsize=9.5,
-                   ha="left", va="bottom", xycoords="axes fraction")
-
-    # --------------------------------------------------------------------------
-    # (1, 0): Bisección / IraSpatialMove
-    # --------------------------------------------------------------------------
-    ax = axs[1, 0]
-    b_ira = events["IraSpatialMove"]["before"]
-    a_ira = events["IraSpatialMove"]["after"]
-    n_beads = a_ira["n_beads"]
-    tau = np.arange(n_beads + 1) / n_beads
-    _, _, span = _setup_sim_panel_axis(ax, a_ira, r"$\mathbf{(c)\ Bisección\ /\ IraSpatialMove}$")
-    _draw_sim_panel_worldlines(ax, a_ira)
-
-    # Resaltar enlace incidente a la cuenta desplazada (en x o y)
-    moved = [
-        (m, p) for m in range(n_beads) for p in range(a_ira["n_particles"])
-        if np.hypot(b_ira["x"][m, p] - a_ira["x"][m, p], b_ira["y"][m, p] - a_ira["y"][m, p]) > 1e-9
-    ]
-    for m, p in moved:
-        prev_b = (m - 1) % n_beads
-        for src_p in range(a_ira["n_particles"]):
-            if a_ira["next"][prev_b, src_p] == p:
-                ax.plot([b_ira["x"][prev_b, src_p], b_ira["x"][m, p]], [tau[prev_b], tau[m]],
-                        color="#9ca3af", lw=2.2, linestyle=":", zorder=4)
-                ax.plot([a_ira["x"][prev_b, src_p], a_ira["x"][m, p]], [tau[prev_b], tau[m]],
-                        color=COLOR_MODIFIED, lw=3.0, linestyle="--", zorder=5)
-
-    ix, itau = a_ira["x"][a_ira["ira"]], tau[a_ira["ira"][0]]
-    mx, mtau = a_ira["x"][a_ira["masha"]], tau[a_ira["masha"][0]]
-    ax.scatter([ix], [itau], color=COLOR_IRA, edgecolor="black", s=120, zorder=6, marker="o")
-    ax.scatter([mx], [mtau], color=COLOR_MASHA, edgecolor="black", s=120, zorder=6, marker="s")
-
-    dx = 0.05 * span
-    draw_annot_box(ax, 0.03, 0.94, "Partícula 1", COLOR_P1, fontsize=10,
-                   ha="left", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, 0.97, 0.94, "Partícula 2", COLOR_P2, fontsize=10,
-                   ha="right", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, ix - dx, float(np.clip(itau - 0.07, 0.06, 0.94)),
-                   r"$\mathcal{I}$ (Ira movida)", COLOR_IRA, fontsize=10, ha="right")
-    draw_annot_box(ax, mx + dx, float(np.clip(mtau + 0.05, 0.06, 0.94)),
-                   r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10)
-    draw_annot_box(ax, 0.97, 0.07, "Enlace remuestreado\n(IraSpatialMove azul)", COLOR_MODIFIED,
-                   fontsize=9.5, ha="right", va="bottom", xycoords="axes fraction")
-
-    # --------------------------------------------------------------------------
-    # (1, 1): Swap
-    # --------------------------------------------------------------------------
-    ax = axs[1, 1]
-    b_sw = events["Swap"]["before"]
-    a_sw = events["Swap"]["after"]
-    n_beads = a_sw["n_beads"]
-    tau = np.arange(n_beads + 1) / n_beads
-    _, _, span = _setup_sim_panel_axis(ax, a_sw, r"$\mathbf{(d)\ Movimiento\ Swap}$ (Permutación Cuántica)")
-
-    swap_created = [
-        (m, p, int(a_sw["next"][m, p]))
-        for m in range(n_beads)
-        for p in range(a_sw["n_particles"])
-        if b_sw["next"][m, p] < 0 and a_sw["next"][m, p] >= 0
-    ]
-    swap_cut = [
-        (m, p, int(b_sw["next"][m, p]))
-        for m in range(n_beads)
-        for p in range(a_sw["n_particles"])
-        if b_sw["next"][m, p] >= 0 and a_sw["next"][m, p] < 0
-    ]
-    swap_set = {(m, p) for m, p, _ in swap_created}
-
-    # Tramo restante de cadena abierta siguiendo next periódicamente tras el corte
-    p2_rest_edges = set()
-    if swap_cut:
-        curr_b = (swap_cut[0][0] + 1) % n_beads
-        curr_p = swap_cut[0][2]
-        visited_rest = set()
-        for _ in range(n_beads * a_sw["n_particles"]):
-            state_key = (curr_b, curr_p)
-            if state_key in visited_rest or state_key == a_sw["masha"]:
-                break
-            visited_rest.add(state_key)
-            next_p = int(a_sw["next"][curr_b, curr_p])
-            if next_p < 0:
-                break
-            p2_rest_edges.add(state_key)
-            curr_b = (curr_b + 1) % n_beads
-            curr_p = next_p
-
-    _draw_sim_panel_worldlines(ax, a_sw, rest_edges=p2_rest_edges, skip_edges=swap_set)
-
-    # Dibujar cuentas del tramo restante con color gris pizarra para máxima distinción
-    color_p2_open_rest = "#4b5563"
-    color_p2_open_rest_bead = "#9ca3af"
-    if p2_rest_edges:
-        rest_nodes = sorted(
-            set(p2_rest_edges)
-            | {((m + 1) % n_beads, int(a_sw["next"][m, p])) for m, p in p2_rest_edges}
+    if topo_path is None:
+        raise FileNotFoundError(
+            "No se encontró ningún outworm_snapshots.dat completo con Open/Close/Advance/Recede/Swap."
         )
-        rest_x = [a_sw["x"][m, p] for m, p in rest_nodes]
-        rest_t = [tau[m] for m, _ in rest_nodes]
-        ax.scatter(rest_x, rest_t, color=color_p2_open_rest_bead, edgecolor=color_p2_open_rest, s=28, zorder=4)
 
-    for m, p, np_a in swap_created:
-        nb = (m + 1) % n_beads
-        ax.plot([a_sw["x"][m, p], a_sw["x"][nb, np_a]], [tau[m], tau[m + 1]],
-                color=COLOR_SWAP, lw=3.4, zorder=6)
-    for m, p, np_b in swap_cut:
-        nb = (m + 1) % n_beads
-        ax.plot([b_sw["x"][m, p], b_sw["x"][nb, np_b]], [tau[m], tau[m + 1]],
-                color=COLOR_IRA, lw=2.2, linestyle="--", zorder=4)
-        ax.scatter([a_sw["x"][nb, np_b]], [tau[nb]], facecolor="white", edgecolor=COLOR_P1, linewidth=2, s=90, zorder=7)
+    # Elegir snapshot de baja temperatura (T <= 0.5) con mayor desplazamiento real en IraSpatialMove
+    topo_events = read_worm_snapshots(topo_path)
+    spatial_path = topo_path
+    best_disp = _spatial_displacement_abs(topo_events)
 
-    ib_sw = b_sw["ira"]
-    ia_sw = a_sw["ira"]
-    ma_sw = a_sw["masha"]
-    ax.scatter([a_sw["x"][ia_sw]], [tau[ia_sw[0]]], color=COLOR_IRA, edgecolor="black", s=130, zorder=7, marker="o")
-    ax.scatter([b_sw["x"][ib_sw]], [tau[ib_sw[0]]], color=COLOR_SWAP, edgecolor="black", s=115, zorder=7, marker="o")
-    ax.scatter([a_sw["x"][ma_sw]], [tau[ma_sw[0]]], color=COLOR_MASHA, edgecolor="black", s=120, zorder=7, marker="s")
+    if best_disp < 0.15:
+        for candidate in sorted((SCRIPT_DIR / "Resultados").rglob("outworm_snapshots.dat")):
+            temp = _read_snapshot_temperature(candidate)
+            # Descartar régimen clásico de alta temperatura (trayectorias rígidas)
+            if temp is not None and temp > 0.6:
+                continue
+            try:
+                ev = read_worm_snapshots(candidate)
+                if not _has_required_moves(ev, ["IraSpatialMove", "Swap"]):
+                    continue
+                disp = _spatial_displacement_abs(ev)
+                if disp > best_disp:
+                    best_disp = disp
+                    spatial_path = candidate
+            except ValueError:
+                continue
 
-    dx = 0.05 * span
-    draw_annot_box(ax, 0.03, 0.94, "Partícula 1", COLOR_P1, fontsize=10,
-                   ha="left", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, 0.97, 0.94, "Cadena P2 abierta\n(tramo restante)", color_p2_open_rest,
-                   fontsize=9.5, ha="right", va="top", xycoords="axes fraction")
-    draw_annot_box(ax, 0.03, 0.36, "Enlace Swap\n(P1 → P2)", COLOR_SWAP, fontsize=9.5,
-                   ha="left", va="center", xycoords="axes fraction")
-    draw_annot_box(ax, a_sw["x"][ia_sw] - dx, float(np.clip(tau[ia_sw[0]] - 0.07, 0.06, 0.94)),
-                   r"$\mathcal{I}_{\mathrm{new}}$ (Nueva Ira)", COLOR_IRA, fontsize=9.5, ha="right")
-    draw_annot_box(ax, b_sw["x"][ib_sw] + dx, float(np.clip(tau[ib_sw[0]] - 0.06, 0.06, 0.94)),
-                   r"$\mathcal{I}_{\mathrm{old}}$ (Vieja Ira)", COLOR_SWAP, fontsize=9.5, ha="left")
-    draw_annot_box(ax, a_sw["x"][ma_sw] + dx, float(np.clip(tau[ma_sw[0]] + 0.05, 0.06, 0.94)),
-                   r"$\mathcal{M}$ (Masha)", COLOR_MASHA, fontsize=10)
-
-    fig.suptitle("Transiciones reales del algoritmo Worm (outworm_snapshots.dat)", fontweight="bold", fontsize=15, y=0.99)
-    plt.tight_layout(rect=(0, 0, 1, 0.97))
-    save_figure(fig, "figura_panel_completo_worm.png")
+    return topo_path, spatial_path
 
 
-def make_simulation_figures(snapshot_file):
-    events = read_worm_snapshots(snapshot_file)
-    generated = 0
-    for move, phases in events.items():
-        if "before" not in phases or "after" not in phases:
-            print(f"[omitido] {move}: falta el estado before/after")
+# ==============================================================================
+# PROYECCIÓN 2D -> 1D A ESCALA 1:1 EXACTA, VENTANA TEMPORAL Y ETIQUETAS
+# ==============================================================================
+
+def _get_active_particles(move, before, after):
+    """Identifica las partículas involucradas en el movimiento y su componente conexa de permutación."""
+    nb = after["n_beads"]
+    npart = after["n_particles"]
+    active = set()
+
+    for st in (before, after):
+        if st["worm_open"]:
+            active.add(st["ira"][1])
+            active.add(st["masha"][1])
+
+    for w in range(nb):
+        for p in range(npart):
+            if before["next"][w, p] != after["next"][w, p]:
+                active.add(p)
+                if before["next"][w, p] >= 0:
+                    active.add(int(before["next"][w, p]))
+                if after["next"][w, p] >= 0:
+                    active.add(int(after["next"][w, p]))
+
+    # Cerrar bajo ciclos de permutación presentes para no dejar aristas colgantes
+    changed = True
+    while changed:
+        changed = False
+        for st in (before, after):
+            for w in range(nb):
+                for p in range(npart):
+                    np_ = int(st["next"][w, p])
+                    if np_ >= 0 and np_ != p:
+                        if p in active and np_ not in active:
+                            active.add(np_)
+                            changed = True
+                        elif np_ in active and p not in active:
+                            active.add(p)
+                            changed = True
+    return active
+
+
+def _select_particles(move, before, after):
+    """Selecciona las líneas de mundo a dibujar siguiendo la claridad de la bibliografía."""
+    npart = after["n_particles"]
+    active = _get_active_particles(move, before, after)
+
+    if move == "Swap":
+        sel = sorted(active)
+        if len(sel) < 2:
+            for p in range(npart):
+                if p not in sel and len(sel) < 2:
+                    sel.append(p)
+        return sorted(sel)
+
+    sel = sorted(active)
+    for p in range(npart):
+        if p not in sel and len(sel) < 3:
+            sel.append(p)
+    return sorted(sel)
+
+
+def _compute_window_and_shift(move, before, after, force_full_beta=False, window_slices=10):
+    """Calcula el desplazamiento cíclico en tiempo imaginario y el número de rodajas visibles.
+
+    El desplazamiento cíclico ``w' = (w - shift) mod P`` es una simetría exacta
+    de la integral de camino periódica en ``[0, beta]`` y sitúa la transición
+    activa ``[j_0, j_0 + 1]`` en el centro vertical del diagrama.
+    """
+    nb = after["n_beads"]
+    if move == "Open":
+        j0_orig = after["ira"][0]
+    elif move == "Close":
+        j0_orig = before["ira"][0]
+    elif move == "Advance":
+        j0_orig = before["ira"][0]
+    elif move == "Recede":
+        j0_orig = after["ira"][0]
+    elif move == "Swap":
+        j0_orig = before["ira"][0]
+    elif move == "IraSpatialMove":
+        j0_orig = (after["ira"][0] - 1) % nb
+    else:
+        j0_orig = 0
+
+    full_beta = force_full_beta or (nb <= 12)
+    n_show = nb if full_beta else min(nb, window_slices)
+    target_j0 = max(1, n_show // 2 - 1)
+    shift = (j0_orig - target_j0) % nb
+    return shift, n_show, full_beta
+
+
+def _choose_projection_angle(move, before, after, selected_particles, rows):
+    """Elige el ángulo de rotación 2D -> 1D ``r = x cos(theta) + y sin(theta)``.
+
+    En una trampa armónica 2D isótropa, cualquier rotación rígida es una simetría
+    exacta del hamiltoniano. Elegir ``theta`` según la geometría del evento
+    muestra en verdadera magnitud el enlace o desplazamiento activo:
+      - ``IraSpatialMove``: alinea ``r`` con el vector de desplazamiento 2D real.
+      - ``Open`` / ``Close``: alinea con el enlace cortado/cerrado.
+      - ``Swap``: maximiza la separación horizontal entre Ira y delta.
+      - ``Advance`` / ``Recede``: maximiza la separación de centroides y la
+        inclinación del enlace añadido/eliminado.
+    """
+    if move == "IraSpatialMove":
+        ib, ip = after["ira"]
+        dx = after["x"][ib, ip] - before["x"][ib, ip]
+        dy = after["y"][ib, ip] - before["y"][ib, ip]
+        return float(np.arctan2(dy, dx)) if np.hypot(dx, dy) > 1e-12 else 0.0
+
+    if move in ("Open", "Close"):
+        ref = after if move == "Open" else before
+        ib, ip = ref["ira"]
+        mb, mp = ref["masha"]
+        dx = ref["x"][mb, mp] - ref["x"][ib, ip]
+        dy = ref["y"][mb, mp] - ref["y"][ib, ip]
+        if np.hypot(dx, dy) > 1e-6:
+            return float(np.arctan2(dy, dx))
+
+    if move == "Swap":
+        w = before["ira"][0]
+        p_i = before["ira"][1]
+        p_d = after["ira"][1]
+        dx = before["x"][w, p_d] - before["x"][w, p_i]
+        dy = before["y"][w, p_d] - before["y"][w, p_i]
+        if np.hypot(dx, dy) > 1e-6:
+            return float(np.arctan2(dy, dx))
+
+    best_th = 0.0
+    best_score = -1.0
+    for deg in range(0, 180, 5):
+        th = np.deg2rad(deg)
+        proj = after["x"] * np.cos(th) + after["y"] * np.sin(th)
+        means = sorted(float(np.mean(proj[rows, p])) for p in selected_particles)
+        sep = min(means[i + 1] - means[i] for i in range(len(means) - 1)) if len(means) > 1 else 0.0
+        link_bonus = 0.0
+        if move == "Advance":
+            w0, p0 = before["ira"]
+            w1, p1 = after["ira"]
+            link_bonus = 0.35 * abs(float(proj[w1, p1] - proj[w0, p0]))
+        elif move == "Recede":
+            w0, p0 = after["ira"]
+            w1, p1 = before["ira"]
+            proj_b = before["x"] * np.cos(th) + before["y"] * np.sin(th)
+            link_bonus = 0.35 * abs(float(proj_b[w1, p1] - proj_b[w0, p0]))
+        score = sep + link_bonus
+        if score > best_score:
+            best_score = score
+            best_th = th
+    return float(best_th)
+
+
+def _compute_1d_worldlines_exact(move, before, after, selected_particles, shift, n_show, min_gap=0.50):
+    """Proyecta las trayectorias 2D -> 1D a **escala 1:1 exacta** sin compresión horizontal.
+
+    Cada partícula mantiene intactas sus fluctuaciones cuánticas reales
+    ``r(w, p) - r(w', p)`` en unidades reducidas del ``.dat``. Únicamente se
+    aplica una traslación rígida por envolvente entre carriles distintos para
+    que dos bosones en la trampa armónica no se superpongan visualmente salvo
+    cuando existe una permutación real (``next[w, p] != p``).
+    """
+    nb = after["n_beads"]
+    rows = [(y + shift) % nb for y in range(n_show)]
+    theta = _choose_projection_angle(move, before, after, selected_particles, rows)
+
+    r_before = before["x"] * np.cos(theta) + before["y"] * np.sin(theta)
+    r_after = after["x"] * np.cos(theta) + after["y"] * np.sin(theta)
+
+    # Orden izquierda -> derecha: espectadoras por centroide real y gusano activo a la derecha
+    if move == "Swap":
+        p_i = before["ira"][1]
+        p_d = after["ira"][1]
+        spectators = sorted(
+            [p for p in selected_particles if p not in (p_i, p_d)],
+            key=lambda p: float(np.mean(r_after[rows, p])),
+        )
+        ordered = spectators + [p_i, p_d]
+    else:
+        worm_p = before["ira"][1] if move == "Close" else after["ira"][1]
+        others = sorted(
+            [p for p in selected_particles if p != worm_p],
+            key=lambda p: float(np.mean(r_after[rows, p])),
+        )
+        ordered = others + ([worm_p] if worm_p in selected_particles else [])
+
+    # Empaquetado por envolvente real a escala 1:1 (cero compresión)
+    rb_out = np.zeros_like(r_before)
+    ra_out = np.zeros_like(r_after)
+
+    # Margen holgado desde el eje vertical tau (x = 0) para que las etiquetas
+    # situadas a la izquierda de la primera línea de mundo nunca toquen el eje.
+    cursor_x = 0.80
+    for p in ordered:
+        valid = [w for w in rows if bead_exists(before, w, p) or bead_exists(after, w, p)]
+        vals = np.concatenate([r_before[valid, p], r_after[valid, p]]) if valid else np.array([0.0])
+        min_v = float(np.min(vals))
+        max_v = float(np.max(vals))
+        shift_x = cursor_x - min_v
+        rb_out[:, p] = r_before[:, p] + shift_x
+        ra_out[:, p] = r_after[:, p] + shift_x
+        cursor_x = (max_v + shift_x) + min_gap
+
+    right_edge = cursor_x - min_gap
+    return rb_out, ra_out, ordered, right_edge
+
+
+def _point_to_segment_dist(px, py, x1, y1, x2, y2, aspect=1.0):
+    """Distancia euclídea en coordenadas visuales entre un punto y un segmento."""
+    pxa, x1a, x2a = px * aspect, x1 * aspect, x2 * aspect
+    dx, dy = x2a - x1a, y2 - y1
+    l2 = dx * dx + dy * dy
+    if l2 < 1e-12:
+        return float(np.hypot(pxa - x1a, py - y1))
+    t = max(0.0, min(1.0, ((pxa - x1a) * dx + (py - y1) * dy) / l2))
+    return float(np.hypot(pxa - (x1a + t * dx), py - (y1 + t * dy)))
+
+
+def _place_label_auto(
+    ax,
+    bx,
+    by,
+    text,
+    preferred_dirs,
+    beads,
+    segments,
+    guide_ys,
+    placed_labels,
+    x_bounds,
+    y_bounds,
+    aspect=1.0,
+    fontsize=12.5,
+    color=COLOR_INK,
+):
+    """Coloca una etiqueta matemática junto a su bead maximizando la holgura libre.
+
+    Evita automáticamente colisiones con cuentas, segmentos, líneas guía
+    horizontales (``j_0``, ``j_0+1``, ``beta``), eje vertical ``tau``, eje
+    horizontal ``r`` y otras etiquetas ya colocadas.
+    """
+    best_score = -1e9
+    best_pos = (bx + preferred_dirs[0][0], by + preferred_dirs[0][1], preferred_dirs[0][2], preferred_dirs[0][3])
+
+    for rank, (ox, oy, ha, va) in enumerate(preferred_dirs):
+        cx, cy = bx + ox, by + oy
+        if not (x_bounds[0] <= cx <= x_bounds[1] and y_bounds[0] <= cy <= y_bounds[1]):
             continue
+        d_beads = min((float(np.hypot((cx - x) * aspect, cy - y)) for x, y in beads), default=10.0)
+        d_segs = min(
+            (_point_to_segment_dist(cx, cy, x1, y1, x2, y2, aspect) for x1, y1, x2, y2 in segments),
+            default=10.0,
+        )
+        d_guides = min((abs(cy - gy) for gy in guide_ys), default=10.0)
+        d_lbls = min((float(np.hypot((cx - lx) * aspect, cy - ly)) for lx, ly in placed_labels), default=10.0)
+        d_yaxis = cx * aspect  # distancia visual al eje vertical tau (x = 0)
 
-        fig, axes = plt.subplots(1, 2, figsize=(10, 5.0), sharey=True)
-        draw_simulation_state(axes[0], phases["before"], "Antes de la aceptación")
-        draw_simulation_state(axes[1], phases["after"], "Después de la aceptación")
-        fig.suptitle(f"{move}: transición aceptada de la simulación Worm", fontweight="bold", fontsize=13)
-        fig.text(0.5, 0.015,
-                 "Coordenadas x y enlaces next/prev guardados por el algoritmo; se muestra la proyección x–τ.",
-                 ha="center", fontsize=9)
-        fig.tight_layout(rect=(0, 0.06, 1, 0.92))
-        filename = f"worm_simulacion_{move.lower()}.png"
-        save_figure(fig, filename)
-        generated += 1
+        clearance = min(d_beads * 0.95, d_segs * 1.05, d_guides * 1.50, d_lbls * 0.85, d_yaxis * 1.15)
+        score = clearance - 0.015 * rank
+        if score > best_score:
+            best_score = score
+            best_pos = (cx, cy, ha, va)
 
-    if generated == 0:
-        raise ValueError(f"No hay pares before/after completos en {snapshot_file}")
+    cx, cy, ha, va = best_pos
+    placed_labels.append((cx, cy))
+    ax.text(cx, cy, text, fontsize=fontsize, ha=ha, va=va, color=color, zorder=10)
+
+
+# ==============================================================================
+# DIBUJO DE PANELES Y LEYENDA PERSONALIZADA EN COLOR
+# ==============================================================================
+
+class _HandlerStyledBeadLine(HandlerBase):
+    """Dibuja un icono de leyenda fiel al estilo del gráfico (incluyendo círculo rojo discontinuo)."""
+
+    def __init__(self, line_color, line_style, line_width, face_color, edge_color, edge_style="-"):
+        super().__init__()
+        self.line_color = line_color
+        self.line_style = line_style
+        self.line_width = line_width
+        self.face_color = face_color
+        self.edge_color = edge_color
+        self.edge_style = edge_style
+
+    def create_artists(self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans):
+        ymid = ydescent + 0.5 * height
+        xmid = xdescent + 0.5 * width
+        line = Line2D(
+            [xdescent, xdescent + width],
+            [ymid, ymid],
+            color=self.line_color,
+            linestyle=self.line_style,
+            linewidth=self.line_width,
+            transform=trans,
+        )
+        if self.line_style == "--":
+            line.set_dashes((2.8, 2.0))
+        radius = 0.37 * height
+        circle = Circle(
+            (xmid, ymid),
+            radius=radius,
+            facecolor=self.face_color,
+            edgecolor=self.edge_color,
+            linestyle=self.edge_style,
+            linewidth=1.20,
+            transform=trans,
+            zorder=4,
+        )
+        return [line, circle]
+
+
+def _add_minimal_legend(fig, n_particles_legend=3, y_anchor=0.015, fontsize=9.4):
+    """Añade una leyenda simétrica en dos filas: arriba partículas y abajo transiciones Worm."""
+    p_styles = _particle_styles_for_lanes(n_particles_legend)
+    p_handles = []
+    p_labels = []
+    handler_map = {}
+
+    for idx, (lc, fc, ec) in enumerate(p_styles, start=1):
+        h = Line2D([], [])
+        p_handles.append(h)
+        p_labels.append(f"Partícula {idx}")
+        handler_map[h] = _HandlerStyledBeadLine(lc, "-", 1.55, fc, ec, "-")
+
+    h_added = Line2D([], [])
+    h_removed = Line2D([], [])
+    t_handles = [h_added, h_removed]
+    t_labels = ["Añadido / creado", "Eliminado / cortado"]
+    handler_map[h_added] = _HandlerStyledBeadLine(COLOR_ADDED_LINE, "-", 2.10, COLOR_ADDED_FILL, COLOR_ADDED_EDGE, "-")
+    handler_map[h_removed] = _HandlerStyledBeadLine(COLOR_REM_LINE, "--", 1.75, "white", COLOR_REM_EDGE, "--")
+
+    # Separación vertical adaptada a la altura de la figura (en fracción de figura)
+    fig_h = fig.get_figheight()
+    row_gap = 0.28 / max(fig_h, 3.0)
+
+    # Fila superior: partículas (centrada)
+    leg_p = fig.legend(
+        p_handles,
+        p_labels,
+        handler_map=handler_map,
+        loc="lower center",
+        ncol=len(p_handles),
+        frameon=False,
+        fontsize=fontsize,
+        columnspacing=1.6,
+        handlelength=2.2,
+        bbox_to_anchor=(0.5, y_anchor + row_gap),
+    )
+    fig.add_artist(leg_p)
+
+    # Fila inferior: estados añadido/eliminado (centrada)
+    fig.legend(
+        t_handles,
+        t_labels,
+        handler_map=handler_map,
+        loc="lower center",
+        ncol=2,
+        frameon=False,
+        fontsize=fontsize,
+        columnspacing=2.0,
+        handlelength=2.2,
+        bbox_to_anchor=(0.5, y_anchor),
+    )
+
+
+def draw_worm_move_panel(ax, move, before, after, label_title=None, force_full_beta=False):
+    """Dibuja un movimiento Worm real ``before`` -> ``after`` a escala 1:1 con color por partícula."""
+    nb = after["n_beads"]
+    selected = _select_particles(move, before, after)
+    shift, n_show, full_beta = _compute_window_and_shift(
+        move, before, after, force_full_beta=force_full_beta, window_slices=10
+    )
+    rb, ra, ordered, right_edge = _compute_1d_worldlines_exact(
+        move, before, after, selected, shift, n_show, min_gap=0.50
+    )
+    sel_set = set(ordered)
+    lane_styles = _particle_styles_for_lanes(len(ordered))
+    style_by_p = {p: lane_styles[idx] for idx, p in enumerate(ordered)}
+
+    def y_of(w):
+        return (w - shift) % nb
+
+    if move == "Open":
+        j0 = y_of(after["ira"][0])
+    elif move == "Close":
+        j0 = y_of(before["ira"][0])
+    elif move == "Advance":
+        j0 = y_of(before["ira"][0])
+    elif move == "Recede":
+        j0 = y_of(after["ira"][0])
+    elif move == "Swap":
+        j0 = y_of(before["ira"][0])
+    elif move == "IraSpatialMove":
+        j0 = y_of((after["ira"][0] - 1) % nb)
+    else:
+        j0 = 0
+    j1 = j0 + 1
+
+    x_right = right_edge + 0.72
+    unit_x = max(x_right / 4.8, 0.75)  # unidad relativa para flechas y offsets tipográficos
+
+    # Guías horizontales discontinuas en j_0, j_0 + 1 y beta (si se muestra [0, beta])
+    guide_ys = [j0, j1]
+    if full_beta:
+        ax.plot(
+            [0.0, x_right - 0.14 * unit_x],
+            [n_show, n_show],
+            color=COLOR_BETA_GUIDE,
+            ls="--",
+            lw=0.95,
+            dashes=(5.5, 3.2),
+            zorder=1,
+        )
+        guide_ys.append(n_show)
+    ax.plot(
+        [0.0, x_right - 0.14 * unit_x],
+        [j0, j0],
+        color=COLOR_GUIDE,
+        ls="--",
+        lw=0.75,
+        dashes=(5.0, 3.5),
+        zorder=1,
+    )
+    ax.plot(
+        [0.0, x_right - 0.14 * unit_x],
+        [j1, j1],
+        color=COLOR_GUIDE,
+        ls="--",
+        lw=0.75,
+        dashes=(5.0, 3.5),
+        zorder=1,
+    )
+
+    drawn_segments = []
+    drawn_beads = []
+
+    # 1. Enlaces en tiempo imaginario (color propio por partícula, verde añadido, rojo discontinuo eliminado)
+    n_edge_rows = n_show if full_beta else (n_show - 1)
+    for y_row in range(n_edge_rows):
+        w = (y_row + shift) % nb
+        w_next = (w + 1) % nb
+        y_next = y_row + 1
+        for p in ordered:
+            p_line, _, _ = style_by_p[p]
+            nb_p = int(before["next"][w, p])
+            na_p = int(after["next"][w, p])
+
+            if move == "IraSpatialMove" and (w_next, na_p) == after["ira"] and nb_p == na_p and na_p in sel_set:
+                x1b, x2b = float(rb[w, p]), float(rb[w_next, nb_p])
+                x1a, x2a = float(ra[w, p]), float(ra[w_next, na_p])
+                ax.plot([x1b, x2b], [y_row, y_next], color=COLOR_REM_LINE, ls="--", lw=1.75, dashes=(2.5, 1.7), zorder=4)
+                ax.plot([x1a, x2a], [y_row, y_next], color=COLOR_ADDED_LINE, ls="-", lw=2.20, zorder=5)
+                drawn_segments.extend([(x1b, y_row, x2b, y_next), (x1a, y_row, x2a, y_next)])
+                continue
+
+            if nb_p == na_p:
+                if na_p in sel_set:
+                    x1, x2 = float(ra[w, p]), float(ra[w_next, na_p])
+                    ax.plot([x1, x2], [y_row, y_next], color=p_line, ls="-", lw=1.55, zorder=3)
+                    drawn_segments.append((x1, y_row, x2, y_next))
+            else:
+                if nb_p in sel_set:
+                    x1, x2 = float(rb[w, p]), float(rb[w_next, nb_p])
+                    ax.plot([x1, x2], [y_row, y_next], color=COLOR_REM_LINE, ls="--", lw=1.80, dashes=(2.5, 1.7), zorder=4)
+                    drawn_segments.append((x1, y_row, x2, y_next))
+                if na_p in sel_set:
+                    x1, x2 = float(ra[w, p]), float(ra[w_next, na_p])
+                    ax.plot([x1, x2], [y_row, y_next], color=COLOR_ADDED_LINE, ls="-", lw=2.20, zorder=5)
+                    drawn_segments.append((x1, y_row, x2, y_next))
+
+    # 2. Cuentas (beads) con color propio por partícula
+    base_ms = 6.3 if move == "IraSpatialMove" else 7.0
+    ms = base_ms if n_show <= 12 else max(3.8, base_ms * (10.0 / n_show))
+    scatter_s = (ms ** 2) * 1.15
+    n_bead_rows = (n_show + 1) if full_beta else n_show
+
+    for y_row in range(n_bead_rows):
+        w = (y_row + shift) % nb
+        for p in ordered:
+            _, p_fill, p_edge = style_by_p[p]
+            # Copia periódica superior en tau = beta
+            if full_beta and y_row == n_show:
+                w_prev = (n_show - 1 + shift) % nb
+                has_in = any(
+                    int(after["next"][w_prev, q]) == p or int(before["next"][w_prev, q]) == p
+                    for q in ordered
+                )
+                if not has_in:
+                    continue
+                bx = float(ra[w, p])
+                ax.plot(bx, n_show, marker="o", ms=ms, mfc=p_fill, mec=p_edge, mew=0.95, zorder=6)
+                drawn_beads.append((bx, float(n_show)))
+                continue
+
+            ex_b = bead_exists(before, w, p)
+            ex_a = bead_exists(after, w, p)
+
+            if move == "IraSpatialMove" and (w, p) == after["ira"]:
+                xb, xa = float(rb[w, p]), float(ra[w, p])
+                ax.scatter(
+                    [xb],
+                    [y_row],
+                    s=scatter_s,
+                    facecolors="white",
+                    edgecolors=COLOR_REM_EDGE,
+                    linewidths=1.35,
+                    linestyles="--",
+                    zorder=7,
+                )
+                ax.plot(xa, y_row, marker="o", ms=ms, mfc=COLOR_ADDED_FILL, mec=COLOR_ADDED_EDGE, mew=0.95, zorder=8)
+                drawn_beads.extend([(xb, float(y_row)), (xa, float(y_row))])
+            elif ex_b and ex_a:
+                bx = float(ra[w, p])
+                ax.plot(bx, y_row, marker="o", ms=ms, mfc=p_fill, mec=p_edge, mew=0.95, zorder=6)
+                drawn_beads.append((bx, float(y_row)))
+            elif not ex_b and ex_a:
+                bx = float(ra[w, p])
+                ax.plot(bx, y_row, marker="o", ms=ms, mfc=COLOR_ADDED_FILL, mec=COLOR_ADDED_EDGE, mew=0.95, zorder=7)
+                drawn_beads.append((bx, float(y_row)))
+            elif ex_b and not ex_a:
+                bx = float(rb[w, p])
+                ax.scatter(
+                    [bx],
+                    [y_row],
+                    s=scatter_s,
+                    facecolors="white",
+                    edgecolors=COLOR_REM_EDGE,
+                    linewidths=1.35,
+                    linestyles="--",
+                    zorder=7,
+                )
+                drawn_beads.append((bx, float(y_row)))
+
+    # 3. Etiquetas matemáticas limpias (I, M, alpha, delta) sin colisiones
+    y_top_axis = n_show + (1.15 if full_beta else 0.55)
+    aspect = (y_top_axis / max(x_right, 1.0)) * 0.72
+    x_bounds = (0.34 * unit_x, x_right - 0.10 * unit_x)
+    y_bounds = (0.35, (n_show - 0.35) if full_beta else (n_show - 0.25))
+    placed_labels = []
+
+    dx1, dx2 = 0.24 * unit_x, 0.34 * unit_x
+    dy1, dy2 = 0.48, 0.56
+    dirs_ur = [(dx1, dy1, "left", "center"), (dx2, dy2, "left", "center"), (-dx1, dy1, "right", "center"), (dx1, -dy1, "left", "center")]
+    dirs_lr = [(dx1, -dy1, "left", "center"), (dx2, -dy2, "left", "center"), (-dx1, -dy1, "right", "center"), (dx1, dy1, "left", "center")]
+    dirs_ul = [(-dx1, dy1, "right", "center"), (-dx2, dy2, "right", "center"), (dx1, dy1, "left", "center"), (-dx1, -dy1, "right", "center")]
+    dirs_ll = [(-dx1, -dy1, "right", "center"), (-dx2, -dy2, "right", "center"), (dx1, -dy1, "left", "center"), (-dx1, dy1, "right", "center")]
+
+    def _place(bx, by, txt, dirs, col=COLOR_INK):
+        _place_label_auto(
+            ax, bx, by, txt, dirs, drawn_beads, drawn_segments, guide_ys,
+            placed_labels, x_bounds, y_bounds, aspect, color=col,
+        )
+
+    if move == "Open":
+        ib, ip = after["ira"]
+        mb, mp = after["masha"]
+        _place(float(ra[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_lr, COLOR_REM_LINE)
+        _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ur, style_by_p[mp][2])
+    elif move == "Close":
+        ib, ip = before["ira"]
+        mb, mp = before["masha"]
+        _place(float(rb[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_lr, COLOR_ADDED_EDGE)
+        _place(float(rb[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ur, style_by_p[mp][2])
+    elif move == "Advance":
+        ib, ip = after["ira"]
+        mb, mp = after["masha"]
+        _place(float(ra[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_lr, COLOR_ADDED_EDGE)
+        if 0 <= y_of(mb) < n_show:
+            _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ur, style_by_p[mp][2])
+    elif move == "Recede":
+        ib, ip = before["ira"]
+        mb, mp = before["masha"]
+        _place(float(rb[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_lr, COLOR_REM_LINE)
+        if 0 <= y_of(mb) < n_show:
+            _place(float(rb[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ur, style_by_p[mp][2])
+    elif move == "Swap":
+        w = before["ira"][0]
+        wn = (w + 1) % nb
+        p_i = before["ira"][1]
+        p_d = after["ira"][1]
+        p_a = int(after["next"][w, p_i])
+        mb, mp = after["masha"]
+        _place(float(ra[w, p_i]), float(y_of(w)), r"$\mathcal{I}$", dirs_ll, COLOR_ADDED_EDGE)
+        _place(float(ra[w, p_d]), float(y_of(w)), r"$\delta$", dirs_lr, COLOR_REM_LINE)
+        _place(float(ra[wn, p_a]), float(y_of(wn)), r"$\alpha$", dirs_ur, style_by_p[p_a][2])
+        if 0 <= y_of(mb) < n_show:
+            _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ul, style_by_p[mp][2])
+    elif move == "IraSpatialMove":
+        ib, ip = after["ira"]
+        mb, mp = after["masha"]
+        _place(float(rb[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_ul, COLOR_REM_LINE)
+        _place(float(ra[ib, ip]), float(y_of(ib)), r"$\mathcal{I}'$", dirs_ur, COLOR_ADDED_EDGE)
+        if 0 <= y_of(mb) < n_show:
+            _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ur, style_by_p[mp][2])
+
+    # 4. Ejes estilo bibliografía (flechas en tau y r, sin recuadro ni rejilla)
+    ax.annotate(
+        "",
+        xy=(0.0, y_top_axis),
+        xytext=(0.0, 0.0),
+        arrowprops=dict(arrowstyle="-|>,head_width=0.20,head_length=0.38", color=COLOR_INK, lw=1.05),
+        zorder=5,
+    )
+    ax.annotate(
+        "",
+        xy=(x_right, 0.0),
+        xytext=(0.0, 0.0),
+        arrowprops=dict(arrowstyle="-|>,head_width=0.20,head_length=0.38", color=COLOR_INK, lw=1.05),
+        zorder=5,
+    )
+
+    x_tick = -0.17 * unit_x
+    ax.text(x_tick, y_top_axis - 0.15, r"$\tau$", fontsize=12.0, ha="right", va="center", color=COLOR_INK)
+    if full_beta:
+        ax.text(x_tick, n_show, r"$\beta$", fontsize=11.5, ha="right", va="center", color=COLOR_INK)
+        ax.text(-0.12 * unit_x, -0.32, r"$0$", fontsize=10.5, ha="right", va="top", color=COLOR_INK)
+    ax.text(x_tick, j1, r"$j_0+1$", fontsize=10.5, ha="right", va="center", color=COLOR_INK)
+    ax.text(x_tick, j0, r"$j_0$", fontsize=10.5, ha="right", va="center", color=COLOR_INK)
+    ax.text(x_right - 0.10 * unit_x, -0.32, r"$r$", fontsize=12.0, ha="center", va="top", color=COLOR_INK)
+
+    # Título limpio centrado debajo de cada panel (como en la bibliografía)
+    ax.text(x_right * 0.48, -1.08, label_title or move, fontsize=12.5, ha="center", va="top", color=COLOR_INK)
+
+    ax.set_xlim(-1.05 * unit_x, x_right + 0.25 * unit_x)
+    ax.set_ylim(-1.62, y_top_axis + 0.32)
+    ax.axis("off")
+    return len(ordered)
+
+
+# ==============================================================================
+# GUARDADO, LIMPIEZA DE GRÁFICOS ANTIGUOS Y COMPOSICIÓN DE FIGURAS
+# ==============================================================================
+
+def save_figure(fig, filename, output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Guarda PNG (300 DPI) y PDF vectorial en ``output_dir`` y opcionalmente en Overleaf."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    png_out = output_dir / filename
+    pdf_out = png_out.with_suffix(".pdf")
+
+    fig.savefig(png_out, dpi=300, bbox_inches="tight", facecolor="white")
+    fig.savefig(pdf_out, bbox_inches="tight", facecolor="white")
+
+    copied_overleaf = False
+    if copy_overleaf:
+        try:
+            OVERLEAF_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(png_out, OVERLEAF_DIR / png_out.name)
+            shutil.copy2(pdf_out, OVERLEAF_DIR / pdf_out.name)
+            copied_overleaf = True
+        except OSError as exc:
+            print(f"  [AVISO] No se pudo exportar a {OVERLEAF_DIR}: {exc}")
+
+    plt.close(fig)
+    dest = f"{output_dir.name}/ y overleaf/imágenes/" if copied_overleaf else f"{output_dir}/"
+    print(f"  [GENERADO] {filename:<34} -> {dest}")
+    return copied_overleaf
+
+
+def clean_obsolete_figures(output_dir=OUTPUT_DIR, clean_overleaf=True):
+    """Elimina los gráficos antiguos (Dornheim sintéticos y before/after solapados)."""
+    folders = [Path(output_dir)]
+    if clean_overleaf:
+        folders.append(OVERLEAF_DIR)
+
+    removed = 0
+    for folder in folders:
+        if not folder.exists():
+            continue
+        for stem in OBSOLETE_FIGURE_STEMS:
+            for ext in (".png", ".pdf"):
+                fpath = folder / f"{stem}{ext}"
+                if fpath.exists():
+                    try:
+                        fpath.unlink()
+                        removed += 1
+                    except OSError:
+                        pass
+    if removed > 0:
+        print(f"  [LIMPIEZA] Eliminados {removed} archivos de gráficos obsoletos.")
+
+
+def make_panel_completo(events, spatial_events=None, include_spatial=False,
+                        force_full_beta=False, output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Genera ``figura_panel_completo_worm.{png,pdf}`` con la composición de la bibliografía."""
+    required = ["Open", "Close", "Advance", "Recede", "Swap"]
+    if not _has_required_moves(events, required):
+        missing = [m for m in required if m not in events or "before" not in events[m] or "after" not in events[m]]
+        raise ValueError(f"Faltan movimientos completos para el panel maestro: {missing}")
+
+    if include_spatial and spatial_events is not None and _has_required_moves(spatial_events, ["IraSpatialMove"]):
+        fig, axs = plt.subplots(3, 2, figsize=(9.0, 11.7), dpi=300)
+        layout = [
+            (axs[0, 0], "Open", events["Open"]),
+            (axs[0, 1], "Close", events["Close"]),
+            (axs[1, 0], "Advance", events["Advance"]),
+            (axs[1, 1], "Recede", events["Recede"]),
+            (axs[2, 0], "IraSpatialMove", spatial_events["IraSpatialMove"]),
+            (axs[2, 1], "Swap", events["Swap"]),
+        ]
+        fig.subplots_adjust(hspace=0.14, wspace=0.14, bottom=0.095)
+        max_p = 1
+        for ax, move, pair in layout:
+            max_p = max(max_p, draw_worm_move_panel(ax, move, pair["before"], pair["after"], force_full_beta=force_full_beta))
+        _add_minimal_legend(fig, n_particles_legend=max_p, y_anchor=0.014, fontsize=9.6)
+    else:
+        fig = plt.figure(figsize=(8.8, 11.7), dpi=300)
+        gs = fig.add_gridspec(3, 4, hspace=0.12, wspace=0.14, bottom=0.095)
+        axes = [
+            (fig.add_subplot(gs[0, 0:2]), "Open"),
+            (fig.add_subplot(gs[0, 2:4]), "Close"),
+            (fig.add_subplot(gs[1, 0:2]), "Advance"),
+            (fig.add_subplot(gs[1, 2:4]), "Recede"),
+            (fig.add_subplot(gs[2, 1:3]), "Swap"),
+        ]
+        max_p = 1
+        for ax, move in axes:
+            max_p = max(
+                max_p,
+                draw_worm_move_panel(
+                    ax,
+                    move,
+                    events[move]["before"],
+                    events[move]["after"],
+                    force_full_beta=force_full_beta,
+                ),
+            )
+        _add_minimal_legend(fig, n_particles_legend=max_p, y_anchor=0.015, fontsize=9.6)
+
+    save_figure(fig, "figura_panel_completo_worm.png", output_dir=output_dir, copy_overleaf=copy_overleaf)
+
+
+def make_pair_figure(events, move_left, move_right, filename,
+                     force_full_beta=False, output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Genera una figura horizontal 1x2 para una pareja de movimientos inversos."""
+    if not _has_required_moves(events, [move_left, move_right]):
+        print(f"  [OMITIDO] {filename}: faltan eventos {move_left}/{move_right}")
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(8.8, 4.5), dpi=300)
+    fig.subplots_adjust(wspace=0.16, bottom=0.20)
+    n1 = draw_worm_move_panel(axs[0], move_left, events[move_left]["before"], events[move_left]["after"], force_full_beta=force_full_beta)
+    n2 = draw_worm_move_panel(axs[1], move_right, events[move_right]["before"], events[move_right]["after"], force_full_beta=force_full_beta)
+    _add_minimal_legend(fig, n_particles_legend=max(n1, n2), y_anchor=0.015, fontsize=9.3)
+    save_figure(fig, filename, output_dir=output_dir, copy_overleaf=copy_overleaf)
+
+
+def make_single_figure(events, move, filename,
+                       force_full_beta=False, output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Genera una figura individual limpia para un movimiento concreto (Swap o IraSpatialMove)."""
+    if not _has_required_moves(events, [move]):
+        print(f"  [OMITIDO] {filename}: falta evento {move}")
+        return
+    fig, ax = plt.subplots(figsize=(5.6, 4.8), dpi=300)
+    fig.subplots_adjust(left=0.14, right=0.86, bottom=0.21, top=0.96)
+    n_p = draw_worm_move_panel(ax, move, events[move]["before"], events[move]["after"], force_full_beta=force_full_beta)
+    _add_minimal_legend(fig, n_particles_legend=n_p, y_anchor=0.015, fontsize=9.0)
+    save_figure(fig, filename, output_dir=output_dir, copy_overleaf=copy_overleaf)
 
 
 # ==============================================================================
@@ -1153,53 +1080,107 @@ def main():
     parser.add_argument(
         "--from-simulation",
         type=Path,
+        default=None,
         metavar="SNAPSHOTS",
-        help="Genera figuras before/after a partir de outworm_snapshots.dat",
+        help="Archivo outworm_snapshots.dat concreto para generar todas las figuras",
     )
     parser.add_argument(
-        "--dornheim-pdf",
+        "--output-dir",
         type=Path,
-        default=None,
-        metavar="PDF",
-        help="Ruta opcional a PhD Dornheim 2014.pdf (o usar variable DORNHEIM_PDF)",
+        default=OUTPUT_DIR,
+        metavar="DIR",
+        help=f"Directorio de salida (por defecto: {OUTPUT_DIR})",
+    )
+    parser.add_argument(
+        "--no-overleaf",
+        action="store_true",
+        help="No copiar ni limpiar figuras en ../overleaf/imágenes/",
+    )
+    parser.add_argument(
+        "--full-beta",
+        action="store_true",
+        help="Mostrar todas las rodajas [0, beta] incluso cuando P > 12",
+    )
+    parser.add_argument(
+        "--include-spatial-in-panel",
+        action="store_true",
+        help="Incluir IraSpatialMove en el panel completo (rejilla 3x2 en lugar de 2+2+1)",
     )
     args = parser.parse_args()
 
+    configure_publication_style()
+    copy_overleaf = not args.no_overleaf
+
     if args.from_simulation is not None:
-        make_simulation_figures(args.from_simulation)
-        make_simulation_panel_completo(args.from_simulation)
-        return
+        topo_path = args.from_simulation
+        spatial_path = args.from_simulation
+    else:
+        topo_path, spatial_path = discover_default_snapshots()
 
-    print("=" * 50)
-    print("Generando gráficos movimiento partículas Worm")
-    print("=" * 50)
+    topo_T = _read_snapshot_temperature(topo_path)
+    spatial_T = _read_snapshot_temperature(spatial_path)
+    print("=" * 72)
+    print("Generando figuras Worm estilo bibliografía en color (escala 1:1 real)")
+    print("=" * 72)
+    print(f"  Snapshot principal (Open/Close/Advance/Recede/Swap): {topo_path}"
+          + (f" (T={topo_T:g})" if topo_T is not None else ""))
+    if spatial_path != topo_path:
+        print(f"  Snapshot IraSpatialMove (baja T, salto visible):     {spatial_path}"
+              + (f" (T={spatial_T:g})" if spatial_T is not None else ""))
 
-    # Limpiar figuras obsoletas del antiguo estilo didáctico
-    clean_obsolete_didactic_files()
+    topo_events = read_worm_snapshots(topo_path)
+    spatial_events = topo_events if spatial_path == topo_path else read_worm_snapshots(spatial_path)
 
-    print("\nGenerando gráficos.")
-    make_dornheim_fig7_open_close(pdf_path=args.dornheim_pdf)
-    make_dornheim_fig8_advance_recede_bisection(pdf_path=args.dornheim_pdf)
-    make_dornheim_fig9_swap(pdf_path=args.dornheim_pdf)
+    clean_obsolete_figures(output_dir=args.output_dir, clean_overleaf=copy_overleaf)
 
-    default_snapshots = SCRIPT_DIR / "outworm_snapshots.dat"
-    copied_panel = False
-    if default_snapshots.exists():
-        try:
-            make_simulation_panel_completo(default_snapshots)
-            copied_panel = True
-        except ValueError as exc:
-            print(f"  [AVISO] {exc}. Generando panel completo desde esquemas de Dornheim...")
+    make_panel_completo(
+        topo_events,
+        spatial_events=spatial_events,
+        include_spatial=args.include_spatial_in_panel,
+        force_full_beta=args.full_beta,
+        output_dir=args.output_dir,
+        copy_overleaf=copy_overleaf,
+    )
+    make_pair_figure(
+        topo_events,
+        "Open",
+        "Close",
+        "worm_open_close.png",
+        force_full_beta=args.full_beta,
+        output_dir=args.output_dir,
+        copy_overleaf=copy_overleaf,
+    )
+    make_pair_figure(
+        topo_events,
+        "Advance",
+        "Recede",
+        "worm_advance_recede.png",
+        force_full_beta=args.full_beta,
+        output_dir=args.output_dir,
+        copy_overleaf=copy_overleaf,
+    )
+    make_single_figure(
+        topo_events,
+        "Swap",
+        "worm_swap.png",
+        force_full_beta=args.full_beta,
+        output_dir=args.output_dir,
+        copy_overleaf=copy_overleaf,
+    )
+    make_single_figure(
+        spatial_events,
+        "IraSpatialMove",
+        "worm_ira_spatial.png",
+        force_full_beta=args.full_beta,
+        output_dir=args.output_dir,
+        copy_overleaf=copy_overleaf,
+    )
 
-    if not copied_panel:
-        make_dornheim_panel_completo(pdf_path=args.dornheim_pdf)
-
-    print("\n" + "=" * 76)
-    print("¡Éxito! Todas las figuras han sido generadas y reemplazadas.")
-    print("Ubicaciones configuradas (PNG 300 DPI y PDF):")
-    print(f"  1. {OUTPUT_DIR}")
-    print(f"  2. {OVERLEAF_DIR} (si es accesible)")
-    print("=" * 76)
+    print("=" * 72)
+    print(f"Figuras actualizadas en: {args.output_dir}")
+    if copy_overleaf:
+        print(f"Sincronizadas también en: {OVERLEAF_DIR} (si es accesible)")
+    print("=" * 72)
 
 
 if __name__ == "__main__":
