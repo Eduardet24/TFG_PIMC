@@ -499,6 +499,22 @@ def save_figure(fig, path_without_ext, copy_overleaf=False):
     print(f"  [Figura] {rel}")
 
 
+# Estilo común para los recuadros con fórmulas analíticas y estimadores
+FORMULA_BOX = dict(
+    boxstyle="round,pad=0.35",
+    facecolor="#fafafa",
+    edgecolor="#bbbbbb",
+    alpha=0.93,
+)
+
+# Fórmulas base en formato LaTeX/mathtext para coherencia entre todas las figuras
+FORMULA_AREA_MAIN = (
+    r"$\frac{\rho_s}{\rho} = \frac{4 m k_B T}{\hbar^2 \langle I_{\mathrm{cl}} \rangle}\,\langle A_z^2 \rangle$"
+    r"$\quad\left(A_z = \frac{1}{2}\sum_{i,j}(x_{i,j}y_{i,j+1}-y_{i,j}x_{i,j+1}),\;"
+    r"I_{\mathrm{cl}} = \frac{m}{P}\sum_{i,j}(x_{i,j}^2+y_{i,j}^2)\right)$"
+)
+
+
 # ==============================================================================
 # 3. GENERACIÓN DE GRÁFICOS CIENTÍFICOS (SOLO BOSONES, SIN RUIDO VISUAL)
 # ==============================================================================
@@ -547,8 +563,22 @@ def _draw_temperature_panel(ax, data_n16, data_n4, compact=False):
     ax.axvline(tc_16, color=COLOR_N16_EXACT, lw=1.1, ls=":", alpha=0.85)
     ax.text(tc_4 + 0.06, 0.94, rf"$T_c(4)={tc_4:.2f}$", color=COLOR_N4_EXACT,
             fontsize=8.3 if compact else 9.0, va="top", fontweight="bold")
-    ax.text(tc_16 + 0.06, 0.44, rf"$T_c(16)={tc_16:.2f}$", color=COLOR_N16_EXACT,
-            fontsize=8.3 if compact else 9.0, va="top", fontweight="bold")
+    ax.text(tc_16 + 0.06, 0.25, rf"$T_c(16)={tc_16:.2f}$", color=COLOR_N16_EXACT,
+            fontsize=8.3 if compact else 9.0, va="center", fontweight="bold")
+
+    # Recuadro compacto con el estimador de área y la temperatura crítica 2D
+    formula_temp = (
+        r"$\frac{\rho_s}{\rho} = \frac{4 m k_B T}{\hbar^2 \langle I_{\mathrm{cl}}\rangle}\langle A_z^2\rangle$"
+        + "\n"
+        + r"$T_c(N) = \frac{\hbar\omega}{k_B}\frac{\sqrt{6N}}{\pi}$"
+    )
+    ax.text(
+        0.975, 0.63 if compact else 0.65,
+        formula_temp,
+        transform=ax.transAxes, ha="right", va="top",
+        fontsize=8.0 if compact else 8.8,
+        bbox=FORMULA_BOX,
+    )
 
     ax.set_ylim(-0.02, 1.04)
     ax.set_xlim(0.15, max(t16.max(), t4.max()) * 1.05)
@@ -562,17 +592,27 @@ def plot_temperature_dependence(data_n16, data_n4, copy_overleaf=False):
     runs_4 = sorted(data_n4["runs"], key=lambda d: d["T"])
 
     # --- Figura 1: rho_s/rho vs T limpia (ideal para exposición) ---
-    fig, ax = plt.subplots(figsize=(7.8, 5.2))
+    fig, ax = plt.subplots(figsize=(7.9, 5.4))
     _draw_temperature_panel(ax, data_n16, data_n4, compact=False)
     ax.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
     ax.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
-    ax.set_title(rf"Fracción superfluida bosónica vs temperatura (Trampa armónica 2D, $P={p16}$)")
+    ax.set_title(
+        rf"Fracción superfluida bosónica vs temperatura (Trampa armónica 2D, $P={p16}$)",
+        pad=8,
+    )
     ax.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94)
+    fig.text(
+        0.5, -0.02,
+        r"Estimador de área (Sindzingre-Ceperley): "
+        r"$A_z = \frac{1}{2}\sum_{i,j}(x_{i,j}y_{i,j+1}-y_{i,j}x_{i,j+1}),\;"
+        r"I_{\mathrm{cl}} = \frac{m}{P}\sum_{i,j}(x_{i,j}^2+y_{i,j}^2)$",
+        ha="center", va="top", fontsize=9.0, color="#333333",
+    )
     save_figure(fig, DIR_TEMP / "01_rhos_vs_T_bosones", copy_overleaf=copy_overleaf)
 
     # --- Figura 2: Verificación cuantitativa con panel de residuos normalizados (Pull plot) ---
     fig, (ax1, ax2) = plt.subplots(
-        2, 1, figsize=(7.8, 6.8), sharex=True,
+        2, 1, figsize=(7.9, 7.0), sharex=True,
         gridspec_kw={"height_ratios": [2.4, 1.0], "hspace": 0.08}
     )
     _draw_temperature_panel(ax1, data_n16, data_n4, compact=False)
@@ -598,7 +638,7 @@ def plot_temperature_dependence(data_n16, data_n4, copy_overleaf=False):
     ax2.plot(t16, pull_16, "o-", color=COLOR_N16_PIMC, ms=5.5, lw=1.2, label=rf"Pull $N={n16}$")
     ax2.plot(t4, pull_4, "s--", color=COLOR_N4_PIMC, ms=5.0, lw=1.1, label=rf"Pull $N={n4}$")
     ax2.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
-    ax2.set_ylabel(r"$(y - y_{\mathrm{ex}}) / \sigma$")
+    ax2.set_ylabel(r"$z = (y - y_{\mathrm{ex}}) / \sigma$")
     ax2.set_ylim(-4.2, 4.2)
     ax2.legend(loc="lower right", ncol=2, fontsize=8.4, frameon=True, facecolor="white", framealpha=0.92)
     save_figure(fig, DIR_TEMP / "02_rhos_vs_T_verificacion_residuos", copy_overleaf=copy_overleaf)
@@ -648,6 +688,15 @@ def _draw_cycles_vs_temp_panel(ax, data_n16, compact=False):
     # Colocar la etiqueta por debajo de la leyenda superior derecha para evitar solapamientos
     ax.text(tc + 0.07, 0.56, rf"$T_c = {tc:.2f}$", color=COLOR_N16_EXACT,
             fontsize=8.3 if compact else 9.0, va="center", fontweight="bold")
+
+    # Fórmula canónica de la fracción de partículas en ciclos de longitud L
+    ax.text(
+        0.03, 0.05,
+        r"$P(L) = \frac{z_1(L\beta)\,Z_{N-L}}{N\,Z_N}$",
+        transform=ax.transAxes, ha="left", va="bottom",
+        fontsize=8.3 if compact else 9.0,
+        bbox=FORMULA_BOX,
+    )
 
     ax.set_ylim(-0.03, 1.04)
     ax.set_xlim(temps.min() * 0.85, temps.max() * 1.05)
@@ -700,11 +749,19 @@ def plot_permutation_cycles(data_n16, copy_overleaf=False):
     ax2.plot(l_vals + width / 2, ex_norm, "s--", color="#1b4332", ms=3.5, lw=1.3,
              label=rf"Exacta Bose ($T={run_norm['T']:g}$)")
 
-    # Marcar el umbral de ciclos largos L >= N/2
+    # Marcar el umbral de ciclos largos L >= N/2 y añadir fórmula canónica de P(L)
     long_thr = max(2, n16 // 2)
     ax2.axvline(long_thr - 0.5, color="#6c757d", lw=1.2, ls=":")
-    ax2.text(long_thr - 0.3, max(pl_norm.max(), ex_norm.max()) * 0.62,
+    ax2.text(long_thr - 0.25, max(pl_norm.max(), ex_norm.max()) * 0.62,
              rf"Ciclos largos ($L \geq {long_thr}$)", color="#495057", fontsize=8.8)
+    ax2.text(
+        0.97, 0.44,
+        r"$P(L) = \frac{z_1(L\beta)\,Z_{N-L}}{N\,Z_N}$"
+        + "\n"
+        + r"$Z_m = \frac{1}{m}\sum_{k=1}^{m} z_1(k\beta)\,Z_{m-k}$",
+        transform=ax2.transAxes, ha="right", va="top",
+        fontsize=8.8, bbox=FORMULA_BOX,
+    )
 
     ax2.set_xlabel(r"Longitud del ciclo de permutación $L$")
     ax2.set_ylabel(r"Fracción de partículas $P(L)$")
@@ -713,6 +770,10 @@ def plot_permutation_cycles(data_n16, copy_overleaf=False):
     ax2.set_ylim(0.0, max(pl_norm.max(), ex_norm.max()) * 1.18)
     ax2.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94, fontsize=8.4)
 
+    fig.suptitle(
+        r"Origen bosónico: " + FORMULA_AREA_MAIN,
+        fontsize=9.8, y=1.01,
+    )
     fig.tight_layout()
     save_figure(fig, DIR_PERM / "03_rhos_vs_ciclos_largos", copy_overleaf=copy_overleaf)
 
@@ -750,6 +811,20 @@ def _draw_beads_panel(ax, data_beads, compact=False):
             rf"$P={FIXED_BEADS}$ (sesgo {bias_p60:.1f}%)",
             color="#495057", fontsize=8.3 if compact else 9.0, ha="right", va="bottom")
 
+    # Fórmula de convergencia discreta en modos normales (error poligonal O(1/P))
+    if compact:
+        beads_formula = r"$\tau = \frac{\beta}{P},\;\; \Delta(\rho_s/\rho) = \mathcal{O}(1/P)$"
+        ax.text(0.54, 0.44, beads_formula, transform=ax.transAxes,
+                ha="right", va="top", fontsize=8.0, bbox=FORMULA_BOX)
+    else:
+        beads_formula = (
+            r"$\tau = \frac{\beta}{P},\;\; \lambda_m = \frac{4}{\tau}\sin^2\!\left(\frac{\pi m}{M}\right)+\tau\omega^2$"
+            + "\n"
+            + r"$\langle A_z^2\rangle_k = \sum_{m=1}^{M-1}\frac{\sin^2(2\pi m/M)}{\lambda_m^2}\;\;\Rightarrow\;\;\mathcal{O}(1/P)$"
+        )
+        ax.text(0.55, 0.42, beads_formula, transform=ax.transAxes,
+                ha="right", va="top", fontsize=8.5, bbox=FORMULA_BOX)
+
 
 def _draw_n_scaling_panel(ax, data_n, compact=False):
     """Dibuja la emergencia colectiva bosónica con N (sin partículas distinguibles/clásicas)."""
@@ -778,6 +853,19 @@ def _draw_n_scaling_panel(ax, data_n, compact=False):
         ax.text(n_crit + 0.7, 0.46,
                 rf"$T_c(N)=T$" + "\n" + rf"($N_c \approx {n_crit:.1f}$)",
                 color="#495057", fontsize=8.3 if compact else 9.0, va="top")
+
+    # Recuadro con la recurrencia canónica y el umbral colectivo N_c(T) en el cuadrante inferior derecho
+    n_formula = (
+        r"$Z_N = \frac{1}{N}\sum_{k=1}^{N} z_1(k\beta)\,Z_{N-k}$"
+        + "\n"
+        + r"$N_c(T) = \frac{\pi^2}{6}\left(\frac{k_B T}{\hbar\omega}\right)^2$"
+    )
+    ax.text(
+        0.97, 0.05, n_formula,
+        transform=ax.transAxes, ha="right", va="bottom",
+        fontsize=8.2 if compact else 8.8,
+        bbox=FORMULA_BOX,
+    )
 
     ax.set_xlim(0.2, int(n_vals.max()) + 1.2)
     ax.set_ylim(-0.02, max(0.75, exact_n_bose.max() * 1.18))
@@ -839,7 +927,13 @@ def plot_mcmc_diagnostics(mcmc_case, copy_overleaf=False):
     ax_top.set_title(
         rf"Diagnóstico MCMC y simetría temporal ($N={mcmc_case['N']}$, $T={mcmc_case['T']:g}$, $P={mcmc_case['P']}$)"
     )
-    ax_top.legend(frameon=True, facecolor="white", framealpha=0.92)
+    ax_top.text(
+        0.98, 0.94,
+        r"$\left(\frac{\rho_s}{\rho}\right)_{\mathrm{acum}} = \frac{4T\sum_b n_b \langle A_z^2\rangle_b}{\sum_b n_b \langle I_{\mathrm{cl}}\rangle_b}$",
+        transform=ax_top.transAxes, ha="right", va="top",
+        fontsize=8.8, bbox=FORMULA_BOX,
+    )
+    ax_top.legend(frameon=True, facecolor="white", framealpha=0.92, loc="lower left")
 
     ax_bot.axhline(0.0, color="black", lw=1.2, ls="--", label=r"Simetría exacta $\langle A_z \rangle = 0$")
     ax_bot.plot(blocks, a_blk, ".", color="#adb5bd", alpha=0.7, label=r"$A_z$ por bloque")
@@ -885,9 +979,15 @@ def plot_dashboard(data_n16, data_n4, data_beads, data_n, copy_overleaf=False):
 
     fig.suptitle(
         "Fracción Superfluida en Bosones 2D mediante Algoritmo Worm (Trampa Armónica)",
-        fontsize=14, fontweight="bold", y=0.985
+        fontsize=14, fontweight="bold", y=0.992
     )
-    fig.tight_layout(rect=[0, 0, 1, 0.955])
+    # Subtítulo con la fórmula maestra del estimador de área de Sindzingre-Ceperley
+    fig.text(
+        0.5, 0.955,
+        FORMULA_AREA_MAIN,
+        ha="center", va="top", fontsize=10.0, color="#222222",
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.925])
     save_figure(fig, BASE_OUT / "00_panel_completo_superfluidez", copy_overleaf=copy_overleaf)
 
 
