@@ -26,7 +26,9 @@ Características principales:
 
 Genera en ``Resultados/Figuras_Worm_Dornheim/`` (y opcionalmente sincroniza con
 ``../overleaf/imágenes/`` si no se pasa ``--no-overleaf``):
-  - ``figura_panel_completo_worm.{png,pdf}`` (panel maestro estilo bibliografía)
+  - ``figura_panel_completo_worm.{png,pdf}`` (panel maestro 4 filas estilo bibliografía:
+    Insert/Remove, Open/Close, Advance/Recede y Swap)
+  - ``worm_insert_remove.{png,pdf}``
   - ``worm_open_close.{png,pdf}``
   - ``worm_advance_recede.{png,pdf}``
   - ``worm_swap.{png,pdf}``
@@ -350,6 +352,82 @@ def _get_active_particles(move, before, after):
     return active
 
 
+def _build_insert_remove_states(events, segment_len=3):
+    """Construye los estados ``before``/``after`` de ``Insert`` y ``Remove`` sobre trayectorias reales.
+
+    Nuestro motor en C implementa el algoritmo Worm canónico (N fijo, sin Insert/Remove),
+    por lo que para ilustrar el par gran canónico Insert/Remove con fidelidad a la
+    bibliografía tomamos las trayectorias reales del estado cerrado (``Open.before``)
+    y convertimos un segmento real de ``segment_len`` rodajas de la partícula del gusano
+    en el fragmento abierto insertado (en ``Insert``) o eliminado (en ``Remove``).
+    """
+    ref_closed = events["Open"]["before"]
+    ref_open = events["Open"]["after"]
+    nb = ref_closed["n_beads"]
+    worm_p = ref_open["ira"][1]
+
+    # Segmento contiguo de longitud M = segment_len centrado en el corte de Open
+    M = max(1, min(segment_len, nb - 2))
+    j0_orig = (ref_open["ira"][0] - 1) % nb
+    j1_orig = (j0_orig + M) % nb
+    seg_beads = {(j0_orig + k) % nb for k in range(M + 1)}
+
+    def _copy_state(src):
+        return {
+            "n_beads": src["n_beads"],
+            "n_particles": src["n_particles"],
+            "worm_open": 0,
+            "ira": (-1, -1),
+            "masha": (-1, -1),
+            "x": src["x"].copy(),
+            "y": src["y"].copy(),
+            "next": src["next"].copy(),
+            "prev": src["prev"].copy(),
+        }
+
+    # Estado sin el gusano (solo las partículas espectadoras cerradas; carril worm_p vacío)
+    without_worm = _copy_state(ref_closed)
+    without_worm["next"][:, worm_p] = -1
+    without_worm["prev"][:, worm_p] = -1
+
+    # Estado con el segmento abierto insertado [j0_orig .. j1_orig] en el carril worm_p
+    with_worm = _copy_state(without_worm)
+    with_worm["worm_open"] = 1
+    with_worm["masha"] = (j0_orig, worm_p)
+    with_worm["ira"] = (j1_orig, worm_p)
+    for k in range(M):
+        w_cur = (j0_orig + k) % nb
+        w_nxt = (j0_orig + k + 1) % nb
+        with_worm["next"][w_cur, worm_p] = worm_p
+        with_worm["prev"][w_nxt, worm_p] = worm_p
+    # Asegurar que fuera del segmento [j0..j0+M] no queda nada conectado
+    for w in range(nb):
+        if w not in seg_beads:
+            with_worm["next"][w, worm_p] = -1
+            with_worm["prev"][w, worm_p] = -1
+
+    return {
+        "Insert": {"before": without_worm, "after": with_worm},
+        "Remove": {"before": with_worm, "after": without_worm},
+    }
+
+
+def _format_conditions_text(events, temperature=None, note=None):
+    """Formatea la cabecera con las condiciones físicas (T, N, P) de la simulación."""
+    sample = next(iter(events.values()))["after"]
+    n_beads = sample["n_beads"]
+    n_particles = sample["n_particles"]
+    parts = []
+    if temperature is not None:
+        parts.append(rf"$T = {temperature:g}$")
+    parts.append(rf"$N = {n_particles}$")
+    parts.append(rf"$P = {n_beads}$")
+    base = "Simulación PIMC 2D: " + ", ".join(parts)
+    if note:
+        base += f"  ({note})"
+    return base
+
+
 def _select_particles(move, before, after):
     """Selecciona hasta 3 líneas de mundo (activas + espectadoras) en todos los movimientos, incluido Swap."""
     npart = after["n_particles"]
@@ -367,9 +445,10 @@ def _compute_window_and_shift(move, before, after, force_full_beta=False, window
 
     El desplazamiento cíclico ``w' = (w - shift) mod P`` es una simetría exacta
     de la integral de camino periódica en ``[0, beta]`` y sitúa la transición
-    activa ``[j_0, j_0 + 1]`` en el centro vertical del diagrama.
+    activa en el centro vertical del diagrama.
     """
     nb = after["n_beads"]
+    span_slices = 1
     if move == "Open":
         j0_orig = after["ira"][0]
     elif move == "Close":
@@ -382,12 +461,18 @@ def _compute_window_and_shift(move, before, after, force_full_beta=False, window
         j0_orig = before["ira"][0]
     elif move == "IraSpatialMove":
         j0_orig = (after["ira"][0] - 1) % nb
+    elif move == "Insert":
+        j0_orig = after["masha"][0]
+        span_slices = (after["ira"][0] - after["masha"][0]) % nb
+    elif move == "Remove":
+        j0_orig = before["masha"][0]
+        span_slices = (before["ira"][0] - before["masha"][0]) % nb
     else:
         j0_orig = 0
 
     full_beta = force_full_beta or (nb <= 12)
     n_show = nb if full_beta else min(nb, window_slices)
-    target_j0 = max(1, n_show // 2 - 1)
+    target_j0 = max(1, (n_show - span_slices) // 2)
     shift = (j0_orig - target_j0) % nb
     return shift, n_show, full_beta
 
@@ -478,7 +563,7 @@ def _compute_1d_worldlines_exact(move, before, after, selected_particles, shift,
         )
         ordered = spectators + [p_i, p_d]
     else:
-        worm_p = before["ira"][1] if move == "Close" else after["ira"][1]
+        worm_p = before["ira"][1] if move in ("Close", "Remove") else after["ira"][1]
         others = sorted(
             [p for p in selected_particles if p != worm_p],
             key=lambda p: float(np.mean(r_after[rows, p])),
@@ -682,19 +767,40 @@ def draw_worm_move_panel(ax, move, before, after, label_title=None, force_full_b
 
     if move == "Open":
         j0 = y_of(after["ira"][0])
+        j1 = j0 + 1
+        j1_label = r"$j_0+1$"
     elif move == "Close":
         j0 = y_of(before["ira"][0])
+        j1 = j0 + 1
+        j1_label = r"$j_0+1$"
     elif move == "Advance":
         j0 = y_of(before["ira"][0])
+        j1 = j0 + 1
+        j1_label = r"$j_0+1$"
     elif move == "Recede":
         j0 = y_of(after["ira"][0])
+        j1 = j0 + 1
+        j1_label = r"$j_0+1$"
     elif move == "Swap":
         j0 = y_of(before["ira"][0])
+        j1 = j0 + 1
+        j1_label = r"$j_0+1$"
     elif move == "IraSpatialMove":
         j0 = y_of((after["ira"][0] - 1) % nb)
+        j1 = j0 + 1
+        j1_label = r"$j_0+1$"
+    elif move == "Insert":
+        j0 = y_of(after["masha"][0])
+        j1 = y_of(after["ira"][0])
+        j1_label = r"$j_0+M$"
+    elif move == "Remove":
+        j0 = y_of(before["masha"][0])
+        j1 = y_of(before["ira"][0])
+        j1_label = r"$j_0+M$"
     else:
         j0 = 0
-    j1 = j0 + 1
+        j1 = 1
+        j1_label = r"$j_0+1$"
 
     x_right = right_edge + 0.72
     unit_x = max(x_right / 4.8, 0.75)  # unidad relativa para flechas y offsets tipográficos
@@ -895,6 +1001,16 @@ def draw_worm_move_panel(ax, move, before, after, label_title=None, force_full_b
                 (-0.42 * unit_x, dy1, "right", "center"),
             ]
             _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", masha_dirs, style_by_p[mp][2])
+    elif move == "Insert":
+        ib, ip = after["ira"]
+        mb, mp = after["masha"]
+        _place(float(ra[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_ul, COLOR_ADDED_EDGE)
+        _place(float(ra[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ll, COLOR_ADDED_EDGE)
+    elif move == "Remove":
+        ib, ip = before["ira"]
+        mb, mp = before["masha"]
+        _place(float(rb[ib, ip]), float(y_of(ib)), r"$\mathcal{I}$", dirs_ul, COLOR_REM_LINE)
+        _place(float(rb[mb, mp]), float(y_of(mb)), r"$\mathcal{M}$", dirs_ll, COLOR_REM_LINE)
     elif move == "IraSpatialMove":
         ib, ip = after["ira"]
         mb, mp = after["masha"]
@@ -924,7 +1040,7 @@ def draw_worm_move_panel(ax, move, before, after, label_title=None, force_full_b
     if full_beta:
         ax.text(x_tick, n_show, r"$\beta$", fontsize=11.5, ha="right", va="center", color=COLOR_INK)
         ax.text(-0.12 * unit_x, -0.32, r"$0$", fontsize=10.5, ha="right", va="top", color=COLOR_INK)
-    ax.text(x_tick, j1, r"$j_0+1$", fontsize=10.5, ha="right", va="center", color=COLOR_INK)
+    ax.text(x_tick, j1, j1_label, fontsize=10.5, ha="right", va="center", color=COLOR_INK)
     ax.text(x_tick, j0, r"$j_0$", fontsize=10.5, ha="right", va="center", color=COLOR_INK)
     ax.text(x_right - 0.10 * unit_x, -0.32, r"$r$", fontsize=12.0, ha="center", va="top", color=COLOR_INK)
 
@@ -991,78 +1107,97 @@ def clean_obsolete_figures(output_dir=OUTPUT_DIR, clean_overleaf=True):
 
 
 def make_panel_completo(events, spatial_events=None, include_spatial=False,
-                        force_full_beta=False, output_dir=OUTPUT_DIR, copy_overleaf=True):
-    """Genera ``figura_panel_completo_worm.{png,pdf}`` con la composición de la bibliografía."""
+                        temperature=None, force_full_beta=False,
+                        output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Genera ``figura_panel_completo_worm.{png,pdf}`` con las 4 filas de la bibliografía
+    (Insert/Remove, Open/Close, Advance/Recede y Swap) y cabecera con T, N y P."""
     required = ["Open", "Close", "Advance", "Recede", "Swap"]
     if not _has_required_moves(events, required):
         missing = [m for m in required if m not in events or "before" not in events[m] or "after" not in events[m]]
         raise ValueError(f"Faltan movimientos completos para el panel maestro: {missing}")
 
+    ins_rem = _build_insert_remove_states(events, segment_len=3)
+    header_text = _format_conditions_text(events, temperature=temperature)
+
     if include_spatial and spatial_events is not None and _has_required_moves(spatial_events, ["IraSpatialMove"]):
-        fig, axs = plt.subplots(3, 2, figsize=(9.0, 11.7), dpi=300)
+        fig, axs = plt.subplots(4, 2, figsize=(9.0, 14.8), dpi=300)
         layout = [
-            (axs[0, 0], "Open", events["Open"]),
-            (axs[0, 1], "Close", events["Close"]),
-            (axs[1, 0], "Advance", events["Advance"]),
-            (axs[1, 1], "Recede", events["Recede"]),
-            (axs[2, 0], "IraSpatialMove", spatial_events["IraSpatialMove"]),
-            (axs[2, 1], "Swap", events["Swap"]),
+            (axs[0, 0], "Insert", ins_rem["Insert"]),
+            (axs[0, 1], "Remove", ins_rem["Remove"]),
+            (axs[1, 0], "Open", events["Open"]),
+            (axs[1, 1], "Close", events["Close"]),
+            (axs[2, 0], "Advance", events["Advance"]),
+            (axs[2, 1], "Recede", events["Recede"]),
+            (axs[3, 0], "IraSpatialMove", spatial_events["IraSpatialMove"]),
+            (axs[3, 1], "Swap", events["Swap"]),
         ]
-        fig.subplots_adjust(hspace=0.14, wspace=0.14, bottom=0.095)
+        fig.subplots_adjust(hspace=0.14, wspace=0.14, top=0.955, bottom=0.075)
         max_p = 1
         for ax, move, pair in layout:
             max_p = max(max_p, draw_worm_move_panel(ax, move, pair["before"], pair["after"], force_full_beta=force_full_beta))
-        _add_minimal_legend(fig, n_particles_legend=max_p, y_anchor=0.014, fontsize=9.6)
+        fig.suptitle(header_text, fontsize=12.5, y=0.985, color=COLOR_INK)
+        _add_minimal_legend(fig, n_particles_legend=max_p, y_anchor=0.012, fontsize=9.6)
     else:
-        fig = plt.figure(figsize=(8.8, 11.7), dpi=300)
-        gs = fig.add_gridspec(3, 4, hspace=0.12, wspace=0.14, bottom=0.095)
+        # Disposición exacta de la bibliografía: Insert|Remove, Open|Close, Advance|Recede y Swap centrado
+        fig = plt.figure(figsize=(8.8, 14.8), dpi=300)
+        gs = fig.add_gridspec(4, 4, hspace=0.12, wspace=0.14, top=0.955, bottom=0.075)
         axes = [
-            (fig.add_subplot(gs[0, 0:2]), "Open"),
-            (fig.add_subplot(gs[0, 2:4]), "Close"),
-            (fig.add_subplot(gs[1, 0:2]), "Advance"),
-            (fig.add_subplot(gs[1, 2:4]), "Recede"),
-            (fig.add_subplot(gs[2, 1:3]), "Swap"),
+            (fig.add_subplot(gs[0, 0:2]), "Insert", ins_rem["Insert"]),
+            (fig.add_subplot(gs[0, 2:4]), "Remove", ins_rem["Remove"]),
+            (fig.add_subplot(gs[1, 0:2]), "Open", events["Open"]),
+            (fig.add_subplot(gs[1, 2:4]), "Close", events["Close"]),
+            (fig.add_subplot(gs[2, 0:2]), "Advance", events["Advance"]),
+            (fig.add_subplot(gs[2, 2:4]), "Recede", events["Recede"]),
+            (fig.add_subplot(gs[3, 1:3]), "Swap", events["Swap"]),
         ]
         max_p = 1
-        for ax, move in axes:
+        for ax, move, pair in axes:
             max_p = max(
                 max_p,
                 draw_worm_move_panel(
                     ax,
                     move,
-                    events[move]["before"],
-                    events[move]["after"],
+                    pair["before"],
+                    pair["after"],
                     force_full_beta=force_full_beta,
                 ),
             )
-        _add_minimal_legend(fig, n_particles_legend=max_p, y_anchor=0.015, fontsize=9.6)
+        fig.suptitle(header_text, fontsize=12.5, y=0.985, color=COLOR_INK)
+        _add_minimal_legend(fig, n_particles_legend=max_p, y_anchor=0.012, fontsize=9.6)
 
     save_figure(fig, "figura_panel_completo_worm.png", output_dir=output_dir, copy_overleaf=copy_overleaf)
 
 
 def make_pair_figure(events, move_left, move_right, filename,
-                     force_full_beta=False, output_dir=OUTPUT_DIR, copy_overleaf=True):
-    """Genera una figura horizontal 1x2 para una pareja de movimientos inversos."""
+                     temperature=None, note=None, force_full_beta=False,
+                     output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Genera una figura horizontal 1x2 para una pareja de movimientos inversos con cabecera T, N, P."""
     if not _has_required_moves(events, [move_left, move_right]):
         print(f"  [OMITIDO] {filename}: faltan eventos {move_left}/{move_right}")
         return
-    fig, axs = plt.subplots(1, 2, figsize=(8.8, 4.5), dpi=300)
-    fig.subplots_adjust(wspace=0.16, bottom=0.20)
+    fig, axs = plt.subplots(1, 2, figsize=(8.8, 4.75), dpi=300)
+    fig.subplots_adjust(wspace=0.16, top=0.89, bottom=0.20)
     n1 = draw_worm_move_panel(axs[0], move_left, events[move_left]["before"], events[move_left]["after"], force_full_beta=force_full_beta)
     n2 = draw_worm_move_panel(axs[1], move_right, events[move_right]["before"], events[move_right]["after"], force_full_beta=force_full_beta)
-    _add_minimal_legend(fig, n_particles_legend=max(n1, n2), y_anchor=0.015, fontsize=9.3)
+    fig.suptitle(_format_conditions_text(events, temperature=temperature, note=note), fontsize=11.5, y=0.965, color=COLOR_INK)
+    # En Insert/Remove el tercer carril es el gusano insertado/eliminado (verde/rojo),
+    # por lo que solo se listan en la leyenda las partículas espectadoras sin modificar.
+    n_leg = max(1, max(n1, n2) - 1) if move_left == "Insert" else max(n1, n2)
+    _add_minimal_legend(fig, n_particles_legend=n_leg, y_anchor=0.015, fontsize=9.3)
     save_figure(fig, filename, output_dir=output_dir, copy_overleaf=copy_overleaf)
 
 
 def make_single_figure(events, move, filename,
-                       force_full_beta=False, output_dir=OUTPUT_DIR, copy_overleaf=True):
-    """Genera una figura individual limpia para un movimiento concreto (Swap o IraSpatialMove)."""
+                       temperature=None, note=None, force_full_beta=False,
+                       output_dir=OUTPUT_DIR, copy_overleaf=True):
+    """Genera una figura individual limpia para un movimiento concreto con cabecera T, N, P."""
     if not _has_required_moves(events, [move]):
         print(f"  [OMITIDO] {filename}: falta evento {move}")
         return
-    fig, ax = plt.subplots(figsize=(5.6, 4.8), dpi=300)
-    fig.subplots_adjust(left=0.14, right=0.86, bottom=0.21, top=0.96)
+    fig, ax = plt.subplots(figsize=(5.6, 5.05), dpi=300)
+    fig.subplots_adjust(left=0.14, right=0.86, top=0.89, bottom=0.20)
     n_p = draw_worm_move_panel(ax, move, events[move]["before"], events[move]["after"], force_full_beta=force_full_beta)
+    fig.suptitle(_format_conditions_text(events, temperature=temperature, note=note), fontsize=10.8, y=0.965, color=COLOR_INK)
     _add_minimal_legend(fig, n_particles_legend=n_p, y_anchor=0.015, fontsize=9.0)
     save_figure(fig, filename, output_dir=output_dir, copy_overleaf=copy_overleaf)
 
@@ -1126,6 +1261,7 @@ def main():
 
     topo_events = read_worm_snapshots(topo_path)
     spatial_events = topo_events if spatial_path == topo_path else read_worm_snapshots(spatial_path)
+    ins_rem_events = _build_insert_remove_states(topo_events, segment_len=3)
 
     clean_obsolete_figures(output_dir=args.output_dir, clean_overleaf=copy_overleaf)
 
@@ -1133,6 +1269,18 @@ def main():
         topo_events,
         spatial_events=spatial_events,
         include_spatial=args.include_spatial_in_panel,
+        temperature=topo_T,
+        force_full_beta=args.full_beta,
+        output_dir=args.output_dir,
+        copy_overleaf=copy_overleaf,
+    )
+    make_pair_figure(
+        ins_rem_events,
+        "Insert",
+        "Remove",
+        "worm_insert_remove.png",
+        temperature=topo_T,
+        note="gran canónico",
         force_full_beta=args.full_beta,
         output_dir=args.output_dir,
         copy_overleaf=copy_overleaf,
@@ -1142,6 +1290,7 @@ def main():
         "Open",
         "Close",
         "worm_open_close.png",
+        temperature=topo_T,
         force_full_beta=args.full_beta,
         output_dir=args.output_dir,
         copy_overleaf=copy_overleaf,
@@ -1151,6 +1300,7 @@ def main():
         "Advance",
         "Recede",
         "worm_advance_recede.png",
+        temperature=topo_T,
         force_full_beta=args.full_beta,
         output_dir=args.output_dir,
         copy_overleaf=copy_overleaf,
@@ -1159,6 +1309,7 @@ def main():
         topo_events,
         "Swap",
         "worm_swap.png",
+        temperature=topo_T,
         force_full_beta=args.full_beta,
         output_dir=args.output_dir,
         copy_overleaf=copy_overleaf,
@@ -1167,6 +1318,7 @@ def main():
         spatial_events,
         "IraSpatialMove",
         "worm_ira_spatial.png",
+        temperature=spatial_T,
         force_full_beta=args.full_beta,
         output_dir=args.output_dir,
         copy_overleaf=copy_overleaf,
