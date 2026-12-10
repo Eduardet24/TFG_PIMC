@@ -2,29 +2,43 @@
 r"""
 generar_graficos_superfluidez.py
 ================================
-Generador de Figuras Científicas de Verificación y Análisis de la
+Generador de Figuras Científicas de Análisis y Verificación de la
 Fracción Superfluida (\rho_s / \rho) en el Algoritmo Worm (PIMC 2D).
 
-Estudia y grafica todo lo relevante para el análisis de superfluidez en trampa armónica 2D:
-  1. Dependencia con la temperatura T (Bosones con Swap vs Distinguibles sin Swap)
-     comparada con las soluciones analíticas exactas (canónica de Bose y Boltzmann).
-  2. Panel de residuos normalizados (Pull plot, regla 3-sigma).
-  3. Correlación física entre \rho_s / \rho y la fracción de partículas en ciclos
-     de permutación no triviales (L >= 2).
-  4. Convergencia MCMC por bloques y comprobación de simetría (<A_z> ~ 0).
-  5. Convergencia con el número de beads P frente al límite discreto exacto y continuo.
-  6. Escalado con el número de partículas N (Bosones vs Distinguibles).
-  7. Panel resumen 2x2 tipo publicación.
+Estudio puramente bosónico (sin partículas distinguibles/clásicas en los
+gráficos de superfluidez) diseñado para la memoria y defensa del TFG:
+  1. Dependencia térmica \rho_s/\rho(T) con un único número de beads fijo
+     (P = 60, sesgo de Trotter < 2-4%), comparando N = 4 y N = 16 bosones
+     para evidenciar el desplazamiento de T_c \propto \sqrt{N} y el acuerdo
+     exacto con la teoría canónica de Bose (con panel de residuos pull).
+  2. Origen microscópico bosónico (N = 16, P = 60): correlación entre
+     \rho_s/\rho, ciclos de intercambio P(L >= 2) y ciclos largos/macroscópicos
+     P(L >= N/2), acompañada de la distribución completa P(L) en régimen
+     superfluido (T < T_c) frente a régimen normal (T ~ T_c).
+  3. Convergencia de Trotter con el número de beads P (N = 16, T = 1.0)
+     frente al límite discreto exacto O(1/P) y al límite continuo P -> inf,
+     justificando la elección de P = 60.
+  4. Emergencia colectiva con el número de partículas N = 1..32 (T = 1.5,
+     P = 60, solo bosones), mostrando cómo nace la superfluidez al superar
+     N_c(T) = (\pi^2 / 6) T^2.
+  5. Panel resumen 2x2 tipo publicación y diagnóstico técnico MCMC opcional.
 
 Organización de salida en Resultados/Verificacion_Superfluidez/:
   - 00_panel_completo_superfluidez.{png,pdf}
   - 01_Dependencia_Temperatura/
-  - 02_Correlacion_Permutaciones_y_MCMC/
-  - 03_Convergencia_Beads_y_Particulas/
-  - datos/ (datos numéricos y resumen JSON/CSV)
+      - 01_rhos_vs_T_bosones.{png,pdf}
+      - 02_rhos_vs_T_verificacion_residuos.{png,pdf}
+  - 02_Ciclos_Permutacion/
+      - 03_rhos_vs_ciclos_largos.{png,pdf}
+  - 03_Convergencia_y_Escalado/
+      - 04_convergencia_beads_P.{png,pdf}
+      - 05_dependencia_N_particulas.{png,pdf}
+  - 04_Diagnostico_MCMC/ (solo con --diagnostics)
+      - 06_convergencia_mcmc_y_simetria.{png,pdf}
+  - datos/ (salidas PIMC y resumen_superfluidez.json)
 
 Uso:
-  python3 generar_graficos_superfluidez.py [--no-run]
+  python3 generar_graficos_superfluidez.py [--no-run] [-j 8] [--copy-overleaf] [--diagnostics]
 """
 
 import os
@@ -39,29 +53,46 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
+# Asegurar que se pueden importar módulos locales de scripts/ independientemente del cwd
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+
 from pimc_common import blocked_ratio_stats, compile_mc_binary, replace_cfg_value
 
-SCRIPT_DIR = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = _THIS_DIR.parent
 BASE_OUT = SCRIPT_DIR / "Resultados" / "Verificacion_Superfluidez"
 DIR_TEMP = BASE_OUT / "01_Dependencia_Temperatura"
-DIR_PERM = BASE_OUT / "02_Correlacion_Permutaciones_y_MCMC"
-DIR_CONV = BASE_OUT / "03_Convergencia_Beads_y_Particulas"
+DIR_PERM = BASE_OUT / "02_Ciclos_Permutacion"
+DIR_CONV = BASE_OUT / "03_Convergencia_y_Escalado"
+DIR_DIAG = BASE_OUT / "04_Diagnostico_MCMC"
 DIR_DATA = BASE_OUT / "datos"
 OVERLEAF_DIR = SCRIPT_DIR.parent / "overleaf" / "imágenes"
 
-for d in (BASE_OUT, DIR_TEMP, DIR_PERM, DIR_CONV, DIR_DATA):
-    d.mkdir(parents=True, exist_ok=True)
-try:
-    OVERLEAF_DIR.mkdir(parents=True, exist_ok=True)
-except OSError:
-    pass
+# Parámetros globales de la campaña bosónica (unidades hbar = m = omega = k_B = 1)
+OMEGA = 1.0
+DEFAULT_BURN_IN = 0.20
+FIXED_BEADS = 60
 
-# Estilo científico limpio
+N_MAIN = 16
+N_SMALL = 4
+TEMPS_N16 = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0]
+TEMPS_N4 = [0.25, 0.5, 0.75, 1.0, 1.4, 2.0, 3.0]
+
+BEADS_N = 16
+BEADS_T = 1.0
+BEADS_LIST = [10, 20, 30, 40, 60, 80, 100]
+
+N_SWEEP_T = 1.5
+N_SWEEP_P = FIXED_BEADS
+N_SWEEP_LIST = [1, 2, 4, 8, 12, 16, 24, 32]
+
+# Estilo tipográfico científico limpio para memoria y exposición
 plt.rcParams.update({
     "font.size": 11,
     "axes.titlesize": 12,
     "axes.labelsize": 11,
-    "legend.fontsize": 9.5,
+    "legend.fontsize": 9.3,
     "xtick.labelsize": 10,
     "ytick.labelsize": 10,
     "figure.dpi": 150,
@@ -71,40 +102,43 @@ plt.rcParams.update({
     "grid.linestyle": "--",
 })
 
-COLOR_BOSE = "#d90429"
-COLOR_DIST = "#2b2d42"
-COLOR_PIMC_SWAP = "#0077b6"
-COLOR_PIMC_NOSWAP = "#e65100"
-COLOR_PERM = "#2a9d8f"
-COLOR_ACCENT = "#7209b7"
-
-OMEGA = 1.0
+# Paleta de alto contraste (amigable para daltonismo e impresión)
+COLOR_N16_EXACT = "#c1121f"    # Rojo carmesí (Teoría exacta Bose N=16)
+COLOR_N16_PIMC = "#0077b6"     # Azul profundo (Worm PIMC N=16)
+COLOR_N4_EXACT = "#e07a5f"     # Terracota suave (Teoría exacta Bose N=4)
+COLOR_N4_PIMC = "#457b9d"      # Azul acero (Worm PIMC N=4)
+COLOR_CYC_ALL = "#2a9d8f"      # Verde azulado (Ciclos L >= 2)
+COLOR_CYC_LONG = "#7209b7"     # Púrpura intenso (Ciclos largos L >= N/2)
+COLOR_DISC = "#2b2d42"         # Gris pizarra oscuro (Límite discreto exacto)
+COLOR_CONT = "#d90429"         # Rojo vivo (Límite continuo P -> inf)
 
 
 # ==============================================================================
-# 1. SOLUCIONES ANALÍTICAS EXACTAS (CONTINUO Y DISCRETO EN P)
+# 1. SOLUCIONES ANALÍTICAS EXACTAS (COLECTIVO CANÓNICO BOSÓNICO 2D)
 # ==============================================================================
-def exact_distinguishable_continuum(temp, omega=OMEGA):
-    """Fracción superfluida exacta para partículas distinguibles en trampa armónica 2D."""
-    beta = 1.0 / np.asarray(temp, dtype=float)
-    u = beta * omega
-    return 1.0 - u / np.sinh(u)
+def critical_temp_2d(n_particles, omega=OMEGA):
+    """Temperatura característica de condensación en trampa armónica 2D: T_c = omega * sqrt(6N) / pi."""
+    return omega * np.sqrt(6.0 * float(n_particles)) / np.pi
 
 
 def _cycle_properties_discrete(k, n_beads, temp, omega=OMEGA):
-    """Propiedades exactas de un ciclo de longitud k con P=n_beads en trampa armónica 2D."""
+    """
+    Calcula las propiedades exactas en trampa armónica 2D de un ciclo cerrado
+    de longitud k con P = n_beads rodajas por partícula (M = k * P beads totales).
+    Devuelve (log_z1_2d, <I_cl>_k, <A_z^2>_k) mediante diagonalización en modos normales.
+    """
     beta = 1.0 / temp
     tau = beta / n_beads
-    M = k * n_beads
-    m = np.arange(M)
-    step = 2.0 * np.pi * m / M
+    m_total = k * n_beads
+    modes = np.arange(m_total)
+    step = 2.0 * np.pi * modes / m_total
     lam = 4.0 * np.sin(0.5 * step) ** 2 / tau + tau * omega ** 2
 
-    # Función de partición de un ciclo en 2D (factor tau^(-M) común omitido)
-    # En 1D es prod (dimless)^(-1/2), por tanto en 2D es prod (dimless)^(-1)
+    # Función de partición de un ciclo en 2D (factor común tau^(-M) omitido por cancelación en cocientes)
     dimless = 4.0 * np.sin(0.5 * step) ** 2 + (tau * omega) ** 2
     log_z1_2d = -np.sum(np.log(dimless))
 
+    # Momento de inercia clásico discreto y área cuadrática media del polígono de M vértices
     icl_k = np.sum(2.0 / lam) / n_beads
     az2_k = np.sum(np.sin(step[1:]) ** 2 / lam[1:] ** 2)
     return log_z1_2d, icl_k, az2_k
@@ -121,16 +155,21 @@ def _cycle_properties_continuum(k, temp, omega=OMEGA):
     return log_z1_2d, icl_k, az2_k
 
 
-def exact_bose_superfluid(n_particles, temp, n_beads=None, omega=OMEGA):
+def exact_bose_observables(n_particles, temp, n_beads=None, omega=OMEGA):
     """
-    Calcula exactamente <A_z^2>, <I_cl> y rho_s/rho = 4*T*<A_z^2>/<I_cl>
-    para N bosones no interactuantes en una trampa armónica 2D canónica.
-    Si n_beads is None, usa el límite continuo (P -> inf).
+    Resuelve la recurrencia canónica exacta (Landsberg/Krauth) para N bosones
+    no interactuantes en una trampa armónica 2D, tanto en tiempo continuo
+    (n_beads=None) como en tiempo imaginario discreto con P = n_beads beads.
+
+    Devuelve un diccionario con:
+      - rho_s: fracción superfluida exacta 4 * T * <A_z^2> / <I_cl>
+      - az2, icl: numerador y denominador del estimador de área
+      - cycle_fractions: array P(L) para L = 1..N (fracción de partículas en ciclos de longitud L)
     """
-    Z = np.zeros(n_particles + 1)
-    Z[0] = 1.0
-    icl_num = np.zeros(n_particles + 1)
-    az2_num = np.zeros(n_particles + 1)
+    z_can = np.zeros(n_particles + 1, dtype=float)
+    z_can[0] = 1.0
+    icl_num = np.zeros(n_particles + 1, dtype=float)
+    az2_num = np.zeros(n_particles + 1, dtype=float)
 
     props = {}
     log_scales = []
@@ -142,28 +181,47 @@ def exact_bose_superfluid(n_particles, temp, n_beads=None, omega=OMEGA):
         props[k] = (lz, icl_k, az2_k)
         log_scales.append(lz / k)
 
-    # Reescalado numérico para evitar overflow en productos de partición
+    # Reescalado exponencial común para evitar desbordamiento numérico al crecer N
     c_shift = max(log_scales)
     z1 = {k: np.exp(props[k][0] - k * c_shift) for k in range(1, n_particles + 1)}
 
     for count in range(1, n_particles + 1):
         for k in range(1, count + 1):
             _, icl_k, az2_k = props[k]
-            w = z1[k] / count
-            Z[count] += w * Z[count - k]
-            icl_num[count] += w * (icl_k * Z[count - k] + icl_num[count - k])
-            az2_num[count] += w * (az2_k * Z[count - k] + az2_num[count - k])
+            weight = z1[k] / count
+            z_can[count] += weight * z_can[count - k]
+            icl_num[count] += weight * (icl_k * z_can[count - k] + icl_num[count - k])
+            az2_num[count] += weight * (az2_k * z_can[count - k] + az2_num[count - k])
 
-    icl_mean = icl_num[n_particles] / Z[n_particles]
-    az2_mean = az2_num[n_particles] / Z[n_particles]
-    rhos = (4.0 * temp / icl_mean) * az2_mean
-    return rhos, az2_mean, icl_mean
+    icl_mean = icl_num[n_particles] / z_can[n_particles]
+    az2_mean = az2_num[n_particles] / z_can[n_particles]
+    rho_s = (4.0 * temp / icl_mean) * az2_mean
+
+    # Fracción exacta de partículas pertenecientes a ciclos de longitud L = 1..N
+    cycle_fractions = np.array([
+        (z1[k] * z_can[n_particles - k]) / (n_particles * z_can[n_particles])
+        for k in range(1, n_particles + 1)
+    ], dtype=float)
+
+    return {
+        "rho_s": float(rho_s),
+        "az2": float(az2_mean),
+        "icl": float(icl_mean),
+        "cycle_fractions": cycle_fractions,
+    }
+
+
+def exact_bose_superfluid(n_particles, temp, n_beads=None, omega=OMEGA):
+    """Atajo que devuelve (rho_s/rho, <A_z^2>, <I_cl>) para N bosones en 2D."""
+    obs = exact_bose_observables(n_particles, temp, n_beads=n_beads, omega=omega)
+    return obs["rho_s"], obs["az2"], obs["icl"]
 
 
 # ==============================================================================
-# 2. COMPILACIÓN Y EJECUCIÓN DE SIMULACIONES PIMC
+# 2. COMPILACIÓN, CALIBRACIÓN DE WORM_C Y LECTURA DE BLOQUES PIMC
 # ==============================================================================
 def get_or_compile_mc():
+    """Compila el binario 2D con algoritmo Worm y modos normales si está desactualizado."""
     return compile_mc_binary(
         SCRIPT_DIR,
         SCRIPT_DIR / "MC",
@@ -175,11 +233,22 @@ def get_or_compile_mc():
     )
 
 
-DEFAULT_BURN_IN = 0.20
+def compute_optimal_worm_c(n_particles, temp, n_beads):
+    """
+    Calcula una fugacidad worm_C adaptada a (N, T, P) para mantener una fracción
+    saludable de visitas al Sector Z (~15-40%), donde se miden la fracción superfluida
+    y los ciclos de permutación, sin perder ergonomía en el Sector G.
+
+    El volumen relativo del Sector G frente al Sector Z crece con N, P y beta = 1/T;
+    la ley empírica 0.04 / (N^1.2 * P^1.45 * (0.25 + 0.35 / T)) mantiene f_Z equilibrada
+    desde N = 1 hasta N = 32 y desde P = 10 hasta P = 100.
+    """
+    denom = max(1.0, (float(n_particles) ** 1.2) * (float(n_beads) ** 1.45) * (0.25 + 0.35 / float(temp)))
+    return 0.04 / denom
 
 
 def compute_superfluid_block_stats(sf_blocks_file, temp, burn_in_frac=DEFAULT_BURN_IN, sf_fallback=None):
-    """Calcula rho_s/rho y su error estándar mediante estimador de razón ponderado por muestras."""
+    """Calcula rho_s/rho y su error estándar mediante estimador de razón ponderado por bloques."""
     sf_blocks = np.loadtxt(sf_blocks_file, comments="#", ndmin=2)
     if sf_blocks.size == 0:
         raise ValueError(f"Archivo de bloques vacío: {sf_blocks_file}")
@@ -202,6 +271,7 @@ def compute_superfluid_block_stats(sf_blocks_file, temp, burn_in_frac=DEFAULT_BU
         if icl_mean <= 0.0:
             raise ValueError(f"Icl_mean no positivo en {sf_blocks_file}")
 
+        # Estimador de razón: rho_s/rho = 4 T <A_z^2> / <I_cl> con error estándar por linealización
         num_vals = 4.0 * temp * a2_vals
         rho_s_ratio = float(np.sum(counts * num_vals) / np.sum(counts * icl_vals))
         residuals = counts * (num_vals - rho_s_ratio * icl_vals)
@@ -210,11 +280,12 @@ def compute_superfluid_block_stats(sf_blocks_file, temp, burn_in_frac=DEFAULT_BU
         )
         return {
             "rho_s": rho_s_ratio,
-            "rho_s_block_mean": rho_s_ratio,
             "rho_s_err": rho_s_err,
             "A2_mean": a2_mean,
             "A_mean": a_mean,
             "Icl_mean": icl_mean,
+            "z_samples_used": int(np.sum(counts)),
+            "blocks_used": int(len(useful)),
         }
 
     if len(useful) >= 2:
@@ -222,58 +293,133 @@ def compute_superfluid_block_stats(sf_blocks_file, temp, burn_in_frac=DEFAULT_BU
         rho_s_mean, rho_s_err = blocked_ratio_stats(useful[:, 2], counts)
         return {
             "rho_s": float(rho_s_mean),
-            "rho_s_block_mean": float(rho_s_mean),
             "rho_s_err": float(rho_s_err),
             "A2_mean": float(sf_fallback[3]) if sf_fallback is not None and len(sf_fallback) > 3 else 0.0,
             "A_mean": float(sf_fallback[4]) if sf_fallback is not None and len(sf_fallback) > 4 else 0.0,
             "Icl_mean": float(sf_fallback[5]) if sf_fallback is not None and len(sf_fallback) > 5 else 0.0,
+            "z_samples_used": int(np.sum(counts)),
+            "blocks_used": int(len(useful)),
         }
 
     if sf_fallback is None:
         raise ValueError(f"No hay suficientes bloques válidos en {sf_blocks_file}")
     return {
         "rho_s": float(sf_fallback[0]),
-        "rho_s_block_mean": float(sf_fallback[1]),
         "rho_s_err": float(sf_fallback[2]),
         "A2_mean": float(sf_fallback[3]),
         "A_mean": float(sf_fallback[4]),
         "Icl_mean": float(sf_fallback[5]),
+        "z_samples_used": 0,
+        "blocks_used": 0,
     }
 
 
-def load_run_summary(run_dir, n_particles, temp, n_beads, swap_enabled, burn_in_frac=DEFAULT_BURN_IN):
-    """Lee las salidas de una simulación PIMC y extrae estadísticas ponderadas por bloques."""
+def compute_cycle_block_stats(cycle_blocks_file, perm_file, n_particles, burn_in_frac=DEFAULT_BURN_IN):
+    """
+    Extrae la distribución completa de longitudes de ciclo P(L) y las fracciones
+    acumuladas P(L >= 2), P(L >= N/2) y longitud media normalizada <L>/N con
+    barras de error ponderadas por bloques desde outworm_cycle_blocks.dat.
+    """
+    long_threshold = max(2, n_particles // 2)
+
+    if Path(cycle_blocks_file).is_file():
+        data_c = np.loadtxt(cycle_blocks_file, comments="#", ndmin=2)
+        if data_c.size > 0 and data_c.shape[1] >= 2 + n_particles:
+            start_idx = int(len(data_c) * burn_in_frac)
+            if len(data_c) - start_idx < 2:
+                start_idx = 0
+            useful = data_c[start_idx:]
+            useful = useful[useful[:, 1] > 0]
+            if len(useful) >= 2:
+                counts = useful[:, 1].astype(float)
+                p_mat = useful[:, 2:2 + n_particles].astype(float)
+
+                # Fracciones por longitud individual L = 1..N con incertidumbre por bloques
+                p_l_means = []
+                p_l_errs = []
+                for idx in range(n_particles):
+                    m_val, e_val = blocked_ratio_stats(p_mat[:, idx], counts)
+                    p_l_means.append(float(m_val))
+                    p_l_errs.append(float(e_val))
+
+                # Fracción en ciclos de intercambio (L >= 2) y en ciclos largos (L >= N/2)
+                if n_particles >= 2:
+                    p_ge2_blk = np.sum(p_mat[:, 1:], axis=1)
+                    p_ge2, p_ge2_err = blocked_ratio_stats(p_ge2_blk, counts)
+                    p_long_blk = np.sum(p_mat[:, long_threshold - 1:], axis=1)
+                    p_long, p_long_err = blocked_ratio_stats(p_long_blk, counts)
+                else:
+                    p_ge2, p_ge2_err = 0.0, 0.0
+                    p_long, p_long_err = 0.0, 0.0
+
+                # Longitud media de ciclo por partícula normalizada <L>/N
+                lengths = np.arange(1, n_particles + 1, dtype=float)
+                l_mean_blk = (p_mat @ lengths) / float(n_particles)
+                l_mean_norm, l_mean_norm_err = blocked_ratio_stats(l_mean_blk, counts)
+
+                return {
+                    "P_L": p_l_means,
+                    "P_L_err": p_l_errs,
+                    "P1": p_l_means[0],
+                    "P_nontrivial": float(p_ge2),
+                    "P_nontrivial_err": float(p_ge2_err),
+                    "P_long_threshold": int(long_threshold),
+                    "P_long": float(p_long),
+                    "P_long_err": float(p_long_err),
+                    "L_mean_norm": float(l_mean_norm),
+                    "L_mean_norm_err": float(l_mean_norm_err),
+                }
+
+    # Respaldo con outworm_perm.dat si no existe archivo por bloques
+    perm_vals = np.loadtxt(perm_file, comments="#", ndmin=2)
+    p_l = np.zeros(n_particles, dtype=float)
+    for row in perm_vals:
+        l_idx = int(row[0]) - 1
+        if 0 <= l_idx < n_particles:
+            p_l[l_idx] = float(row[2])
+    lengths = np.arange(1, n_particles + 1, dtype=float)
+    return {
+        "P_L": p_l.tolist(),
+        "P_L_err": [0.0] * n_particles,
+        "P1": float(p_l[0]),
+        "P_nontrivial": float(np.sum(p_l[1:])) if n_particles >= 2 else 0.0,
+        "P_nontrivial_err": 0.0,
+        "P_long_threshold": int(long_threshold),
+        "P_long": float(np.sum(p_l[long_threshold - 1:])) if n_particles >= 2 else 0.0,
+        "P_long_err": 0.0,
+        "L_mean_norm": float(np.dot(p_l, lengths) / float(n_particles)),
+        "L_mean_norm_err": 0.0,
+    }
+
+
+def load_run_summary(run_dir, n_particles, temp, n_beads, burn_in_frac=DEFAULT_BURN_IN):
+    """Carga las salidas de una simulación bosónica PIMC y calcula estadísticas por bloques."""
     run_path = Path(run_dir)
     sf_file = run_path / "outworm_superfluid.dat"
     sf_blocks_file = run_path / "outworm_superfluid_blocks.dat"
+    cycle_blocks_file = run_path / "outworm_cycle_blocks.dat"
     perm_file = run_path / "outworm_perm.dat"
 
     sf_vals = np.loadtxt(sf_file, comments="#") if sf_file.is_file() else None
-    stats = compute_superfluid_block_stats(
+    sf_stats = compute_superfluid_block_stats(
         sf_blocks_file, temp, burn_in_frac=burn_in_frac, sf_fallback=sf_vals
     )
-
-    perm_vals = np.loadtxt(perm_file, comments="#")
-    if perm_vals.ndim == 1:
-        perm_vals = perm_vals.reshape(1, -1)
-
-    p1 = float(perm_vals[0, 2])
-    p_non_trivial = float(np.sum(perm_vals[1:, 2])) if perm_vals.shape[0] > 1 else 0.0
+    cyc_stats = compute_cycle_block_stats(
+        cycle_blocks_file, perm_file, n_particles, burn_in_frac=burn_in_frac
+    )
 
     return {
         "N": int(n_particles),
         "T": float(temp),
         "P": int(n_beads),
-        "swap": bool(swap_enabled),
-        **stats,
-        "P1": p1,
-        "P_nontrivial": p_non_trivial,
+        **sf_stats,
+        **cyc_stats,
         "blocks_file": str(sf_blocks_file),
     }
 
 
 def refresh_dataset_stats(dataset, burn_in_frac=DEFAULT_BURN_IN):
-    """Recalcula estadísticas ponderadas desde outworm_superfluid_blocks.dat si existe en disco."""
+    """Recalcula estadísticas ponderadas desde los archivos de bloques si están disponibles."""
     def _refresh_list(items):
         refreshed = []
         for item in items:
@@ -287,32 +433,31 @@ def refresh_dataset_stats(dataset, burn_in_frac=DEFAULT_BURN_IN):
                     item["N"],
                     item["T"],
                     item["P"],
-                    item["swap"],
                     burn_in_frac=burn_in_frac,
                 )
             )
         return refreshed
 
-    dataset["temp_sweep"]["swap"] = sorted(_refresh_list(dataset["temp_sweep"]["swap"]), key=lambda d: d["T"])
-    dataset["temp_sweep"]["noswap"] = sorted(_refresh_list(dataset["temp_sweep"]["noswap"]), key=lambda d: d["T"])
+    dataset["temp_n16"]["runs"] = sorted(_refresh_list(dataset["temp_n16"]["runs"]), key=lambda d: d["T"])
+    dataset["temp_n4"]["runs"] = sorted(_refresh_list(dataset["temp_n4"]["runs"]), key=lambda d: d["T"])
     dataset["beads_sweep"]["runs"] = sorted(_refresh_list(dataset["beads_sweep"]["runs"]), key=lambda d: d["P"])
-    dataset["n_sweep"]["swap"] = sorted(_refresh_list(dataset["n_sweep"]["swap"]), key=lambda d: d["N"])
-    dataset["n_sweep"]["noswap"] = sorted(_refresh_list(dataset["n_sweep"]["noswap"]), key=lambda d: d["N"])
+    dataset["n_sweep"]["runs"] = sorted(_refresh_list(dataset["n_sweep"]["runs"]), key=lambda d: d["N"])
     return dataset
 
 
-def run_pimc_case(exe, base_cfg_text, run_dir, n_particles, temp, n_beads,
-                  blck_heating=25, blck=120, n_iter=1500, swap_enabled=True, single_thread=False):
+def run_pimc_bosonic_case(exe, base_cfg_text, run_dir, n_particles, temp, n_beads,
+                          blck_heating=30, blck=120, n_iter=2000, single_thread=False):
+    """Ejecuta una simulación PIMC Worm bosónica (Swap activo) aislada en run_dir."""
     run_dir.mkdir(parents=True, exist_ok=True)
-    # Ajustar worm_C para mantener fracción Z saludable (~10-25%)
-    worm_c = 0.03 / max(1, n_particles * n_beads * 0.25)
+    worm_c = compute_optimal_worm_c(n_particles, temp, n_beads)
 
     cfg = base_cfg_text
+    cfg = replace_cfg_value(cfg, "MC", 3)
     cfg = replace_cfg_value(cfg, "N", n_particles)
     cfg = replace_cfg_value(cfg, "T", f"{temp:g}")
     cfg = replace_cfg_value(cfg, "Npop", n_beads)
-    cfg = replace_cfg_value(cfg, "NwalkersMax", max(60, n_beads * 2))
-    cfg = replace_cfg_value(cfg, "worm_C", f"{worm_c:.6f}")
+    cfg = replace_cfg_value(cfg, "NwalkersMax", max(120, n_beads * 2))
+    cfg = replace_cfg_value(cfg, "worm_C", f"{worm_c:.8f}")
     cfg = replace_cfg_value(cfg, "blck_heating", blck_heating)
     cfg = replace_cfg_value(cfg, "blck", blck)
     cfg = replace_cfg_value(cfg, "Niter", n_iter)
@@ -322,184 +467,345 @@ def run_pimc_case(exe, base_cfg_text, run_dir, n_particles, temp, n_beads,
     cfg_file.write_text(cfg, encoding="utf-8")
 
     env = os.environ.copy()
-    env["WORM_DISABLE_SWAP"] = "0" if swap_enabled else "1"
+    env["WORM_DISABLE_SWAP"] = "0"
     if single_thread:
         env["OMP_NUM_THREADS"] = "1"
 
     proc = subprocess.run([str(exe), "MC.cfg"], cwd=run_dir, env=env, capture_output=True, text=True)
     if proc.returncode != 0:
-        raise RuntimeError(f"Error en simulación {run_dir}:\n{proc.stderr[-500:]}")
+        raise RuntimeError(f"Error en simulación {run_dir}:\n{proc.stderr[-600:]}")
 
-    return load_run_summary(run_dir, n_particles, temp, n_beads, swap_enabled)
+    return load_run_summary(run_dir, n_particles, temp, n_beads)
 
 
-def save_figure(fig, path_without_ext):
+def save_figure(fig, path_without_ext, copy_overleaf=False):
+    """Guarda la figura en PNG (300 DPI) y PDF vectorial; solo copia a Overleaf si se solicita."""
     png_path = Path(f"{path_without_ext}.png")
     pdf_path = Path(f"{path_without_ext}.pdf")
+    png_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(png_path, bbox_inches="tight", dpi=300)
     fig.savefig(pdf_path, bbox_inches="tight")
-    if OVERLEAF_DIR.is_dir():
+
+    if copy_overleaf:
         try:
+            OVERLEAF_DIR.mkdir(parents=True, exist_ok=True)
             shutil.copy2(png_path, OVERLEAF_DIR / png_path.name)
             shutil.copy2(pdf_path, OVERLEAF_DIR / pdf_path.name)
-        except OSError:
-            pass
+        except OSError as exc:
+            print(f"  [Aviso] No se pudo copiar a {OVERLEAF_DIR}: {exc}")
+
     plt.close(fig)
-    print(f"  [Figura] {png_path.relative_to(SCRIPT_DIR)}")
+    rel = png_path.relative_to(SCRIPT_DIR) if png_path.is_relative_to(SCRIPT_DIR) else png_path
+    print(f"  [Figura] {rel}")
 
 
 # ==============================================================================
-# 3. GENERACIÓN DE GRÁFICOS
+# 3. GENERACIÓN DE GRÁFICOS CIENTÍFICOS (SOLO BOSONES, SIN RUIDO VISUAL)
 # ==============================================================================
-def _format_beads_subtitle(runs, default_beads):
-    distinct_p = sorted({int(d.get("P", default_beads)) for d in runs})
-    if len(distinct_p) <= 1:
-        return f"P={distinct_p[0] if distinct_p else default_beads}"
-    low_t_beads = [int(d["P"]) for d in runs if d["T"] < 0.4]
-    if low_t_beads and len(set(low_t_beads)) == 1 and default_beads != low_t_beads[0]:
-        return f"P={default_beads} (P={low_t_beads[0]} si T<0.4)"
-    return f"P={','.join(str(p) for p in distinct_p)}"
+def _draw_temperature_panel(ax, data_n16, data_n4, compact=False):
+    """Dibuja el barrido térmico bosónico (N=16 y N=4 con P=60 único) en el eje dado."""
+    n16, p16 = data_n16["N"], data_n16["P"]
+    n4, p4 = data_n4["N"], data_n4["P"]
+    runs_16 = sorted(data_n16["runs"], key=lambda d: d["T"])
+    runs_4 = sorted(data_n4["runs"], key=lambda d: d["T"])
+
+    t16 = np.array([d["T"] for d in runs_16], dtype=float)
+    r16 = np.array([d["rho_s"] for d in runs_16], dtype=float)
+    e16 = np.array([d["rho_s_err"] for d in runs_16], dtype=float)
+
+    t4 = np.array([d["T"] for d in runs_4], dtype=float)
+    r4 = np.array([d["rho_s"] for d in runs_4], dtype=float)
+    e4 = np.array([d["rho_s_err"] for d in runs_4], dtype=float)
+
+    # Mallas continuas para las curvas analíticas exactas de Bose con el mismo P fijo
+    t_grid_16 = np.linspace(max(0.35, t16.min() * 0.85), t16.max() * 1.04, 220)
+    t_grid_4 = np.linspace(max(0.20, t4.min() * 0.85), t4.max() * 1.05, 200)
+    ex_16 = np.array([exact_bose_superfluid(n16, t, n_beads=p16)[0] for t in t_grid_16])
+    ex_4 = np.array([exact_bose_superfluid(n4, t, n_beads=p4)[0] for t in t_grid_4])
+
+    tc_16 = critical_temp_2d(n16)
+    tc_4 = critical_temp_2d(n4)
+
+    # Curvas teóricas exactas de Bose (P fijo único)
+    ax.plot(t_grid_16, ex_16, color=COLOR_N16_EXACT, lw=2.2,
+            label=rf"Exacta Bose ($N={n16}$, $P={p16}$)")
+    ax.plot(t_grid_4, ex_4, color=COLOR_N4_EXACT, lw=2.0, ls="--",
+            label=rf"Exacta Bose ($N={n4}$, $P={p4}$)")
+
+    # Puntos PIMC Worm bosónicos
+    ms16 = 5.8 if compact else 6.6
+    ms4 = 5.2 if compact else 6.0
+    ax.errorbar(t16, r16, yerr=e16, fmt="o", color=COLOR_N16_PIMC,
+                ms=ms16, capsize=3.2, elinewidth=1.4, zorder=5,
+                label=rf"Worm PIMC ($N={n16}$)")
+    ax.errorbar(t4, r4, yerr=e4, fmt="s", color=COLOR_N4_PIMC,
+                ms=ms4, capsize=3.2, elinewidth=1.3, zorder=4,
+                label=rf"Worm PIMC ($N={n4}$)")
+
+    # Marcas verticales de temperatura crítica característica T_c = sqrt(6N)/pi
+    ax.axvline(tc_4, color=COLOR_N4_EXACT, lw=1.1, ls=":", alpha=0.85)
+    ax.axvline(tc_16, color=COLOR_N16_EXACT, lw=1.1, ls=":", alpha=0.85)
+    ax.text(tc_4 + 0.06, 0.94, rf"$T_c(4)={tc_4:.2f}$", color=COLOR_N4_EXACT,
+            fontsize=8.3 if compact else 9.0, va="top", fontweight="bold")
+    ax.text(tc_16 + 0.06, 0.44, rf"$T_c(16)={tc_16:.2f}$", color=COLOR_N16_EXACT,
+            fontsize=8.3 if compact else 9.0, va="top", fontweight="bold")
+
+    ax.set_ylim(-0.02, 1.04)
+    ax.set_xlim(0.15, max(t16.max(), t4.max()) * 1.05)
 
 
-def _plot_low_t_extra_beads(ax, n_part, runs, default_beads, t_min, add_labels=True):
-    """Dibuja segmentos de referencia exacta para puntos con distinto número de beads P."""
-    extra_ps = sorted({int(d.get("P", default_beads)) for d in runs} - {int(default_beads)})
-    for p_extra in extra_ps:
-        t_extra_max = max(d["T"] for d in runs if int(d.get("P", default_beads)) == p_extra)
-        t_seg = np.linspace(t_min, t_extra_max + 0.05, 60)
-        bose_seg = [exact_bose_superfluid(n_part, t, n_beads=p_extra)[0] for t in t_seg]
-        dist_seg = [exact_bose_superfluid(1, t, n_beads=p_extra)[0] for t in t_seg]
-        ax.plot(
-            t_seg,
-            bose_seg,
-            color=COLOR_BOSE,
-            lw=1.6,
-            ls="-.",
-            alpha=0.85,
-            label=f"Exacta Bose (P={p_extra}, T<{t_extra_max + 0.05:.2f})" if add_labels else None,
-        )
-        ax.plot(
-            t_seg,
-            dist_seg,
-            color=COLOR_DIST,
-            lw=1.5,
-            ls=":",
-            alpha=0.85,
-            label=f"Exacta Dist. (P={p_extra}, T<{t_extra_max + 0.05:.2f})" if add_labels else None,
-        )
+def plot_temperature_dependence(data_n16, data_n4, copy_overleaf=False):
+    """Genera las figuras de dependencia térmica: versión limpia (exposición) y con residuos (memoria)."""
+    n16, p16 = data_n16["N"], data_n16["P"]
+    n4, p4 = data_n4["N"], data_n4["P"]
+    runs_16 = sorted(data_n16["runs"], key=lambda d: d["T"])
+    runs_4 = sorted(data_n4["runs"], key=lambda d: d["T"])
 
-
-def plot_temperature_dependence(data_temp):
-    n_part = data_temp["N"]
-    n_beads = data_temp["P"]
-    swap_runs = sorted(data_temp["swap"], key=lambda d: d["T"])
-    noswap_runs = sorted(data_temp["noswap"], key=lambda d: d["T"])
-
-    temps = np.array([d["T"] for d in swap_runs])
-    rhos_swap = np.array([d["rho_s_block_mean"] for d in swap_runs])
-    err_swap = np.array([d["rho_s_err"] for d in swap_runs])
-    rhos_noswap = np.array([d["rho_s_block_mean"] for d in noswap_runs])
-    err_noswap = np.array([d["rho_s_err"] for d in noswap_runs])
-
-    t_grid = np.linspace(min(temps) * 0.85, max(temps) * 1.05, 200)
-    exact_bose_grid = np.array([exact_bose_superfluid(n_part, t, n_beads=n_beads)[0] for t in t_grid])
-    exact_dist_grid = np.array([exact_bose_superfluid(1, t, n_beads=n_beads)[0] for t in t_grid])
-
-    exact_bose_pts = np.array([
-        exact_bose_superfluid(n_part, d["T"], n_beads=int(d.get("P", n_beads)))[0]
-        for d in swap_runs
-    ])
-    exact_dist_pts = np.array([
-        exact_bose_superfluid(1, d["T"], n_beads=int(d.get("P", n_beads)))[0]
-        for d in noswap_runs
-    ])
-    beads_label = _format_beads_subtitle(swap_runs, n_beads)
-
-    # --- Figura 1: rho_s/rho vs T (simple) ---
-    fig, ax = plt.subplots(figsize=(7.5, 5.2))
-    ax.plot(t_grid, exact_bose_grid, color=COLOR_BOSE, lw=2.2,
-            label=f"Teoría exacta Bose (N={n_part}, P={n_beads})")
-    ax.plot(t_grid, exact_dist_grid, color=COLOR_DIST, lw=2.0, ls="--",
-            label=f"Teoría exacta Distinguibles (P={n_beads})")
-    _plot_low_t_extra_beads(ax, n_part, swap_runs, n_beads, t_grid[0], add_labels=True)
-    ax.errorbar(temps, rhos_swap, yerr=err_swap, fmt="o", color=COLOR_PIMC_SWAP,
-                ms=6.5, capsize=3.5, elinewidth=1.4, label="Worm PIMC — Bosones (Swap)")
-    ax.errorbar(temps, rhos_noswap, yerr=err_noswap, fmt="s", color=COLOR_PIMC_NOSWAP,
-                ms=6.0, capsize=3.5, elinewidth=1.4, label="Worm PIMC — Distinguibles (Sin Swap)")
-
+    # --- Figura 1: rho_s/rho vs T limpia (ideal para exposición) ---
+    fig, ax = plt.subplots(figsize=(7.8, 5.2))
+    _draw_temperature_panel(ax, data_n16, data_n4, compact=False)
     ax.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
     ax.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
-    ax.set_title(f"Fracción superfluida vs Temperatura (Trampa armónica 2D, N={n_part}, {beads_label})")
-    ax.set_ylim(-0.02, 1.05)
-    ax.legend(frameon=True, facecolor="white", framealpha=0.92)
-    save_figure(fig, DIR_TEMP / "01_rhos_vs_T_bosones_vs_distinguibles")
+    ax.set_title(rf"Fracción superfluida bosónica vs temperatura (Trampa armónica 2D, $P={p16}$)")
+    ax.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94)
+    save_figure(fig, DIR_TEMP / "01_rhos_vs_T_bosones", copy_overleaf=copy_overleaf)
 
-    # --- Figura 2: rho_s/rho vs T con panel de residuos normalizados (pull plot) ---
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 6.8), sharex=True,
-                                   gridspec_kw={"height_ratios": [2.4, 1.0], "hspace": 0.08})
-    ax1.plot(t_grid, exact_bose_grid, color=COLOR_BOSE, lw=2.2, label=f"Teoría exacta Bose (P={n_beads})")
-    ax1.plot(t_grid, exact_dist_grid, color=COLOR_DIST, lw=2.0, ls="--", label=f"Teoría exacta Distinguibles (P={n_beads})")
-    _plot_low_t_extra_beads(ax1, n_part, swap_runs, n_beads, t_grid[0], add_labels=True)
-    ax1.errorbar(temps, rhos_swap, yerr=err_swap, fmt="o", color=COLOR_PIMC_SWAP,
-                 ms=6.5, capsize=3.5, label="PIMC Bosones (Swap)")
-    ax1.errorbar(temps, rhos_noswap, yerr=err_noswap, fmt="s", color=COLOR_PIMC_NOSWAP,
-                 ms=6.0, capsize=3.5, label="PIMC Distinguibles (Sin Swap)")
-    ax1.set_ylabel(r"$\rho_s / \rho$")
-    ax1.set_title(f"Verificación térmica de la fracción superfluida y residuos ($N={n_part}$, {beads_label})")
-    ax1.set_ylim(-0.02, 1.05)
-    ax1.legend(frameon=True, facecolor="white", framealpha=0.92)
+    # --- Figura 2: Verificación cuantitativa con panel de residuos normalizados (Pull plot) ---
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(7.8, 6.8), sharex=True,
+        gridspec_kw={"height_ratios": [2.4, 1.0], "hspace": 0.08}
+    )
+    _draw_temperature_panel(ax1, data_n16, data_n4, compact=False)
+    ax1.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
+    ax1.set_title(rf"Verificación térmica de $\rho_s/\rho$ y residuos normalizados ($P={p16}$)")
+    ax1.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94)
 
-    pull_swap = (rhos_swap - exact_bose_pts) / np.maximum(err_swap, 1e-12)
-    pull_noswap = (rhos_noswap - exact_dist_pts) / np.maximum(err_noswap, 1e-12)
-    ax2.axhspan(-3, 3, color="#e9ecef", alpha=0.7, label=r"Banda $\pm 3\sigma$")
-    ax2.axhspan(-1, 1, color="#dee2e6", alpha=0.8, label=r"Banda $\pm 1\sigma$")
+    t16 = np.array([d["T"] for d in runs_16], dtype=float)
+    r16 = np.array([d["rho_s"] for d in runs_16], dtype=float)
+    e16 = np.array([d["rho_s_err"] for d in runs_16], dtype=float)
+    ex16_pts = np.array([exact_bose_superfluid(n16, d["T"], n_beads=p16)[0] for d in runs_16])
+    pull_16 = (r16 - ex16_pts) / np.maximum(e16, 1e-12)
+
+    t4 = np.array([d["T"] for d in runs_4], dtype=float)
+    r4 = np.array([d["rho_s"] for d in runs_4], dtype=float)
+    e4 = np.array([d["rho_s_err"] for d in runs_4], dtype=float)
+    ex4_pts = np.array([exact_bose_superfluid(n4, d["T"], n_beads=p4)[0] for d in runs_4])
+    pull_4 = (r4 - ex4_pts) / np.maximum(e4, 1e-12)
+
+    ax2.axhspan(-3.0, 3.0, color="#e9ecef", alpha=0.75, label=r"Banda $\pm 3\sigma$")
+    ax2.axhspan(-1.0, 1.0, color="#dee2e6", alpha=0.85, label=r"Banda $\pm 1\sigma$")
     ax2.axhline(0.0, color="black", lw=1.0, ls=":")
-    ax2.plot(temps, pull_swap, "o-", color=COLOR_PIMC_SWAP, ms=5.5, lw=1.1, label="Pull Bosones")
-    ax2.plot(temps, pull_noswap, "s--", color=COLOR_PIMC_NOSWAP, ms=5.0, lw=1.1, label="Pull Distinguibles")
-    ax2.set_xlabel(r"Temperatura $T$")
-    ax2.set_ylabel(r"Residuo $(y - y_{\mathrm{ex}})/\sigma$")
-    ax2.set_ylim(-4.5, 4.2)
-    ax2.legend(loc="lower left", ncol=2, fontsize=8.5, frameon=True)
-    save_figure(fig, DIR_TEMP / "02_rhos_vs_T_con_residuos")
+    ax2.plot(t16, pull_16, "o-", color=COLOR_N16_PIMC, ms=5.5, lw=1.2, label=rf"Pull $N={n16}$")
+    ax2.plot(t4, pull_4, "s--", color=COLOR_N4_PIMC, ms=5.0, lw=1.1, label=rf"Pull $N={n4}$")
+    ax2.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
+    ax2.set_ylabel(r"$(y - y_{\mathrm{ex}}) / \sigma$")
+    ax2.set_ylim(-4.2, 4.2)
+    ax2.legend(loc="lower right", ncol=2, fontsize=8.4, frameon=True, facecolor="white", framealpha=0.92)
+    save_figure(fig, DIR_TEMP / "02_rhos_vs_T_verificacion_residuos", copy_overleaf=copy_overleaf)
 
 
-def plot_permutations_and_mcmc(data_temp, mcmc_case):
-    swap_runs = sorted(data_temp["swap"], key=lambda d: d["T"])
-    noswap_runs = sorted(data_temp["noswap"], key=lambda d: d["T"])
+def _draw_cycles_vs_temp_panel(ax, data_n16, compact=False):
+    """Dibuja rho_s/rho junto con P(L >= 2) y ciclos largos P(L >= N/2) para N=16."""
+    n16, p16 = data_n16["N"], data_n16["P"]
+    long_thr = max(2, n16 // 2)
+    runs = sorted(data_n16["runs"], key=lambda d: d["T"])
 
-    temps = np.array([d["T"] for d in swap_runs])
-    rhos_swap = np.array([d["rho_s_block_mean"] for d in swap_runs])
-    err_swap = np.array([d["rho_s_err"] for d in swap_runs])
-    rhos_noswap = np.array([d["rho_s_block_mean"] for d in noswap_runs])
-    delta_rhos = rhos_swap - rhos_noswap
-    p_nontriv = np.array([d["P_nontrivial"] for d in swap_runs])
+    temps = np.array([d["T"] for d in runs], dtype=float)
+    rhos = np.array([d["rho_s"] for d in runs], dtype=float)
+    rhos_err = np.array([d["rho_s_err"] for d in runs], dtype=float)
+    p_ge2 = np.array([d["P_nontrivial"] for d in runs], dtype=float)
+    p_ge2_err = np.array([d.get("P_nontrivial_err", 0.0) for d in runs], dtype=float)
+    p_long = np.array([d["P_long"] for d in runs], dtype=float)
+    p_long_err = np.array([d.get("P_long_err", 0.0) for d in runs], dtype=float)
 
-    # --- Figura 3: Correlación entre exceso superfluido y ciclos de permutación ---
-    fig, ax1 = plt.subplots(figsize=(7.6, 5.2))
-    l1 = ax1.errorbar(temps, rhos_swap, yerr=err_swap, fmt="o-", color=COLOR_PIMC_SWAP,
-                      ms=6.5, lw=1.8, capsize=3.5, label=r"$\rho_s / \rho$ (Bosones)")
-    l2 = ax1.plot(temps, delta_rhos, "d--", color=COLOR_ACCENT, ms=6.0, lw=1.6,
-                  label=r"Exceso bosónico $\Delta(\rho_s/\rho)_{\mathrm{Swap}}$")
-    ax1.set_xlabel(r"Temperatura $T$")
-    ax1.set_ylabel(r"Fracción superfluida $\rho_s / \rho$", color=COLOR_PIMC_SWAP)
-    ax1.tick_params(axis="y", labelcolor=COLOR_PIMC_SWAP)
-    ax1.set_ylim(-0.02, 1.05)
+    # Curvas exactas discretas (P=60) para las tres magnitudes
+    t_grid = np.linspace(max(0.35, temps.min() * 0.85), temps.max() * 1.04, 180)
+    ex_rho, ex_ge2, ex_long = [], [], []
+    for t in t_grid:
+        obs = exact_bose_observables(n16, t, n_beads=p16)
+        pl = obs["cycle_fractions"]
+        ex_rho.append(obs["rho_s"])
+        ex_ge2.append(float(np.sum(pl[1:])))
+        ex_long.append(float(np.sum(pl[long_thr - 1:])))
 
-    ax2 = ax1.twinx()
-    l3 = ax2.plot(temps, p_nontriv, "s-", color=COLOR_PERM, ms=6.0, lw=1.8,
-                  label=r"Fracción en ciclos $L \geq 2$")
-    ax2.set_ylabel(r"Fracción de partículas en intercambio $P(L \geq 2)$", color=COLOR_PERM)
-    ax2.tick_params(axis="y", labelcolor=COLOR_PERM)
-    ax2.set_ylim(-0.02, 1.05)
-    ax2.grid(False)
+    ax.plot(t_grid, ex_rho, color=COLOR_N16_PIMC, lw=1.8, alpha=0.65)
+    ax.plot(t_grid, ex_ge2, color=COLOR_CYC_ALL, lw=1.8, ls="--", alpha=0.65)
+    ax.plot(t_grid, ex_long, color=COLOR_CYC_LONG, lw=1.8, ls="-.", alpha=0.70)
 
-    lines = [l1] + l2 + l3
-    labels = [l.get_label() for l in lines]
-    ax1.legend(lines, labels, loc="upper right", frameon=True, facecolor="white", framealpha=0.92)
-    ax1.set_title(f"Origen bosónico de la superfluidez: ciclos de permutación (N={data_temp['N']})")
-    save_figure(fig, DIR_PERM / "03_rhos_vs_ciclos_permutacion")
+    ms = 5.4 if compact else 6.0
+    ax.errorbar(temps, rhos, yerr=rhos_err, fmt="o", color=COLOR_N16_PIMC,
+                ms=ms, capsize=3.0, elinewidth=1.3, zorder=5,
+                label=r"$\rho_s / \rho$ (superfluidez)")
+    ax.errorbar(temps, p_ge2, yerr=p_ge2_err, fmt="s", color=COLOR_CYC_ALL,
+                ms=ms - 0.3, capsize=3.0, elinewidth=1.2, zorder=4,
+                label=r"Intercambio total $P(L \geq 2)$")
+    ax.errorbar(temps, p_long, yerr=p_long_err, fmt="^", color=COLOR_CYC_LONG,
+                ms=ms + 0.2, capsize=3.0, elinewidth=1.3, zorder=6,
+                label=rf"Ciclos largos $P(L \geq {long_thr})$")
 
-    # --- Figura 4: Convergencia MCMC por bloques y chequeo de simetría <A_z> ~ 0 ---
+    tc = critical_temp_2d(n16)
+    ax.axvline(tc, color=COLOR_N16_EXACT, lw=1.1, ls=":", alpha=0.85)
+    # Colocar la etiqueta por debajo de la leyenda superior derecha para evitar solapamientos
+    ax.text(tc + 0.07, 0.56, rf"$T_c = {tc:.2f}$", color=COLOR_N16_EXACT,
+            fontsize=8.3 if compact else 9.0, va="center", fontweight="bold")
+
+    ax.set_ylim(-0.03, 1.04)
+    ax.set_xlim(temps.min() * 0.85, temps.max() * 1.05)
+
+
+def plot_permutation_cycles(data_n16, copy_overleaf=False):
+    """
+    Figura 1x2 dedicada al origen microscópico de la superfluidez bosónica (N=16):
+      - Izquierda: rho_s/rho frente a P(L >= 2) y ciclos largos P(L >= N/2) vs T.
+      - Derecha: Distribución completa P(L) (L = 1..16) en régimen superfluido
+                 frente a régimen normal (PIMC vs exacto canónico).
+    """
+    n16, p16 = data_n16["N"], data_n16["P"]
+    runs = sorted(data_n16["runs"], key=lambda d: d["T"])
+
+    # Seleccionar un caso claramente superfluido (T ~ 0.75) y uno normal (T ~ 3.0)
+    run_sf = min(runs, key=lambda d: abs(d["T"] - 0.75))
+    run_norm = min(runs, key=lambda d: abs(d["T"] - 3.0))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.2))
+
+    # Panel izquierdo: evolución térmica de rho_s/rho y ciclos largos
+    _draw_cycles_vs_temp_panel(ax1, data_n16, compact=False)
+    ax1.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
+    ax1.set_ylabel("Fracción")
+    ax1.set_title(rf"(a) Superfluidez y ciclos largos ($N={n16}$, $P={p16}$)")
+    ax1.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94, fontsize=8.8)
+
+    # Panel derecho: histograma P(L) para L = 1..N en régimen superfluido vs normal
+    l_vals = np.arange(1, n16 + 1)
+    width = 0.38
+
+    pl_sf = np.array(run_sf["P_L"], dtype=float)
+    pl_sf_err = np.array(run_sf["P_L_err"], dtype=float)
+    pl_norm = np.array(run_norm["P_L"], dtype=float)
+    pl_norm_err = np.array(run_norm["P_L_err"], dtype=float)
+
+    ex_sf = exact_bose_observables(n16, run_sf["T"], n_beads=p16)["cycle_fractions"]
+    ex_norm = exact_bose_observables(n16, run_norm["T"], n_beads=p16)["cycle_fractions"]
+
+    ax2.bar(l_vals - width / 2, pl_sf, width=width, color=COLOR_CYC_LONG, alpha=0.72,
+            edgecolor="black", lw=0.6, yerr=pl_sf_err, capsize=2.0,
+            label=rf"PIMC Superfluido ($T={run_sf['T']:g}$, $\rho_s/\rho={run_sf['rho_s']:.2f}$)")
+    ax2.bar(l_vals + width / 2, pl_norm, width=width, color=COLOR_CYC_ALL, alpha=0.72,
+            edgecolor="black", lw=0.6, yerr=pl_norm_err, capsize=2.0,
+            label=rf"PIMC Normal ($T={run_norm['T']:g}$, $\rho_s/\rho={run_norm['rho_s']:.2f}$)")
+
+    ax2.plot(l_vals - width / 2, ex_sf, "o-", color="#3c096c", ms=3.8, lw=1.3,
+             label=rf"Exacta Bose ($T={run_sf['T']:g}$)")
+    ax2.plot(l_vals + width / 2, ex_norm, "s--", color="#1b4332", ms=3.5, lw=1.3,
+             label=rf"Exacta Bose ($T={run_norm['T']:g}$)")
+
+    # Marcar el umbral de ciclos largos L >= N/2
+    long_thr = max(2, n16 // 2)
+    ax2.axvline(long_thr - 0.5, color="#6c757d", lw=1.2, ls=":")
+    ax2.text(long_thr - 0.3, max(pl_norm.max(), ex_norm.max()) * 0.62,
+             rf"Ciclos largos ($L \geq {long_thr}$)", color="#495057", fontsize=8.8)
+
+    ax2.set_xlabel(r"Longitud del ciclo de permutación $L$")
+    ax2.set_ylabel(r"Fracción de partículas $P(L)$")
+    ax2.set_title(rf"(b) Distribución de longitudes de ciclo $P(L)$ ($N={n16}$)")
+    ax2.set_xticks(l_vals)
+    ax2.set_ylim(0.0, max(pl_norm.max(), ex_norm.max()) * 1.18)
+    ax2.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.94, fontsize=8.4)
+
+    fig.tight_layout()
+    save_figure(fig, DIR_PERM / "03_rhos_vs_ciclos_largos", copy_overleaf=copy_overleaf)
+
+
+def _draw_beads_panel(ax, data_beads, compact=False):
+    """Dibuja la convergencia de Trotter con P frente al límite discreto y continuo."""
+    runs_beads = sorted(data_beads["runs"], key=lambda d: d["P"])
+    p_vals = np.array([d["P"] for d in runs_beads], dtype=float)
+    rhos_p = np.array([d["rho_s"] for d in runs_beads], dtype=float)
+    err_p = np.array([d["rho_s_err"] for d in runs_beads], dtype=float)
+
+    n_part = data_beads["N"]
+    temp = data_beads["T"]
+    p_grid = np.arange(int(p_vals.min()), int(p_vals.max()) + 6, 2)
+    exact_disc_p = np.array([exact_bose_superfluid(n_part, temp, n_beads=int(p))[0] for p in p_grid])
+    exact_cont, _, _ = exact_bose_superfluid(n_part, temp, n_beads=None)
+    exact_p60, _, _ = exact_bose_superfluid(n_part, temp, n_beads=FIXED_BEADS)
+    bias_p60 = abs(exact_p60 - exact_cont) / exact_cont * 100.0
+
+    ax.axhline(exact_cont, color=COLOR_CONT, lw=2.0, ls=":",
+               label=rf"Límite continuo $P \to \infty$ ({exact_cont:.4f})")
+    ax.plot(p_grid, exact_disc_p, color=COLOR_DISC, lw=2.0, ls="--",
+            label=r"Teoría exacta discreta $P$")
+    ax.axvline(FIXED_BEADS, color="#6c757d", lw=1.1, ls="-.", alpha=0.85)
+    ax.errorbar(p_vals, rhos_p, yerr=err_p, fmt="o", color=COLOR_N16_PIMC,
+                ms=5.8 if compact else 6.6, capsize=3.5, elinewidth=1.4, zorder=5,
+                label="Worm PIMC (Bosones)")
+
+    y_min = min(rhos_p.min() - err_p.max(), exact_disc_p.min())
+    y_max = max(rhos_p.max() + err_p.max(), exact_cont)
+    span = max(y_max - y_min, 0.05)
+    ax.set_ylim(y_min - 0.14 * span, y_max + 0.16 * span)
+    # Etiqueta a la izquierda de P=60 para no invadir la leyenda inferior derecha
+    ax.text(FIXED_BEADS - 2.0, y_min - 0.07 * span,
+            rf"$P={FIXED_BEADS}$ (sesgo {bias_p60:.1f}%)",
+            color="#495057", fontsize=8.3 if compact else 9.0, ha="right", va="bottom")
+
+
+def _draw_n_scaling_panel(ax, data_n, compact=False):
+    """Dibuja la emergencia colectiva bosónica con N (sin partículas distinguibles/clásicas)."""
+    runs_n = sorted(data_n["runs"], key=lambda d: d["N"])
+    n_vals = np.array([d["N"] for d in runs_n], dtype=int)
+    rhos_n = np.array([d["rho_s"] for d in runs_n], dtype=float)
+    err_n = np.array([d["rho_s_err"] for d in runs_n], dtype=float)
+
+    temp_n = data_n["T"]
+    p_n = data_n["P"]
+    n_grid = np.arange(1, int(n_vals.max()) + 1)
+    exact_n_bose = np.array([exact_bose_superfluid(int(nn), temp_n, n_beads=p_n)[0] for nn in n_grid])
+
+    # Número característico N_c donde T_c(N_c) = T: N_c = (pi^2 / 6) * (T / omega)^2
+    n_crit = (np.pi ** 2 / 6.0) * (temp_n / OMEGA) ** 2
+
+    ax.plot(n_grid, exact_n_bose, "-", color=COLOR_N16_EXACT, lw=2.2,
+            label=rf"Teoría exacta Bose ($P={p_n}$)")
+    ax.errorbar(n_vals, rhos_n, yerr=err_n, fmt="o", color=COLOR_N16_PIMC,
+                ms=6.0 if compact else 6.8, capsize=3.5, elinewidth=1.4, zorder=5,
+                label="Worm PIMC (Bosones)")
+
+    if 1.0 < n_crit < n_vals.max():
+        ax.axvline(n_crit, color="#6c757d", lw=1.2, ls=":", alpha=0.9)
+        # Ubicar debajo de la leyenda superior izquierda y por encima de la curva en N ~ 4..10
+        ax.text(n_crit + 0.7, 0.46,
+                rf"$T_c(N)=T$" + "\n" + rf"($N_c \approx {n_crit:.1f}$)",
+                color="#495057", fontsize=8.3 if compact else 9.0, va="top")
+
+    ax.set_xlim(0.2, int(n_vals.max()) + 1.2)
+    ax.set_ylim(-0.02, max(0.75, exact_n_bose.max() * 1.18))
+
+
+def plot_convergence_and_n_scaling(data_beads, data_n, copy_overleaf=False):
+    """Genera las figuras individuales de convergencia en beads P y escalado colectivo en N."""
+    # --- Figura 4: Convergencia de Trotter con beads P ---
+    fig, ax = plt.subplots(figsize=(7.6, 5.0))
+    _draw_beads_panel(ax, data_beads, compact=False)
+    ax.set_xlabel(r"Número de beads $P$")
+    ax.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
+    ax.set_title(rf"Convergencia de Trotter con el número de beads ($N={data_beads['N']}$, $T={data_beads['T']:g}$)")
+    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.94)
+    save_figure(fig, DIR_CONV / "04_convergencia_beads_P", copy_overleaf=copy_overleaf)
+
+    # --- Figura 5: Emergencia colectiva con N partículas bosónicas ---
+    fig, ax = plt.subplots(figsize=(7.6, 5.0))
+    _draw_n_scaling_panel(ax, data_n, compact=False)
+    ax.set_xlabel(r"Número de bosones $N$")
+    ax.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
+    ax.set_title(rf"Emergencia colectiva de la superfluidez bosónica ($T={data_n['T']:g}$, $P={data_n['P']}$)")
+    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.94)
+    save_figure(fig, DIR_CONV / "05_dependencia_N_particulas", copy_overleaf=copy_overleaf)
+
+
+def plot_mcmc_diagnostics(mcmc_case, copy_overleaf=False):
+    """Figura técnica opcional: convergencia MCMC acumulada y simetría temporal <A_z> = 0."""
     blk_data = np.loadtxt(mcmc_case["blocks_file"], comments="#", ndmin=2)
     blk_data = blk_data[blk_data[:, 1] > 0]
     blocks = blk_data[:, 0]
@@ -518,319 +824,255 @@ def plot_permutations_and_mcmc(data_temp, mcmc_case):
     exact_val, _, _ = exact_bose_superfluid(mcmc_case["N"], mcmc_case["T"], n_beads=mcmc_case["P"])
     burn_idx = int(len(blocks) * DEFAULT_BURN_IN)
 
-    fig, (ax_top, ax_bot) = plt.subplots(2, 1, figsize=(7.6, 6.4), sharex=True,
-                                         gridspec_kw={"height_ratios": [1.6, 1.0], "hspace": 0.1})
+    fig, (ax_top, ax_bot) = plt.subplots(
+        2, 1, figsize=(7.6, 6.2), sharex=True,
+        gridspec_kw={"height_ratios": [1.6, 1.0], "hspace": 0.10}
+    )
     ax_top.plot(blocks, rho_blk, ".", color="#90e0ef", alpha=0.75, label="Estimación por bloque")
-    ax_top.plot(blocks, cum_rho, "-", color=COLOR_PIMC_SWAP, lw=2.2, label="Estimador acumulado PIMC")
-    ax_top.axhline(exact_val, color=COLOR_BOSE, lw=2.0, ls="--", label=f"Valor exacto ({exact_val:.4f})")
+    ax_top.plot(blocks, cum_rho, "-", color=COLOR_N16_PIMC, lw=2.2, label="Estimador acumulado PIMC")
+    ax_top.axhline(exact_val, color=COLOR_N16_EXACT, lw=2.0, ls="--",
+                   label=rf"Exacta Bose ({exact_val:.4f})")
     if 0 < burn_idx < len(blocks):
         ax_top.axvline(blocks[burn_idx], color="#6c757d", lw=1.1, ls=":", label="Fin burn-in (20%)")
         ax_bot.axvline(blocks[burn_idx], color="#6c757d", lw=1.1, ls=":")
     ax_top.set_ylabel(r"$\rho_s / \rho$")
-    ax_top.set_title(f"Convergencia MCMC y simetría temporal (N={mcmc_case['N']}, T={mcmc_case['T']}, P={mcmc_case['P']})")
+    ax_top.set_title(
+        rf"Diagnóstico MCMC y simetría temporal ($N={mcmc_case['N']}$, $T={mcmc_case['T']:g}$, $P={mcmc_case['P']}$)"
+    )
     ax_top.legend(frameon=True, facecolor="white", framealpha=0.92)
 
     ax_bot.axhline(0.0, color="black", lw=1.2, ls="--", label=r"Simetría exacta $\langle A_z \rangle = 0$")
     ax_bot.plot(blocks, a_blk, ".", color="#adb5bd", alpha=0.7, label=r"$A_z$ por bloque")
-    ax_bot.plot(blocks, cum_a, "-", color=COLOR_PERM, lw=2.0, label=r"Media acumulada $\langle A_z \rangle$")
+    ax_bot.plot(blocks, cum_a, "-", color=COLOR_CYC_ALL, lw=2.0, label=r"Media acumulada $\langle A_z \rangle$")
     ax_bot.set_xlabel("Bloque de medición")
     ax_bot.set_ylabel(r"Área media $\langle A_z \rangle$")
     ax_bot.legend(frameon=True, facecolor="white", framealpha=0.92, ncol=2, fontsize=8.5)
-    save_figure(fig, DIR_PERM / "04_convergencia_mcmc_y_simetria")
+    save_figure(fig, DIR_DIAG / "06_convergencia_mcmc_y_simetria", copy_overleaf=copy_overleaf)
 
 
-def plot_convergence_and_n_scaling(data_beads, data_n):
-    # --- Figura 5: Convergencia con número de beads P ---
-    runs_beads = sorted(data_beads["runs"], key=lambda d: d["P"])
-    p_vals = np.array([d["P"] for d in runs_beads])
-    rhos_p = np.array([d["rho_s_block_mean"] for d in runs_beads])
-    err_p = np.array([d["rho_s_err"] for d in runs_beads])
-
-    n_part = data_beads["N"]
-    temp = data_beads["T"]
-    p_grid = np.arange(min(p_vals), max(p_vals) + 5, 2)
-    exact_disc_p = np.array([exact_bose_superfluid(n_part, temp, n_beads=int(p))[0] for p in p_grid])
-    exact_cont, _, _ = exact_bose_superfluid(n_part, temp, n_beads=None)
-
-    fig, ax = plt.subplots(figsize=(7.4, 5.0))
-    ax.axhline(exact_cont, color=COLOR_BOSE, lw=2.0, ls=":", label=f"Límite continuo $P\\to\\infty$ ({exact_cont:.4f})")
-    ax.plot(p_grid, exact_disc_p, color=COLOR_DIST, lw=2.0, ls="--", label="Teoría exacta discreta $P$")
-    ax.errorbar(p_vals, rhos_p, yerr=err_p, fmt="o", color=COLOR_PIMC_SWAP,
-                ms=7.0, capsize=4.0, elinewidth=1.5, label="Worm PIMC (Bosones)")
-    ax.set_xlabel("Número de beads $P$")
-    ax.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
-    ax.set_title(f"Convergencia de Trotter con el número de beads (N={n_part}, T={temp})")
-    ax.legend(frameon=True, facecolor="white", framealpha=0.92)
-    save_figure(fig, DIR_CONV / "05_convergencia_beads_P")
-
-    # --- Figura 6: Escalado con el número de partículas N ---
-    n_swap_runs = sorted(data_n["swap"], key=lambda d: d["N"])
-    n_noswap_runs = sorted(data_n["noswap"], key=lambda d: d["N"])
-    n_vals = np.array([d["N"] for d in n_swap_runs])
-    rhos_n_swap = np.array([d["rho_s_block_mean"] for d in n_swap_runs])
-    err_n_swap = np.array([d["rho_s_err"] for d in n_swap_runs])
-    rhos_n_noswap = np.array([d["rho_s_block_mean"] for d in n_noswap_runs])
-    err_n_noswap = np.array([d["rho_s_err"] for d in n_noswap_runs])
-
-    n_grid = np.arange(1, max(n_vals) + 1)
-    temp_n = data_n["T"]
-    p_n = data_n["P"]
-    exact_n_bose = np.array([exact_bose_superfluid(int(nn), temp_n, n_beads=p_n)[0] for nn in n_grid])
-    exact_n_dist = np.full_like(n_grid, exact_bose_superfluid(1, temp_n, n_beads=p_n)[0], dtype=float)
-
-    fig, ax = plt.subplots(figsize=(7.4, 5.0))
-    ax.plot(n_grid, exact_n_bose, "o-", color=COLOR_BOSE, lw=2.0, ms=4.5, label="Teoría exacta Bose")
-    ax.plot(n_grid, exact_n_dist, "--", color=COLOR_DIST, lw=2.0, label="Teoría exacta Distinguibles")
-    ax.errorbar(n_vals, rhos_n_swap, yerr=err_n_swap, fmt="o", color=COLOR_PIMC_SWAP,
-                ms=7.0, capsize=4.0, label="Worm PIMC — Bosones (Swap)")
-    ax.errorbar(n_vals, rhos_n_noswap, yerr=err_n_noswap, fmt="s", color=COLOR_PIMC_NOSWAP,
-                ms=6.5, capsize=4.0, label="Worm PIMC — Distinguibles (Sin Swap)")
-    ax.set_xlabel("Número de partículas $N$")
-    ax.set_ylabel(r"Fracción superfluida $\rho_s / \rho$")
-    ax.set_title(f"Dependencia con el número de partículas N (T={temp_n}, P={p_n})")
-    ax.set_xticks(n_grid)
-    ax.set_ylim(0.0, 1.02)
-    ax.legend(frameon=True, facecolor="white", framealpha=0.92)
-    save_figure(fig, DIR_CONV / "06_dependencia_N_particulas")
-
-
-def plot_dashboard(data_temp, mcmc_case, data_beads, data_n):
-    _ = mcmc_case
-    fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.8))
+def plot_dashboard(data_n16, data_n4, data_beads, data_n, copy_overleaf=False):
+    """Panel resumen 2x2 tipo publicación (100% bosónico y con P=60 consistente)."""
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.6))
     ((ax1, ax2), (ax3, ax4)) = axes
 
-    # Panel A: rho_s vs T
-    n_part, n_beads = data_temp["N"], data_temp["P"]
-    swap_runs = sorted(data_temp["swap"], key=lambda d: d["T"])
-    noswap_runs = sorted(data_temp["noswap"], key=lambda d: d["T"])
-    temps = np.array([d["T"] for d in swap_runs])
-    rhos_s = np.array([d["rho_s_block_mean"] for d in swap_runs])
-    err_s = np.array([d["rho_s_err"] for d in swap_runs])
-    rhos_ns = np.array([d["rho_s_block_mean"] for d in noswap_runs])
-    err_ns = np.array([d["rho_s_err"] for d in noswap_runs])
-    t_grid = np.linspace(min(temps) * 0.85, max(temps) * 1.05, 160)
-    beads_label = _format_beads_subtitle(swap_runs, n_beads)
-    ax1.plot(t_grid, [exact_bose_superfluid(n_part, t, n_beads)[0] for t in t_grid], color=COLOR_BOSE, lw=2.0, label=f"Exacta Bose (P={n_beads})")
-    ax1.plot(t_grid, [exact_bose_superfluid(1, t, n_beads)[0] for t in t_grid], color=COLOR_DIST, lw=1.8, ls="--", label=f"Exacta Dist. (P={n_beads})")
-    _plot_low_t_extra_beads(ax1, n_part, swap_runs, n_beads, t_grid[0], add_labels=True)
-    ax1.errorbar(temps, rhos_s, yerr=err_s, fmt="o", color=COLOR_PIMC_SWAP, ms=5.5, capsize=3, label="PIMC Swap")
-    ax1.errorbar(temps, rhos_ns, yerr=err_ns, fmt="s", color=COLOR_PIMC_NOSWAP, ms=5.0, capsize=3, label="PIMC No-Swap")
-    ax1.set_title(f"(a) Fracción superfluida vs T (N={n_part}, {beads_label})")
-    ax1.set_xlabel("Temperatura $T$")
+    # (a) Dependencia térmica bosónica (N=16 vs N=4, P=60 único)
+    _draw_temperature_panel(ax1, data_n16, data_n4, compact=True)
+    ax1.set_title(rf"(a) Fracción superfluida bosónica vs $T$ ($P={data_n16['P']}$)")
+    ax1.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
     ax1.set_ylabel(r"$\rho_s / \rho$")
-    ax1.set_ylim(-0.02, 1.05)
-    ax1.legend(fontsize=8.2, frameon=True)
+    ax1.legend(loc="upper right", fontsize=8.2, frameon=True, facecolor="white", framealpha=0.94)
 
-    # Panel B: Correlación con ciclos de permutación
-    p_nontriv = np.array([d["P_nontrivial"] for d in swap_runs])
-    ax2.errorbar(temps, rhos_s, yerr=err_s, fmt="o-", color=COLOR_PIMC_SWAP, ms=5.5, lw=1.5, capsize=3, label=r"$\rho_s/\rho$ (Bosones)")
-    ax2.plot(temps, p_nontriv, "s-", color=COLOR_PERM, ms=5.5, lw=1.6, label=r"Fracción ciclos $L \geq 2$")
-    ax2.plot(temps, rhos_s - rhos_ns, "d--", color=COLOR_ACCENT, ms=5.0, lw=1.4, label=r"$\Delta(\rho_s/\rho)_{\mathrm{Swap}}$")
-    ax2.set_title("(b) Superfluidez y ciclos de intercambio")
-    ax2.set_xlabel("Temperatura $T$")
+    # (b) Origen microscópico: superfluidez y ciclos largos de permutación (N=16)
+    _draw_cycles_vs_temp_panel(ax2, data_n16, compact=True)
+    ax2.set_title(rf"(b) Superfluidez y ciclos largos de intercambio ($N={data_n16['N']}$)")
+    ax2.set_xlabel(r"Temperatura $T$ ($\hbar\omega / k_B$)")
     ax2.set_ylabel("Fracción")
-    ax2.set_ylim(-0.02, 1.05)
-    ax2.legend(fontsize=8.5, frameon=True)
+    ax2.legend(loc="upper right", fontsize=8.2, frameon=True, facecolor="white", framealpha=0.94)
 
-    # Panel C: Convergencia en beads P
-    runs_beads = sorted(data_beads["runs"], key=lambda d: d["P"])
-    p_vals = np.array([d["P"] for d in runs_beads])
-    rhos_p = np.array([d["rho_s_block_mean"] for d in runs_beads])
-    err_p = np.array([d["rho_s_err"] for d in runs_beads])
-    p_grid = np.arange(min(p_vals), max(p_vals) + 4, 2)
-    exact_cont, _, _ = exact_bose_superfluid(data_beads["N"], data_beads["T"], n_beads=None)
-    ax3.axhline(exact_cont, color=COLOR_BOSE, lw=1.8, ls=":", label=f"Continuo ({exact_cont:.3f})")
-    ax3.plot(p_grid, [exact_bose_superfluid(data_beads["N"], data_beads["T"], int(p))[0] for p in p_grid],
-             color=COLOR_DIST, lw=1.8, ls="--", label="Discreto exacto")
-    ax3.errorbar(p_vals, rhos_p, yerr=err_p, fmt="o", color=COLOR_PIMC_SWAP, ms=6.0, capsize=3, label="PIMC Bosones")
-    ax3.set_title(f"(c) Convergencia con beads P (N={data_beads['N']}, T={data_beads['T']})")
-    ax3.set_xlabel("Número de beads $P$")
+    # (c) Convergencia de Trotter con beads P (N=16, T=1.0)
+    _draw_beads_panel(ax3, data_beads, compact=True)
+    ax3.set_title(rf"(c) Convergencia con beads $P$ ($N={data_beads['N']}$, $T={data_beads['T']:g}$)")
+    ax3.set_xlabel(r"Número de beads $P$")
     ax3.set_ylabel(r"$\rho_s / \rho$")
-    ax3.legend(fontsize=8.5, frameon=True)
+    ax3.legend(loc="lower right", fontsize=8.2, frameon=True, facecolor="white", framealpha=0.94)
 
-    # Panel D: Escalado con N partículas
-    n_swap_runs = sorted(data_n["swap"], key=lambda d: d["N"])
-    n_noswap_runs = sorted(data_n["noswap"], key=lambda d: d["N"])
-    n_vals = np.array([d["N"] for d in n_swap_runs])
-    n_grid = np.arange(1, max(n_vals) + 1)
-    ax4.plot(n_grid, [exact_bose_superfluid(int(nn), data_n["T"], data_n["P"])[0] for nn in n_grid],
-             "o-", color=COLOR_BOSE, lw=1.8, ms=4, label="Exacta Bose")
-    ax4.axhline(exact_bose_superfluid(1, data_n["T"], data_n["P"])[0], color=COLOR_DIST, lw=1.8, ls="--", label="Exacta Dist.")
-    ax4.errorbar(n_vals, [d["rho_s_block_mean"] for d in n_swap_runs],
-                 yerr=[d["rho_s_err"] for d in n_swap_runs], fmt="o", color=COLOR_PIMC_SWAP, ms=6, capsize=3, label="PIMC Swap")
-    ax4.errorbar(n_vals, [d["rho_s_block_mean"] for d in n_noswap_runs],
-                 yerr=[d["rho_s_err"] for d in n_noswap_runs], fmt="s", color=COLOR_PIMC_NOSWAP, ms=5.5, capsize=3, label="PIMC No-Swap")
-    ax4.set_title(f"(d) Escalado con N partículas (T={data_n['T']}, P={data_n['P']})")
-    ax4.set_xlabel("Número de partículas $N$")
+    # (d) Emergencia colectiva con N bosones (T=1.5, P=60)
+    _draw_n_scaling_panel(ax4, data_n, compact=True)
+    ax4.set_title(rf"(d) Emergencia colectiva con $N$ bosones ($T={data_n['T']:g}$, $P={data_n['P']}$)")
+    ax4.set_xlabel(r"Número de bosones $N$")
     ax4.set_ylabel(r"$\rho_s / \rho$")
-    ax4.set_xticks(n_grid)
-    ax4.set_ylim(0.0, 1.02)
-    ax4.legend(fontsize=8.5, frameon=True)
+    ax4.legend(loc="upper left", fontsize=8.3, frameon=True, facecolor="white", framealpha=0.94)
 
-    fig.suptitle("Resumen de Verificación: Fracción Superfluida en Worm PIMC (Trampa Armónica 2D)",
-                 fontsize=14, fontweight="bold", y=0.98)
+    fig.suptitle(
+        "Fracción Superfluida en Bosones 2D mediante Algoritmo Worm (Trampa Armónica)",
+        fontsize=14, fontweight="bold", y=0.985
+    )
     fig.tight_layout(rect=[0, 0, 1, 0.955])
-    save_figure(fig, BASE_OUT / "00_panel_completo_superfluidez")
+    save_figure(fig, BASE_OUT / "00_panel_completo_superfluidez", copy_overleaf=copy_overleaf)
 
 
 # ==============================================================================
 # 4. ORQUESTACIÓN PRINCIPAL
 # ==============================================================================
-def reconstruct_dataset_from_disk(n_temp=4, p_temp=30, temps=None, p_list=None, n_list=None):
-    """Reconstruye el dataset desde las carpetas ya simuladas en DIR_DATA."""
-    temps = temps or [0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0, 2.6]
-    p_list = p_list or [10, 20, 30, 50, 80]
-    n_list = n_list or [1, 2, 3, 5, 8]
+def _case_dir(n_particles, temp, n_beads):
+    """Nombre único de carpeta para cada punto (N, T, P), permitiendo reutilizar puntos compartidos."""
+    return DIR_DATA / f"N{n_particles}_T{temp:g}_P{n_beads}"
 
-    swap_runs = [
-        load_run_summary(DIR_DATA / f"T_{t:g}_swap", n_temp, t, 40 if t < 0.4 else p_temp, True)
-        for t in temps
-    ]
-    noswap_runs = [
-        load_run_summary(DIR_DATA / f"T_{t:g}_noswap", n_temp, t, 40 if t < 0.4 else p_temp, False)
-        for t in temps
-    ]
-    beads_runs = [
-        load_run_summary(DIR_DATA / f"P_{p}", 4, 0.5, p, True)
-        for p in p_list
-    ]
-    n_swap_runs = [
-        load_run_summary(DIR_DATA / f"N_{nn}_swap", nn, 0.5, 30, True)
-        for nn in n_list
-    ]
-    n_noswap_runs = [
-        load_run_summary(DIR_DATA / f"N_{nn}_noswap", nn, 0.5, 30, False)
-        for nn in n_list
-    ]
-    return {
-        "temp_sweep": {"N": n_temp, "P": p_temp, "swap": swap_runs, "noswap": noswap_runs},
-        "beads_sweep": {"N": 4, "T": 0.5, "runs": beads_runs},
-        "n_sweep": {"T": 0.5, "P": 30, "swap": n_swap_runs, "noswap": n_noswap_runs},
+
+def _prepare_output_dirs(include_diagnostics=False):
+    """Crea la estructura de carpetas de salida necesaria."""
+    dirs = [BASE_OUT, DIR_TEMP, DIR_PERM, DIR_CONV, DIR_DATA]
+    if include_diagnostics:
+        dirs.append(DIR_DIAG)
+    for d in dirs:
+        d.mkdir(parents=True, exist_ok=True)
+
+
+def run_full_campaign(jobs, blck_heating=30, blck=120, n_iter=2000):
+    """Ejecuta en paralelo todos los puntos únicos (N, T, P) de la campaña bosónica."""
+    exe = get_or_compile_mc()
+    base_cfg = (SCRIPT_DIR / "MC.cfg").read_text(encoding="utf-8", errors="ignore")
+    t0 = time.time()
+
+    # Recopilar el conjunto deduplicado de simulaciones (N, T, P) necesarias
+    unique_specs = []
+    seen = set()
+
+    def _add(n_val, t_val, p_val):
+        key = (int(n_val), float(t_val), int(p_val))
+        if key not in seen:
+            seen.add(key)
+            unique_specs.append(key)
+
+    for t in TEMPS_N16:
+        _add(N_MAIN, t, FIXED_BEADS)
+    for t in TEMPS_N4:
+        _add(N_SMALL, t, FIXED_BEADS)
+    for p in BEADS_LIST:
+        _add(BEADS_N, BEADS_T, p)
+    for nn in N_SWEEP_LIST:
+        _add(nn, N_SWEEP_T, N_SWEEP_P)
+
+    single_thread = jobs > 1
+    print("====================================================================")
+    print("  ESTUDIO BOSÓNICO DE FRACCIÓN SUPERFLUIDA (WORM PIMC 2D)")
+    print("====================================================================")
+    print(f"  Puntos únicos (N, T, P): {len(unique_specs)} | Paralelo: jobs={jobs}")
+    print(f"  Estadística por punto  : blck_heating={blck_heating}, blck={blck}, Niter={n_iter}")
+
+    results_map = {}
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = {
+            spec: pool.submit(
+                run_pimc_bosonic_case,
+                exe,
+                base_cfg,
+                _case_dir(*spec),
+                spec[0],
+                spec[1],
+                spec[2],
+                blck_heating,
+                blck,
+                n_iter,
+                single_thread,
+            )
+            for spec in unique_specs
+        }
+
+        for spec in unique_specs:
+            res = futures[spec].result()
+            results_map[spec] = res
+            ex_val = exact_bose_superfluid(spec[0], spec[1], n_beads=spec[2])[0]
+            pull = (res["rho_s"] - ex_val) / max(res["rho_s_err"], 1e-12)
+            print(
+                f"  N={spec[0]:2d} T={spec[1]:4.2f} P={spec[2]:3d} | "
+                f"PIMC={res['rho_s']:.4f}+/-{res['rho_s_err']:.4f} | "
+                f"Ex={ex_val:.4f} (z={pull:+.2f}) | "
+                f"P(L>=2)={res['P_nontrivial']:.3f} P(L>={res['P_long_threshold']})={res['P_long']:.3f}"
+            )
+
+    dataset = {
+        "schema_version": 2,
+        "temp_n16": {
+            "N": N_MAIN,
+            "P": FIXED_BEADS,
+            "runs": [results_map[(N_MAIN, float(t), FIXED_BEADS)] for t in TEMPS_N16],
+        },
+        "temp_n4": {
+            "N": N_SMALL,
+            "P": FIXED_BEADS,
+            "runs": [results_map[(N_SMALL, float(t), FIXED_BEADS)] for t in TEMPS_N4],
+        },
+        "beads_sweep": {
+            "N": BEADS_N,
+            "T": BEADS_T,
+            "runs": [results_map[(BEADS_N, float(BEADS_T), int(p))] for p in BEADS_LIST],
+        },
+        "n_sweep": {
+            "T": N_SWEEP_T,
+            "P": N_SWEEP_P,
+            "runs": [results_map[(int(nn), float(N_SWEEP_T), N_SWEEP_P)] for nn in N_SWEEP_LIST],
+        },
     }
+    print(f"\n  Campaña completada en {time.time() - t0:.1f} s.")
+    return dataset
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generar gráficos de fracción superfluida Worm PIMC")
-    parser.add_argument("--no-run", action="store_true", help="Reutilizar datos JSON o carpetas existentes sin re-ejecutar C")
-    parser.add_argument("-j", "--jobs", type=int, default=min(4, os.cpu_count() or 1),
-                        help="Simulaciones en paralelo al ejecutar C")
+    parser = argparse.ArgumentParser(
+        description="Generar gráficos bosónicos de fracción superfluida (Worm PIMC 2D)"
+    )
+    parser.add_argument(
+        "--no-run", action="store_true",
+        help="Reutilizar resumen_superfluidez.json existente sin re-ejecutar simulaciones C"
+    )
+    parser.add_argument(
+        "-j", "--jobs", type=int, default=min(8, os.cpu_count() or 1),
+        help="Número de simulaciones en paralelo (por defecto: hasta 8 núcleos)"
+    )
+    parser.add_argument(
+        "--copy-overleaf", action="store_true",
+        help="Exportar también las figuras a ../overleaf/imágenes/ (desactivado por defecto)"
+    )
+    parser.add_argument(
+        "--diagnostics", action="store_true",
+        help="Generar además la figura técnica de convergencia MCMC y simetría <A_z>=0"
+    )
+    parser.add_argument("--blck-heating", type=int, default=30, help="Bloques de termalización")
+    parser.add_argument("--blck", type=int, default=120, help="Bloques de medición")
+    parser.add_argument("--niter", type=int, default=2000, help="Iteraciones por bloque")
     args = parser.parse_args()
+
     if args.jobs < 1:
         parser.error("--jobs debe ser >= 1")
 
+    _prepare_output_dirs(include_diagnostics=args.diagnostics)
     summary_json = DIR_DATA / "resumen_superfluidez.json"
-    n_temp = 4
-    p_temp = 30
-    temps = [0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0, 2.6]
-    p_list = [10, 20, 30, 50, 80]
-    n_list = [1, 2, 3, 5, 8]
 
     if args.no_run:
-        if summary_json.is_file():
-            print("[1/2] Cargando datos existentes desde resumen_superfluidez.json...")
-            dataset = refresh_dataset_stats(json.loads(summary_json.read_text(encoding="utf-8")))
-        else:
-            print("[1/2] Reconstruyendo estadísticas ponderadas desde datos en disco...")
-            dataset = reconstruct_dataset_from_disk(
-                n_temp=n_temp, p_temp=p_temp, temps=temps, p_list=p_list, n_list=n_list
+        if not summary_json.is_file():
+            raise FileNotFoundError(
+                f"No existe {summary_json}. Ejecuta primero sin --no-run para generar la campaña."
             )
-            summary_json.write_text(json.dumps(dataset, indent=2), encoding="utf-8")
+        print("[1/2] Cargando datos existentes desde resumen_superfluidez.json...")
+        raw_ds = json.loads(summary_json.read_text(encoding="utf-8"))
+        if raw_ds.get("schema_version") != 2:
+            raise RuntimeError(
+                "El resumen_superfluidez.json encontrado corresponde al esquema antiguo (N=4 con noswap). "
+                "Ejecuta sin --no-run para generar la nueva campaña bosónica."
+            )
+        dataset = refresh_dataset_stats(raw_ds)
     else:
-        print("=================================================================")
-        print("  ESTUDIO COMPLETO DE FRACCIÓN SUPERFLUIDA (WORM PIMC 2D)")
-        print("=================================================================")
-        exe = get_or_compile_mc()
-        base_cfg = (SCRIPT_DIR / "MC.cfg").read_text(encoding="utf-8", errors="ignore")
-        t0 = time.time()
-
-        single_thread = args.jobs > 1
-        total_jobs = 2 * len(temps) + len(p_list) + 2 * len(n_list)
-        print(f"Lanzando {total_jobs} simulaciones en paralelo (jobs={args.jobs})...")
-
-        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            temp_tasks = [
-                (
-                    t,
-                    pool.submit(
-                        run_pimc_case, exe, base_cfg, DIR_DATA / f"T_{t:g}_swap",
-                        n_temp, t, 40 if t < 0.4 else p_temp, 25, 100, 1500, True, single_thread
-                    ),
-                    pool.submit(
-                        run_pimc_case, exe, base_cfg, DIR_DATA / f"T_{t:g}_noswap",
-                        n_temp, t, 40 if t < 0.4 else p_temp, 25, 100, 1500, False, single_thread
-                    ),
-                )
-                for t in temps
-            ]
-            beads_tasks = [
-                (
-                    p,
-                    pool.submit(
-                        run_pimc_case, exe, base_cfg, DIR_DATA / f"P_{p}",
-                        4, 0.5, p, 25, 100, 1500, True, single_thread
-                    ),
-                )
-                for p in p_list
-            ]
-            n_tasks = [
-                (
-                    nn,
-                    pool.submit(
-                        run_pimc_case, exe, base_cfg, DIR_DATA / f"N_{nn}_swap",
-                        nn, 0.5, 30, 25, 100, 1500, True, single_thread
-                    ),
-                    pool.submit(
-                        run_pimc_case, exe, base_cfg, DIR_DATA / f"N_{nn}_noswap",
-                        nn, 0.5, 30, 25, 100, 1500, False, single_thread
-                    ),
-                )
-                for nn in n_list
-            ]
-
-            print(f"[1/3] Barrido en temperatura T ({len(temps)} puntos, N={n_temp}, P={p_temp}; P=40 si T<0.4)...")
-            swap_runs, noswap_runs = [], []
-            for t, fut_s, fut_ns in temp_tasks:
-                r_s = fut_s.result()
-                r_ns = fut_ns.result()
-                swap_runs.append(r_s)
-                noswap_runs.append(r_ns)
-                print(f"      T={t:4.2f} | Swap: {r_s['rho_s_block_mean']:.4f}+/-{r_s['rho_s_err']:.4f} | "
-                      f"NoSwap: {r_ns['rho_s_block_mean']:.4f}+/-{r_ns['rho_s_err']:.4f} | P(L>=2)={r_s['P_nontrivial']:.3f}")
-
-            print(f"[2/3] Convergencia en número de beads P ({p_list}, N=4, T=0.5)...")
-            beads_runs = []
-            for p, fut_p in beads_tasks:
-                r_p = fut_p.result()
-                beads_runs.append(r_p)
-                print(f"      P={p:2d} | rho_s/rho = {r_p['rho_s_block_mean']:.4f}+/-{r_p['rho_s_err']:.4f}")
-
-            print(f"[3/3] Escalado con número de partículas N ({n_list}, T=0.5, P=30)...")
-            n_swap_runs, n_noswap_runs = [], []
-            for nn, fut_ns_s, fut_ns_ns in n_tasks:
-                r_ns_s = fut_ns_s.result()
-                r_ns_ns = fut_ns_ns.result()
-                n_swap_runs.append(r_ns_s)
-                n_noswap_runs.append(r_ns_ns)
-                print(f"      N={nn} | Swap: {r_ns_s['rho_s_block_mean']:.4f}+/-{r_ns_s['rho_s_err']:.4f} | "
-                      f"NoSwap: {r_ns_ns['rho_s_block_mean']:.4f}+/-{r_ns_ns['rho_s_err']:.4f}")
-
-        dataset = {
-            "temp_sweep": {"N": n_temp, "P": p_temp, "swap": swap_runs, "noswap": noswap_runs},
-            "beads_sweep": {"N": 4, "T": 0.5, "runs": beads_runs},
-            "n_sweep": {"T": 0.5, "P": 30, "swap": n_swap_runs, "noswap": n_noswap_runs},
-        }
+        dataset = run_full_campaign(
+            jobs=args.jobs,
+            blck_heating=args.blck_heating,
+            blck=args.blck,
+            n_iter=args.niter,
+        )
         summary_json.write_text(json.dumps(dataset, indent=2), encoding="utf-8")
-        print(f"\n  Simulaciones completadas en {time.time() - t0:.1f} s.")
 
     print("\nGenerando figuras científicas en Resultados/Verificacion_Superfluidez/...")
-    mcmc_case = next(
-        (d for d in dataset["temp_sweep"]["swap"] if np.isclose(d["T"], 0.5)),
-        dataset["temp_sweep"]["swap"][0],
+    plot_temperature_dependence(
+        dataset["temp_n16"], dataset["temp_n4"], copy_overleaf=args.copy_overleaf
     )
-    plot_temperature_dependence(dataset["temp_sweep"])
-    plot_permutations_and_mcmc(dataset["temp_sweep"], mcmc_case)
-    plot_convergence_and_n_scaling(dataset["beads_sweep"], dataset["n_sweep"])
-    plot_dashboard(dataset["temp_sweep"], mcmc_case, dataset["beads_sweep"], dataset["n_sweep"])
+    plot_permutation_cycles(dataset["temp_n16"], copy_overleaf=args.copy_overleaf)
+    plot_convergence_and_n_scaling(
+        dataset["beads_sweep"], dataset["n_sweep"], copy_overleaf=args.copy_overleaf
+    )
+    plot_dashboard(
+        dataset["temp_n16"],
+        dataset["temp_n4"],
+        dataset["beads_sweep"],
+        dataset["n_sweep"],
+        copy_overleaf=args.copy_overleaf,
+    )
+    if args.diagnostics:
+        mcmc_case = next(
+            (d for d in dataset["temp_n16"]["runs"] if np.isclose(d["T"], 1.0)),
+            dataset["temp_n16"]["runs"][0],
+        )
+        plot_mcmc_diagnostics(mcmc_case, copy_overleaf=args.copy_overleaf)
+
     print("\n¡Proceso completado!")
 
 
