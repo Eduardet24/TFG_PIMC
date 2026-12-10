@@ -174,6 +174,8 @@ int **worm_next = NULL;     /* enlaces hacia delante: worm_next[w][i] */
 int **worm_prev = NULL;     /* enlaces hacia atrás: worm_prev[w][i] */
 DOUBLE worm_obdm_max = 3.5; /* rango espacial máximo para histograma OBDM [-max, max] */
 int worm_obdm_grid = 100;   /* resolución de la matriz OBDM */
+DOUBLE worm_nk_max = 6.0;   /* momento máximo k_max para distribución de momentos n(k) */
+int worm_nk_grid = 120;     /* resolución de la malla en k para n(k) */
 long long worm_obdm_samples_gap1 = 0; /* muestras acumuladas con gap == 1 */
 long long worm_obdm_samples_all = 0;  /* muestras acumuladas con cualquier gap */
 long long **worm_obdm_matrix = NULL;     /* histograma 2D \rho_1(x, x') con gap == 1 */
@@ -1434,6 +1436,8 @@ int main(int argn, char **argv) {
           time_simulating += clock() - time_begin;
           Measure(block, (int)iter);
 #ifdef WORM_ALGORITHM
+          /* Acumula densidad marginal 1D en Sector Z sobre la misma malla que la diagonal de la OBDM */
+          if(MC == PIMC) MeasureWormDensityZ1D();
           if(MC == PIMC && measure_energy) {
             worm_block_energy_sum[0] += E;
             worm_block_energy_sum[1] += Epot;
@@ -1514,6 +1518,8 @@ int main(int argn, char **argv) {
       if(measure_RadDistr && RD.times_measured > 0) {
         SaveRadialDistribution();
       }
+      /* Consolida los acumuladores de bloque de OBDM, densidad Sector Z, p(s) y n(k) */
+      FlushWormOBDMBlock();
       if(worm_open == 0) {
         SaveCoordinates(file_particles);
         worm_saved_coords = 1;

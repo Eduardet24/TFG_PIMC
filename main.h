@@ -1386,6 +1386,8 @@ extern int **worm_next;     /* puntero al siguiente en tiempo imaginario */
 extern int **worm_prev;     /* puntero al anterior en tiempo imaginario */
 extern DOUBLE worm_obdm_max; /* rango espacial máximo para histograma OBDM [-max, max] */
 extern int worm_obdm_grid;   /* resolución de la matriz OBDM */
+extern DOUBLE worm_nk_max;   /* momento máximo k_max para distribución de momentos n(k) */
+extern int worm_nk_grid;     /* número de puntos de malla en k para n(k) */
 extern long long worm_obdm_samples_gap1; /* muestras acumuladas con gap == 1 */
 extern long long worm_obdm_samples_all;  /* muestras acumuladas con cualquier gap */
 extern long long **worm_obdm_matrix;     /* histograma 2D \rho_1(x, x') con gap == 1 */
@@ -1396,6 +1398,8 @@ extern long long *worm_obdm_dist_all;    /* histograma 1D de distancia para todo
 void MeasureWormPermutations(void);
 void SaveWormPermutations(const char *filename);
 void MeasureWormOBDM(void);
+void MeasureWormDensityZ1D(void);
+void FlushWormOBDMBlock(void);
 void SaveWormOBDM(const char *filename);
 extern long long worm_sf_samples;
 extern DOUBLE worm_sf_A_sum[3];

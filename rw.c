@@ -269,6 +269,8 @@ int LoadParameters(void) {
     CHECK("worm_save_snapshots=", "%i", &worm_save_snapshots);
     CHECK("worm_obdm_max=", "%" LF "", &worm_obdm_max);
     CHECK("worm_obdm_grid=", "%i", &worm_obdm_grid);
+    CHECK("worm_nk_max=", "%" LF "", &worm_nk_max);
+    CHECK("worm_nk_grid=", "%i", &worm_nk_grid);
 #endif
   }
 

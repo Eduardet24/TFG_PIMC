@@ -114,11 +114,16 @@ ifneq ($(PREV_TARGET_CFG),$(CFG_TAG))
   .PHONY: $(TARGET)
 endif
 
+.DEFAULT_GOAL := all
+
 ifneq ($(FROM_SUBMAKE),1)
-.PHONY: MC_1D MC_2D_worm MC_noworm MC_3D MC_asan
+.PHONY: MC_1D MC_1D_worm MC_2D_worm MC_noworm MC_3D MC_asan
 
 MC_1D:
 	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_1D DIM=1D WORM=0 NORMAL_MODES=1 all
+
+MC_1D_worm:
+	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_1D_worm DIM=1D WORM=1 NORMAL_MODES=1 all
 
 MC_2D_worm:
 	@$(MAKE) --no-print-directory FROM_SUBMAKE=1 TARGET=MC_2D_worm DIM=2D WORM=1 NORMAL_MODES=1 all

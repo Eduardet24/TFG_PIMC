@@ -46,7 +46,9 @@ void SaveWormGapHistogram(const char *filename);
 /* --- Observables exclusivos del algoritmo Worm --- */
 void MeasureWormPermutations(void);
 void SaveWormPermutations(const char *filename);
-void MeasureWormOBDM(void);       /* Matriz densidad de 1 cuerpo rho_1 en Sector G */
+void MeasureWormOBDM(void);       /* Matriz densidad de 1 cuerpo rho_1 y n(k) en Sector G */
+void MeasureWormDensityZ1D(void); /* Densidad espacial marginal 1D n(x) en Sector Z (misma malla que OBDM) */
+void FlushWormOBDMBlock(void);    /* Estadística por bloques (Welford ponderado) de OBDM, n_Z(x), p(s) y n(k) */
 void SaveWormOBDM(const char *filename);
 void MeasureWormSuperfluid(void);
 DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum);

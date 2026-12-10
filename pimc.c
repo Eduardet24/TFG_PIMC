@@ -860,6 +860,47 @@ static DOUBLE worm_obdm_smax2 = 0.0;
 static int worm_obdm_geom_grid = -1;
 static DOUBLE worm_obdm_geom_max = -1.0;
 
+/* Acumuladores por bloque y estadística Welford ponderada para barras de error
+   en OBDM 2D, separación p(s), densidad marginal Sector Z n_Z(x) y momentos n(k). */
+static long long **worm_obdm_blk_matrix = NULL;
+static DOUBLE **worm_obdm_mat_mean = NULL;
+static DOUBLE **worm_obdm_mat_m2 = NULL;
+static long long worm_obdm_mat_nblk = 0;
+static DOUBLE worm_obdm_mat_wsum = 0.0;
+static DOUBLE worm_obdm_mat_wsum2 = 0.0;
+
+static long long *worm_obdm_blk_dist = NULL;
+static DOUBLE *worm_obdm_dist_mean = NULL;
+static DOUBLE *worm_obdm_dist_m2 = NULL;
+static long long worm_obdm_dist_nblk = 0;
+static DOUBLE worm_obdm_dist_wsum = 0.0;
+static DOUBLE worm_obdm_dist_wsum2 = 0.0;
+
+static long long *worm_z_dens_hist = NULL;
+static long long worm_z_dens_total_entries = 0;
+static long long worm_z_dens_samples = 0;
+static long long *worm_z_dens_blk_hist = NULL;
+static long long worm_z_dens_blk_entries = 0;
+static DOUBLE *worm_z_dens_mean = NULL;
+static DOUBLE *worm_z_dens_m2 = NULL;
+static long long worm_z_dens_nblk = 0;
+static DOUBLE worm_z_dens_wsum = 0.0;
+static DOUBLE worm_z_dens_wsum2 = 0.0;
+
+static DOUBLE *worm_nk_sum = NULL;
+static long long worm_nk_samples = 0;
+static DOUBLE *worm_nk_blk_sum = NULL;
+static long long worm_nk_blk_samples = 0;
+static DOUBLE *worm_nk_blk_R = NULL;
+static DOUBLE *worm_nk_R_mean = NULL;
+static DOUBLE *worm_nk_R_m2 = NULL;
+static DOUBLE *worm_nk_RI_c2 = NULL;
+static DOUBLE worm_nk_I_mean = 0.0;
+static DOUBLE worm_nk_I_m2 = 0.0;
+static long long worm_nk_R_nblk = 0;
+static DOUBLE worm_nk_R_wsum = 0.0;
+static DOUBLE worm_nk_R_wsum2 = 0.0;
+
 static void SyncWormOBDMGeometry(void) {
   if(worm_obdm_geom_grid == worm_obdm_grid && worm_obdm_geom_max == worm_obdm_max) {
     return;
@@ -871,6 +912,86 @@ static void SyncWormOBDMGeometry(void) {
   worm_obdm_smax2 = 4.0 * worm_obdm_max2;
   worm_obdm_geom_grid = worm_obdm_grid;
   worm_obdm_geom_max = worm_obdm_max;
+}
+
+/** @brief Calcula el error estándar ponderado entre bloques a partir de acumuladores Welford. */
+static DOUBLE WeightedWelfordError(DOUBLE m2, DOUBLE wsum, DOUBLE wsum2, long long nblk) {
+  DOUBLE denom;
+  if(nblk <= 1 || wsum <= 0.0 || m2 <= 0.0) return 0.0;
+  denom = wsum * (wsum * wsum - wsum2);
+  if(denom <= 0.0) return 0.0;
+  return Sqrt((m2 * wsum2) / denom);
+}
+
+#ifdef TRIAL_2D
+/** @brief Aproximación polinomial de Abramowitz-Stegun (9.4.1 y 9.4.3) para J_0(x) en C99 puro.
+ *
+ *  Precisión absoluta < 5e-8 en todo x >= 0; evita dependencias POSIX de j0() bajo -std=c99.
+ */
+static DOUBLE WormBesselJ0(DOUBLE x) {
+  DOUBLE ax = fabs(x);
+  if(ax <= 3.0) {
+    DOUBLE t = ax / 3.0;
+    DOUBLE t2 = t * t;
+    return 1.0 + t2 * (-2.2499997 + t2 * (1.2656208 + t2 * (-0.3163866
+      + t2 * (0.0444479 + t2 * (-0.0039444 + t2 * 0.0002100)))));
+  } else {
+    DOUBLE u = 3.0 / ax;
+    DOUBLE f0 = 0.79788456 + u * (-0.00000077 + u * (-0.00552740 + u * (-0.00009512
+      + u * (0.00137237 + u * (-0.00072805 + u * 0.00014476)))));
+    DOUBLE theta0 = ax - 0.78539816 + u * (-0.04166397 + u * (-0.00003954 + u * (0.00262573
+      + u * (-0.00054125 + u * (-0.00029333 + u * 0.00013558)))));
+    return f0 * Cos(theta0) / Sqrt(ax);
+  }
+}
+#endif
+
+/** @brief Integral trapezoidal de fase para normalizar R(k) = n_d(k)/n_d(0) a N partículas.
+ *
+ *  Usa el jacobiano radial correspondiente a la dimensión activa:
+ *  1D: 2 \int_0^{k_max} R(k) dk; 2D: 2*pi \int k R(k) dk; 3D: 4*pi \int k^2 R(k) dk.
+ */
+static DOUBLE ComputeWormNkPhaseIntegral(const DOUBLE *R_vals, int n_grid, DOUBLE dk) {
+  int m;
+  DOUBLE sum = 0.0;
+  if(R_vals == NULL || n_grid < 2 || dk <= 0.0) return 0.0;
+  for(m = 0; m < n_grid; m++) {
+    DOUBLE k = (DOUBLE)m * dk;
+    DOUBLE trap_w = (m == 0 || m == n_grid - 1) ? 0.5 : 1.0;
+#ifdef TRIAL_1D
+    (void)k;
+    sum += trap_w * 2.0 * R_vals[m];
+#elif defined(TRIAL_2D)
+    sum += trap_w * 2.0 * PI * k * R_vals[m];
+#else
+    sum += trap_w * 4.0 * PI * k * k * R_vals[m];
+#endif
+  }
+  return sum * dk;
+}
+
+static DOUBLE** AllocContiguous2DDouble(int rows, int cols, const char *name) {
+  DOUBLE **arr = (DOUBLE**) malloc((size_t)rows * sizeof(DOUBLE*));
+  DOUBLE *data;
+  int r;
+  if(arr == NULL) Error("Out of memory allocating %s pointers\n", name);
+  data = (DOUBLE*) calloc((size_t)rows * (size_t)cols, sizeof(DOUBLE));
+  if(data == NULL) {
+    free(arr);
+    Error("Out of memory allocating %s data\n", name);
+  }
+  for(r = 0; r < rows; r++) {
+    arr[r] = data + (size_t)r * (size_t)cols;
+  }
+  return arr;
+}
+
+static void FreeContiguous2DDouble(DOUBLE ***arr) {
+  if(*arr != NULL) {
+    free((*arr)[0]);
+    free(*arr);
+    *arr = NULL;
+  }
 }
 
 static int** AllocContiguous2DInt(int rows, int cols, const char *name) {
@@ -968,6 +1089,12 @@ void FreeWorm(void) {
   FreeContiguous2DLL(&worm_obdm_matrix);
   FreeContiguous2DLL(&worm_obdm_radial);
   FreeContiguous2DLL(&worm_obdm_matrix_all);
+  FreeContiguous2DLL(&worm_obdm_blk_matrix);
+  FreeContiguous2DDouble(&worm_obdm_mat_mean);
+  FreeContiguous2DDouble(&worm_obdm_mat_m2);
+  worm_obdm_mat_nblk = 0;
+  worm_obdm_mat_wsum = 0.0;
+  worm_obdm_mat_wsum2 = 0.0;
   worm_obdm_geom_grid = -1;
   worm_obdm_geom_max = -1.0;
   if(worm_obdm_dist != NULL) {
@@ -978,6 +1105,76 @@ void FreeWorm(void) {
     free(worm_obdm_dist_all);
     worm_obdm_dist_all = NULL;
   }
+  if(worm_obdm_blk_dist != NULL) {
+    free(worm_obdm_blk_dist);
+    worm_obdm_blk_dist = NULL;
+  }
+  if(worm_obdm_dist_mean != NULL) {
+    free(worm_obdm_dist_mean);
+    worm_obdm_dist_mean = NULL;
+  }
+  if(worm_obdm_dist_m2 != NULL) {
+    free(worm_obdm_dist_m2);
+    worm_obdm_dist_m2 = NULL;
+  }
+  worm_obdm_dist_nblk = 0;
+  worm_obdm_dist_wsum = 0.0;
+  worm_obdm_dist_wsum2 = 0.0;
+
+  if(worm_z_dens_hist != NULL) {
+    free(worm_z_dens_hist);
+    worm_z_dens_hist = NULL;
+  }
+  if(worm_z_dens_blk_hist != NULL) {
+    free(worm_z_dens_blk_hist);
+    worm_z_dens_blk_hist = NULL;
+  }
+  if(worm_z_dens_mean != NULL) {
+    free(worm_z_dens_mean);
+    worm_z_dens_mean = NULL;
+  }
+  if(worm_z_dens_m2 != NULL) {
+    free(worm_z_dens_m2);
+    worm_z_dens_m2 = NULL;
+  }
+  worm_z_dens_total_entries = 0;
+  worm_z_dens_samples = 0;
+  worm_z_dens_blk_entries = 0;
+  worm_z_dens_nblk = 0;
+  worm_z_dens_wsum = 0.0;
+  worm_z_dens_wsum2 = 0.0;
+
+  if(worm_nk_sum != NULL) {
+    free(worm_nk_sum);
+    worm_nk_sum = NULL;
+  }
+  if(worm_nk_blk_sum != NULL) {
+    free(worm_nk_blk_sum);
+    worm_nk_blk_sum = NULL;
+  }
+  if(worm_nk_blk_R != NULL) {
+    free(worm_nk_blk_R);
+    worm_nk_blk_R = NULL;
+  }
+  if(worm_nk_R_mean != NULL) {
+    free(worm_nk_R_mean);
+    worm_nk_R_mean = NULL;
+  }
+  if(worm_nk_R_m2 != NULL) {
+    free(worm_nk_R_m2);
+    worm_nk_R_m2 = NULL;
+  }
+  if(worm_nk_RI_c2 != NULL) {
+    free(worm_nk_RI_c2);
+    worm_nk_RI_c2 = NULL;
+  }
+  worm_nk_samples = 0;
+  worm_nk_blk_samples = 0;
+  worm_nk_I_mean = 0.0;
+  worm_nk_I_m2 = 0.0;
+  worm_nk_R_nblk = 0;
+  worm_nk_R_wsum = 0.0;
+  worm_nk_R_wsum2 = 0.0;
   FreeContiguous2DInt(&worm_next);
   FreeContiguous2DInt(&worm_prev);
 }
@@ -1035,19 +1232,64 @@ void InitWorm(void) {
   worm_cycle_samples = 0;
 
   if(worm_obdm_grid < 10) worm_obdm_grid = 100;
+  if(worm_nk_grid < 10) worm_nk_grid = 120;
+  if(worm_nk_max <= 0.0) worm_nk_max = 6.0;
 
   worm_obdm_matrix = AllocContiguous2DLL(worm_obdm_grid, worm_obdm_grid, "worm_obdm_matrix");
   worm_obdm_radial = AllocContiguous2DLL(worm_obdm_grid, worm_obdm_grid, "worm_obdm_radial");
   worm_obdm_matrix_all = AllocContiguous2DLL(worm_obdm_grid, worm_obdm_grid, "worm_obdm_matrix_all");
+  worm_obdm_blk_matrix = AllocContiguous2DLL(worm_obdm_grid, worm_obdm_grid, "worm_obdm_blk_matrix");
+  worm_obdm_mat_mean = AllocContiguous2DDouble(worm_obdm_grid, worm_obdm_grid, "worm_obdm_mat_mean");
+  worm_obdm_mat_m2 = AllocContiguous2DDouble(worm_obdm_grid, worm_obdm_grid, "worm_obdm_mat_m2");
   worm_obdm_dist = (long long*) calloc((size_t)worm_obdm_grid, sizeof(long long));
   worm_obdm_dist_all = (long long*) calloc((size_t)worm_obdm_grid, sizeof(long long));
+  worm_obdm_blk_dist = (long long*) calloc((size_t)worm_obdm_grid, sizeof(long long));
+  worm_obdm_dist_mean = (DOUBLE*) calloc((size_t)worm_obdm_grid, sizeof(DOUBLE));
+  worm_obdm_dist_m2 = (DOUBLE*) calloc((size_t)worm_obdm_grid, sizeof(DOUBLE));
+
+  worm_z_dens_hist = (long long*) calloc((size_t)worm_obdm_grid, sizeof(long long));
+  worm_z_dens_blk_hist = (long long*) calloc((size_t)worm_obdm_grid, sizeof(long long));
+  worm_z_dens_mean = (DOUBLE*) calloc((size_t)worm_obdm_grid, sizeof(DOUBLE));
+  worm_z_dens_m2 = (DOUBLE*) calloc((size_t)worm_obdm_grid, sizeof(DOUBLE));
+
+  worm_nk_sum = (DOUBLE*) calloc((size_t)worm_nk_grid, sizeof(DOUBLE));
+  worm_nk_blk_sum = (DOUBLE*) calloc((size_t)worm_nk_grid, sizeof(DOUBLE));
+  worm_nk_blk_R = (DOUBLE*) calloc((size_t)worm_nk_grid, sizeof(DOUBLE));
+  worm_nk_R_mean = (DOUBLE*) calloc((size_t)worm_nk_grid, sizeof(DOUBLE));
+  worm_nk_R_m2 = (DOUBLE*) calloc((size_t)worm_nk_grid, sizeof(DOUBLE));
+  worm_nk_RI_c2 = (DOUBLE*) calloc((size_t)worm_nk_grid, sizeof(DOUBLE));
+
   if(worm_gap_histogram == NULL || worm_cycle_histogram == NULL ||
-     worm_obdm_dist == NULL || worm_obdm_dist_all == NULL) {
+     worm_obdm_dist == NULL || worm_obdm_dist_all == NULL ||
+     worm_obdm_blk_dist == NULL || worm_obdm_dist_mean == NULL || worm_obdm_dist_m2 == NULL ||
+     worm_z_dens_hist == NULL || worm_z_dens_blk_hist == NULL ||
+     worm_z_dens_mean == NULL || worm_z_dens_m2 == NULL ||
+     worm_nk_sum == NULL || worm_nk_blk_sum == NULL || worm_nk_blk_R == NULL ||
+     worm_nk_R_mean == NULL || worm_nk_R_m2 == NULL || worm_nk_RI_c2 == NULL) {
     Error("Out of memory allocating worm histograms\n");
   }
   SyncWormOBDMGeometry();
   worm_obdm_samples_gap1 = 0;
   worm_obdm_samples_all = 0;
+  worm_obdm_mat_nblk = 0;
+  worm_obdm_mat_wsum = 0.0;
+  worm_obdm_mat_wsum2 = 0.0;
+  worm_obdm_dist_nblk = 0;
+  worm_obdm_dist_wsum = 0.0;
+  worm_obdm_dist_wsum2 = 0.0;
+  worm_z_dens_total_entries = 0;
+  worm_z_dens_samples = 0;
+  worm_z_dens_blk_entries = 0;
+  worm_z_dens_nblk = 0;
+  worm_z_dens_wsum = 0.0;
+  worm_z_dens_wsum2 = 0.0;
+  worm_nk_samples = 0;
+  worm_nk_blk_samples = 0;
+  worm_nk_I_mean = 0.0;
+  worm_nk_I_m2 = 0.0;
+  worm_nk_R_nblk = 0;
+  worm_nk_R_wsum = 0.0;
+  worm_nk_R_wsum2 = 0.0;
 
   worm_sf_samples = 0;
   worm_sf_block_samples = 0;
@@ -1704,16 +1946,20 @@ void SaveWormGapHistogram(const char *filename) {
   fclose(f);
 }
 
-/** @brief Muestrea la matriz densidad de un cuerpo rho_1(r, r') exclusivamente en Sector G.
+/** @brief Muestrea la matriz densidad de un cuerpo rho_1(r, r') y la distribución de momentos n(k) en Sector G.
  *
- *  Acumula histogramas generales (all gaps) y específicos para gap == 1, donde
- *  la separación temporal entre Masha e Ira corresponde al propagador de un paso tau
- *  para la OBDM física normalizada por su traza.
+ *  En gap == 1 (separación temporal de un paso tau entre Masha e Ira):
+ *   - En 1D acumula la matriz densidad completa rho_1(z, z') (o x bajo BC_1DPBC_X).
+ *   - En 2D/3D exige coincidencia de bin en los ejes transversales (iy1 == iy2 en 2D) para
+ *     muestrear la marginal estricta rho_1^(1D)(x, x') = \int dy rho_1(x, y; x', y) sin sesgo
+ *     en los pesos de ciclo (aprovechando simetría x <-> y cuando la trampa es isótropa).
+ *   - En todas las muestras gap == 1 acumula además p(s) y el núcleo de Fourier de n_d(k):
+ *     cos(k*s) en 1D, J_0(k*s) en 2D y sin(k*s)/(k*s) en 3D.
  */
 void MeasureWormOBDM(void) {
   int gap, ix1, ix2, is;
   DOUBLE x1 = 0., y1 = 0., z1 = 0., x2 = 0., y2 = 0., z2 = 0.;
-  DOUBLE dx, dy, dz, s2;
+  DOUBLE dx, dy, dz, s2, s_val;
 
   if(worm_open == 0 || worm_obdm_matrix == NULL) return;
 
@@ -1750,7 +1996,8 @@ void MeasureWormOBDM(void) {
   dy = y1 - y2;
   dz = z1 - z2;
   s2 = FindNearestImage(&dx, &dy, &dz);
-  is = (s2 < worm_obdm_smax2) ? (int)floor(Sqrt(s2) * worm_obdm_inv_step_s) : worm_obdm_grid;
+  s_val = (s2 > 0.0) ? Sqrt(s2) : 0.0;
+  is = (s2 < worm_obdm_smax2) ? (int)floor(s_val * worm_obdm_inv_step_s) : worm_obdm_grid;
 
   worm_obdm_samples_all++;
   if(ix1 >= 0 && ix1 < worm_obdm_grid && ix2 >= 0 && ix2 < worm_obdm_grid) {
@@ -1774,7 +2021,7 @@ void MeasureWormOBDM(void) {
   }
 
   if(gap == 1) {
-    int ir1, ir2;
+    int ir1, ir2, m;
 #ifdef TRIAL_1D
 #ifdef BC_1DPBC_X
     ir1 = (int)floor(fabs(x1) * worm_obdm_inv_step_r);
@@ -1796,94 +2043,421 @@ void MeasureWormOBDM(void) {
 #endif
 
     worm_obdm_samples_gap1++;
+
+#ifdef TRIAL_1D
     if(ix1 >= 0 && ix1 < worm_obdm_grid && ix2 >= 0 && ix2 < worm_obdm_grid) {
       worm_obdm_matrix[ix1][ix2]++;
       worm_obdm_matrix[ix2][ix1]++;
+      worm_obdm_blk_matrix[ix1][ix2]++;
+      worm_obdm_blk_matrix[ix2][ix1]++;
     }
-#ifndef TRIAL_1D
-    if(iy1 >= 0 && iy1 < worm_obdm_grid && iy2 >= 0 && iy2 < worm_obdm_grid) {
+#elif defined(TRIAL_2D)
+    /* Marginalización estricta en 2D: exigir y_masha e y_ira en el mismo bin (iy1 == iy2)
+       garantiza que la diagonal coincida con n_Z(x) sin factor extra sqrt(tanh) en ciclos k>1. */
+    if(iy1 == iy2 && iy1 >= 0 && iy1 < worm_obdm_grid &&
+       ix1 >= 0 && ix1 < worm_obdm_grid && ix2 >= 0 && ix2 < worm_obdm_grid) {
+      worm_obdm_matrix[ix1][ix2]++;
+      worm_obdm_matrix[ix2][ix1]++;
+      worm_obdm_blk_matrix[ix1][ix2]++;
+      worm_obdm_blk_matrix[ix2][ix1]++;
+    }
+    if(fabs(omega_x - omega_y) < 1e-12 &&
+       ix1 == ix2 && ix1 >= 0 && ix1 < worm_obdm_grid &&
+       iy1 >= 0 && iy1 < worm_obdm_grid && iy2 >= 0 && iy2 < worm_obdm_grid) {
       worm_obdm_matrix[iy1][iy2]++;
       worm_obdm_matrix[iy2][iy1]++;
+      worm_obdm_blk_matrix[iy1][iy2]++;
+      worm_obdm_blk_matrix[iy2][iy1]++;
     }
-#ifdef TRIAL_3D
-    if(iz1 >= 0 && iz1 < worm_obdm_grid && iz2 >= 0 && iz2 < worm_obdm_grid) {
-      worm_obdm_matrix[iz1][iz2]++;
-      worm_obdm_matrix[iz2][iz1]++;
+#else
+    if(iy1 == iy2 && iy1 >= 0 && iy1 < worm_obdm_grid &&
+       iz1 == iz2 && iz1 >= 0 && iz1 < worm_obdm_grid &&
+       ix1 >= 0 && ix1 < worm_obdm_grid && ix2 >= 0 && ix2 < worm_obdm_grid) {
+      worm_obdm_matrix[ix1][ix2]++;
+      worm_obdm_matrix[ix2][ix1]++;
+      worm_obdm_blk_matrix[ix1][ix2]++;
+      worm_obdm_blk_matrix[ix2][ix1]++;
+    }
+    if(fabs(omega_x - omega_y) < 1e-12 && fabs(omega_x - omega_z) < 1e-12) {
+      if(ix1 == ix2 && ix1 >= 0 && ix1 < worm_obdm_grid &&
+         iz1 == iz2 && iz1 >= 0 && iz1 < worm_obdm_grid &&
+         iy1 >= 0 && iy1 < worm_obdm_grid && iy2 >= 0 && iy2 < worm_obdm_grid) {
+        worm_obdm_matrix[iy1][iy2]++;
+        worm_obdm_matrix[iy2][iy1]++;
+        worm_obdm_blk_matrix[iy1][iy2]++;
+        worm_obdm_blk_matrix[iy2][iy1]++;
+      }
+      if(ix1 == ix2 && ix1 >= 0 && ix1 < worm_obdm_grid &&
+         iy1 == iy2 && iy1 >= 0 && iy1 < worm_obdm_grid &&
+         iz1 >= 0 && iz1 < worm_obdm_grid && iz2 >= 0 && iz2 < worm_obdm_grid) {
+        worm_obdm_matrix[iz1][iz2]++;
+        worm_obdm_matrix[iz2][iz1]++;
+        worm_obdm_blk_matrix[iz1][iz2]++;
+        worm_obdm_blk_matrix[iz2][iz1]++;
+      }
     }
 #endif
-#endif
+
     if(ir1 >= 0 && ir1 < worm_obdm_grid && ir2 >= 0 && ir2 < worm_obdm_grid) {
       worm_obdm_radial[ir1][ir2]++;
       worm_obdm_radial[ir2][ir1]++;
     }
     if(is >= 0 && is < worm_obdm_grid) {
       worm_obdm_dist[is]++;
+      worm_obdm_blk_dist[is]++;
+    }
+
+    /* Distribución de momentos n_d(k)/n_d(0) = <exp(i k.(r_masha - r_ira))>_G:
+       usa el 100% de las muestras gap == 1 (sin recorte transversal). */
+    if(worm_nk_sum != NULL && worm_nk_grid >= 2) {
+      DOUBLE dk = worm_nk_max / (DOUBLE)(worm_nk_grid - 1);
+      worm_nk_samples++;
+      worm_nk_blk_samples++;
+      for(m = 0; m < worm_nk_grid; m++) {
+        DOUBLE ks = ((DOUBLE)m * dk) * s_val;
+        DOUBLE kern;
+#ifdef TRIAL_1D
+        kern = Cos(ks);
+#elif defined(TRIAL_2D)
+        kern = WormBesselJ0(ks);
+#else
+        kern = (ks > 1e-12) ? (Sin(ks) / ks) : 1.0;
+#endif
+        worm_nk_sum[m] += kern;
+        worm_nk_blk_sum[m] += kern;
+      }
     }
   }
 }
 
-/** @brief Guarda outworm_obdm.dat normalizando la traza a N, además de distancias y radios. */
+/** @brief Mide en Sector Z la densidad marginal 1D n_Z(x) sobre la misma malla espacial que la OBDM.
+ *
+ *  Permite comprobar directamente la compatibilidad física rho_1(x, x) == n_Z(x) entre
+ *  el Sector G (cadenas abiertas) y el Sector Z (cadenas cerradas) de la misma simulación.
+ */
+void MeasureWormDensityZ1D(void) {
+  int w, p, idx;
+  int n_axes = 1;
+
+  if(worm_open != 0 || worm_z_dens_hist == NULL || Nwalkers <= 0 || N <= 0) return;
+
+  SyncWormOBDMGeometry();
+
+#ifdef TRIAL_2D
+  if(fabs(omega_x - omega_y) < 1e-12) n_axes = 2;
+#elif defined(TRIAL_3D)
+  if(fabs(omega_x - omega_y) < 1e-12 && fabs(omega_x - omega_z) < 1e-12) n_axes = 3;
+#endif
+
+  worm_z_dens_samples++;
+  worm_z_dens_total_entries += (long long)Nwalkers * (long long)N * (long long)n_axes;
+  worm_z_dens_blk_entries += (long long)Nwalkers * (long long)N * (long long)n_axes;
+
+  for(w = 0; w < Nwalkers; w++) {
+    for(p = 0; p < N; p++) {
+#ifdef TRIAL_1D
+#ifdef BC_1DPBC_X
+      DOUBLE coord = W[w].x[p];
+#else
+      DOUBLE coord = W[w].z[p];
+#endif
+      idx = (int)floor((coord + worm_obdm_max) * worm_obdm_inv_step_x);
+      if(idx >= 0 && idx < worm_obdm_grid) {
+        worm_z_dens_hist[idx]++;
+        worm_z_dens_blk_hist[idx]++;
+      }
+#elif defined(TRIAL_2D)
+      idx = (int)floor((W[w].x[p] + worm_obdm_max) * worm_obdm_inv_step_x);
+      if(idx >= 0 && idx < worm_obdm_grid) {
+        worm_z_dens_hist[idx]++;
+        worm_z_dens_blk_hist[idx]++;
+      }
+      if(n_axes == 2) {
+        idx = (int)floor((W[w].y[p] + worm_obdm_max) * worm_obdm_inv_step_x);
+        if(idx >= 0 && idx < worm_obdm_grid) {
+          worm_z_dens_hist[idx]++;
+          worm_z_dens_blk_hist[idx]++;
+        }
+      }
+#else
+      idx = (int)floor((W[w].x[p] + worm_obdm_max) * worm_obdm_inv_step_x);
+      if(idx >= 0 && idx < worm_obdm_grid) {
+        worm_z_dens_hist[idx]++;
+        worm_z_dens_blk_hist[idx]++;
+      }
+      if(n_axes == 3) {
+        idx = (int)floor((W[w].y[p] + worm_obdm_max) * worm_obdm_inv_step_x);
+        if(idx >= 0 && idx < worm_obdm_grid) {
+          worm_z_dens_hist[idx]++;
+          worm_z_dens_blk_hist[idx]++;
+        }
+        idx = (int)floor((W[w].z[p] + worm_obdm_max) * worm_obdm_inv_step_x);
+        if(idx >= 0 && idx < worm_obdm_grid) {
+          worm_z_dens_hist[idx]++;
+          worm_z_dens_blk_hist[idx]++;
+        }
+      }
+#endif
+    }
+  }
+}
+
+/** @brief Consolida al final de cada bloque de producción la estadística Welford ponderada
+ *         para la OBDM 2D, p(s), n_Z(x) y n_d(k), reiniciando los acumuladores del bloque. */
+void FlushWormOBDMBlock(void) {
+  int i, j, m;
+  DOUBLE step_x, step_s;
+
+  if(worm_obdm_matrix == NULL) return;
+
+  step_x = (2.0 * worm_obdm_max) / (DOUBLE)worm_obdm_grid;
+  step_s = (2.0 * worm_obdm_max) / (DOUBLE)worm_obdm_grid;
+
+  /* 1. Bloque de matriz OBDM 2D (ponderado por la traza del bloque para evitar sesgo de razón) */
+  if(worm_obdm_blk_matrix != NULL) {
+    long long blk_trace = 0;
+    for(i = 0; i < worm_obdm_grid; i++) {
+      blk_trace += worm_obdm_blk_matrix[i][i];
+    }
+    if(blk_trace > 0) {
+      DOUBLE w = (DOUBLE)blk_trace;
+      DOUBLE w_new = worm_obdm_mat_wsum + w;
+      DOUBLE norm_blk = (DOUBLE)N / (w * step_x);
+      DOUBLE frac = w / w_new;
+      for(i = 0; i < worm_obdm_grid; i++) {
+        for(j = 0; j < worm_obdm_grid; j++) {
+          DOUBLE val = norm_blk * (DOUBLE)worm_obdm_blk_matrix[i][j];
+          DOUBLE delta = val - worm_obdm_mat_mean[i][j];
+          worm_obdm_mat_mean[i][j] += frac * delta;
+          worm_obdm_mat_m2[i][j] += w * delta * (val - worm_obdm_mat_mean[i][j]);
+        }
+      }
+      worm_obdm_mat_nblk++;
+      worm_obdm_mat_wsum = w_new;
+      worm_obdm_mat_wsum2 += w * w;
+    }
+    memset(worm_obdm_blk_matrix[0], 0, (size_t)worm_obdm_grid * (size_t)worm_obdm_grid * sizeof(long long));
+  }
+
+  /* 2. Bloque de distribución de distancia de extremos p(s) */
+  if(worm_obdm_blk_dist != NULL) {
+    long long blk_dist_sum = 0;
+    for(i = 0; i < worm_obdm_grid; i++) blk_dist_sum += worm_obdm_blk_dist[i];
+    if(blk_dist_sum > 0) {
+      DOUBLE w = (DOUBLE)blk_dist_sum;
+      DOUBLE w_new = worm_obdm_dist_wsum + w;
+      DOUBLE inv_norm = 1.0 / (w * step_s);
+      DOUBLE frac = w / w_new;
+      for(i = 0; i < worm_obdm_grid; i++) {
+        DOUBLE val = (DOUBLE)worm_obdm_blk_dist[i] * inv_norm;
+        DOUBLE delta = val - worm_obdm_dist_mean[i];
+        worm_obdm_dist_mean[i] += frac * delta;
+        worm_obdm_dist_m2[i] += w * delta * (val - worm_obdm_dist_mean[i]);
+      }
+      worm_obdm_dist_nblk++;
+      worm_obdm_dist_wsum = w_new;
+      worm_obdm_dist_wsum2 += w * w;
+    }
+    memset(worm_obdm_blk_dist, 0, (size_t)worm_obdm_grid * sizeof(long long));
+  }
+
+  /* 3. Bloque de densidad marginal 1D en Sector Z n_Z(x) */
+  if(worm_z_dens_blk_hist != NULL) {
+    if(worm_z_dens_blk_entries > 0) {
+      DOUBLE w = (DOUBLE)worm_z_dens_blk_entries;
+      DOUBLE w_new = worm_z_dens_wsum + w;
+      DOUBLE norm_blk = (DOUBLE)N / (w * step_x);
+      DOUBLE frac = w / w_new;
+      for(i = 0; i < worm_obdm_grid; i++) {
+        DOUBLE val = norm_blk * (DOUBLE)worm_z_dens_blk_hist[i];
+        DOUBLE delta = val - worm_z_dens_mean[i];
+        worm_z_dens_mean[i] += frac * delta;
+        worm_z_dens_m2[i] += w * delta * (val - worm_z_dens_mean[i]);
+      }
+      worm_z_dens_nblk++;
+      worm_z_dens_wsum = w_new;
+      worm_z_dens_wsum2 += w * w;
+    }
+    memset(worm_z_dens_blk_hist, 0, (size_t)worm_obdm_grid * sizeof(long long));
+    worm_z_dens_blk_entries = 0;
+  }
+
+  /* 4. Bloque de distribución de momentos R(k) = n_d(k)/n_d(0) y covarianza con la integral de fase I.
+        Usar método delta sobre la razón N * R(k) / I evita divisiones inestables por I_blk pequeños. */
+  if(worm_nk_blk_sum != NULL && worm_nk_grid >= 2) {
+    if(worm_nk_blk_samples > 0) {
+      DOUBLE w = (DOUBLE)worm_nk_blk_samples;
+      DOUBLE w_new = worm_nk_R_wsum + w;
+      DOUBLE frac = w / w_new;
+      DOUBLE dk = worm_nk_max / (DOUBLE)(worm_nk_grid - 1);
+      DOUBLE phase_int, dI_old, dI_new;
+
+      for(m = 0; m < worm_nk_grid; m++) {
+        worm_nk_blk_R[m] = worm_nk_blk_sum[m] / w;
+      }
+      phase_int = ComputeWormNkPhaseIntegral(worm_nk_blk_R, worm_nk_grid, dk);
+      dI_old = phase_int - worm_nk_I_mean;
+      worm_nk_I_mean += frac * dI_old;
+      dI_new = phase_int - worm_nk_I_mean;
+      worm_nk_I_m2 += w * dI_old * dI_new;
+
+      for(m = 0; m < worm_nk_grid; m++) {
+        DOUBLE r_val = worm_nk_blk_R[m];
+        DOUBLE delta = r_val - worm_nk_R_mean[m];
+        worm_nk_R_mean[m] += frac * delta;
+        worm_nk_R_m2[m] += w * delta * (r_val - worm_nk_R_mean[m]);
+        worm_nk_RI_c2[m] += w * delta * dI_new;
+      }
+      worm_nk_R_nblk++;
+      worm_nk_R_wsum = w_new;
+      worm_nk_R_wsum2 += w * w;
+    }
+    memset(worm_nk_blk_sum, 0, (size_t)worm_nk_grid * sizeof(DOUBLE));
+    worm_nk_blk_samples = 0;
+  }
+}
+
+/** @brief Guarda outworm_obdm.dat (con barras de error por bloques), p(s), n_Z(x), n_d(k) y radios. */
 void SaveWormOBDM(const char *filename) {
   FILE *f;
-  int i, j;
+  int i, j, m;
   DOUBLE step_x, step_r, x_val, xp_val, norm_trace, trace_sum;
+#ifdef TRIAL_1D
+  int obdm_dim = 1;
+#elif defined(TRIAL_2D)
+  int obdm_dim = 2;
+#else
+  int obdm_dim = 3;
+#endif
+#ifdef MOVE_IN_X
+  DOUBLE obdm_omega = omega_x;
+#else
+  DOUBLE obdm_omega = omega_z;
+#endif
 
-  if(worm_obdm_matrix == NULL || worm_obdm_samples_gap1 == 0) return;
+  if(worm_obdm_matrix == NULL) return;
 
   step_x = (2.0 * worm_obdm_max) / (DOUBLE)worm_obdm_grid;
   step_r = worm_obdm_max / (DOUBLE)worm_obdm_grid;
 
+  /* 1. Densidad espacial marginal 1D en Sector Z (se guarda siempre que haya muestras en Z) */
+  if(worm_z_dens_hist != NULL && worm_z_dens_total_entries > 0) {
+    f = fopen("outworm_obdm_density_z.dat", "w");
+    if(f != NULL) {
+      DOUBLE norm_z = (DOUBLE)N / ((DOUBLE)worm_z_dens_total_entries * step_x);
+      fprintf(f, "# WORM_SECTOR_Z_DENSITY_1D\n");
+      fprintf(f, "# dim: %d grid: %d min: %.6f max: %.6f step: %.6f samples: %lld entries: %lld blocks: %lld N: %d T: %.15g omega: %.15g\n",
+              obdm_dim, worm_obdm_grid, -worm_obdm_max, worm_obdm_max, step_x,
+              worm_z_dens_samples, worm_z_dens_total_entries, worm_z_dens_nblk,
+              N, (double)T, (double)obdm_omega);
+      fprintf(f, "# x count n_z n_z_err\n");
+      for(i = 0; i < worm_obdm_grid; i++) {
+        DOUBLE n_z_val = norm_z * (DOUBLE)worm_z_dens_hist[i];
+        DOUBLE n_z_err = WeightedWelfordError(worm_z_dens_m2[i], worm_z_dens_wsum,
+                                              worm_z_dens_wsum2, worm_z_dens_nblk);
+        x_val = -worm_obdm_max + ((DOUBLE)i + 0.5) * step_x;
+        fprintf(f, "%.6f %lld %.15e %.15e\n", x_val, worm_z_dens_hist[i], n_z_val, n_z_err);
+      }
+      fclose(f);
+    }
+  }
+
+  if(worm_obdm_samples_gap1 == 0) return;
+
+  /* 2. Matriz OBDM 2D con incertidumbre por bloques */
   trace_sum = 0.0;
   for(i = 0; i < worm_obdm_grid; i++) {
     trace_sum += (DOUBLE)worm_obdm_matrix[i][i];
   }
-  if(trace_sum <= 0.0) return;
-  norm_trace = (DOUBLE)N / (trace_sum * step_x);
+  if(trace_sum > 0.0) {
+    norm_trace = (DOUBLE)N / (trace_sum * step_x);
+    f = fopen(filename, "w");
+    if(f != NULL) {
+      fprintf(f, "# WORM_OBDM_MATRIX_GAP1\n");
+      fprintf(f, "# dim: %d grid: %d min: %.6f max: %.6f step: %.6f samples: %lld blocks: %lld norm_trace: %.15e N: %d T: %.15g omega: %.15g tau: %.15e\n",
+              obdm_dim, worm_obdm_grid, -worm_obdm_max, worm_obdm_max, step_x,
+              worm_obdm_samples_gap1, worm_obdm_mat_nblk, norm_trace,
+              N, (double)T, (double)obdm_omega, 1.0 / (T * (DOUBLE)Nwalkers));
+      fprintf(f, "# x x_prime count rho1_normalized rho1_err\n");
 
-  f = fopen(filename, "w");
-  if(f == NULL) return;
-
-  fprintf(f, "# WORM_OBDM_MATRIX_GAP1\n");
-  {
-#ifdef MOVE_IN_X
-    DOUBLE obdm_omega = omega_x;
-#else
-    DOUBLE obdm_omega = omega_z;
-#endif
-    fprintf(f, "# grid: %d min: %.6f max: %.6f step: %.6f samples: %lld norm_trace: %.15e N: %d T: %.15g omega: %.15g tau: %.15e\n",
-      worm_obdm_grid, -worm_obdm_max, worm_obdm_max, step_x, worm_obdm_samples_gap1,
-      norm_trace, N, (double)T, (double)obdm_omega, 1.0 / (T * (DOUBLE)Nwalkers));
-  }
-  fprintf(f, "# x x_prime count rho1_normalized\n");
-
-  for(i = 0; i < worm_obdm_grid; i++) {
-    x_val = -worm_obdm_max + ((DOUBLE)i + 0.5) * step_x;
-    for(j = 0; j < worm_obdm_grid; j++) {
-      xp_val = -worm_obdm_max + ((DOUBLE)j + 0.5) * step_x;
-      fprintf(f, "%.6f %.6f %lld %.15e\n",
-              x_val, xp_val, worm_obdm_matrix[i][j],
-              norm_trace * (DOUBLE)worm_obdm_matrix[i][j]);
+      for(i = 0; i < worm_obdm_grid; i++) {
+        x_val = -worm_obdm_max + ((DOUBLE)i + 0.5) * step_x;
+        for(j = 0; j < worm_obdm_grid; j++) {
+          DOUBLE err_ij = WeightedWelfordError(worm_obdm_mat_m2[i][j], worm_obdm_mat_wsum,
+                                               worm_obdm_mat_wsum2, worm_obdm_mat_nblk);
+          xp_val = -worm_obdm_max + ((DOUBLE)j + 0.5) * step_x;
+          fprintf(f, "%.6f %.6f %lld %.15e %.15e\n",
+                  x_val, xp_val, worm_obdm_matrix[i][j],
+                  norm_trace * (DOUBLE)worm_obdm_matrix[i][j], err_ij);
+        }
+        fprintf(f, "\n");
+      }
+      fclose(f);
     }
-    fprintf(f, "\n");
   }
-  fclose(f);
 
+  /* 3. Distribución de distancia entre extremos p(s) con barras de error */
   f = fopen("outworm_obdm_dist.dat", "w");
   if(f != NULL) {
     DOUBLE s_max = 2.0 * worm_obdm_max;
     DOUBLE step_s = s_max / (DOUBLE)worm_obdm_grid;
     long long dist_sum = 0;
     for(i = 0; i < worm_obdm_grid; i++) dist_sum += worm_obdm_dist[i];
-    fprintf(f, "# WORM_OBDM_DISTANCE_GAP1: samples=%lld dist_sum=%lld\n", worm_obdm_samples_gap1, dist_sum);
-    fprintf(f, "# s count p_s\n");
+    fprintf(f, "# WORM_OBDM_DISTANCE_GAP1: dim=%d samples=%lld dist_sum=%lld blocks=%lld\n",
+            obdm_dim, worm_obdm_samples_gap1, dist_sum, worm_obdm_dist_nblk);
+    fprintf(f, "# s count p_s p_s_err\n");
     for(i = 0; i < worm_obdm_grid; i++) {
       DOUBLE s_val = ((DOUBLE)i + 0.5) * step_s;
       DOUBLE p_s = (dist_sum > 0) ? ((DOUBLE)worm_obdm_dist[i] / ((DOUBLE)dist_sum * step_s)) : 0.0;
-      fprintf(f, "%.6f %lld %.15e\n", s_val, worm_obdm_dist[i], p_s);
+      DOUBLE p_s_err = WeightedWelfordError(worm_obdm_dist_m2[i], worm_obdm_dist_wsum,
+                                            worm_obdm_dist_wsum2, worm_obdm_dist_nblk);
+      fprintf(f, "%.6f %lld %.15e %.15e\n", s_val, worm_obdm_dist[i], p_s, p_s_err);
     }
     fclose(f);
   }
 
+  /* 4. Distribución de momentos n_d(k) (transformada de Fourier directa de la OBDM) */
+  if(worm_nk_sum != NULL && worm_nk_samples > 0 && worm_nk_grid >= 2) {
+    f = fopen("outworm_nk.dat", "w");
+    if(f != NULL) {
+      DOUBLE dk = worm_nk_max / (DOUBLE)(worm_nk_grid - 1);
+      DOUBLE phase_int, norm_k;
+      for(m = 0; m < worm_nk_grid; m++) {
+        worm_nk_blk_R[m] = worm_nk_sum[m] / (DOUBLE)worm_nk_samples;
+      }
+      phase_int = ComputeWormNkPhaseIntegral(worm_nk_blk_R, worm_nk_grid, dk);
+      norm_k = (phase_int > 1e-12) ? ((DOUBLE)N / phase_int) : 0.0;
+
+      fprintf(f, "# WORM_MOMENTUM_DISTRIBUTION_GAP1\n");
+      fprintf(f, "# dim: %d grid: %d kmax: %.6f dk: %.6f samples: %lld blocks: %lld N: %d T: %.15g omega: %.15g tau: %.15e\n",
+              obdm_dim, worm_nk_grid, worm_nk_max, dk, worm_nk_samples,
+              worm_nk_R_nblk, N, (double)T, (double)obdm_omega,
+              1.0 / (T * (DOUBLE)Nwalkers));
+      fprintf(f, "# k R_k R_k_err nk nk_err\n");
+      for(m = 0; m < worm_nk_grid; m++) {
+        DOUBLE k_val = (DOUBLE)m * dk;
+        DOUBLE r_val = worm_nk_blk_R[m];
+        DOUBLE r_err = WeightedWelfordError(worm_nk_R_m2[m], worm_nk_R_wsum,
+                                            worm_nk_R_wsum2, worm_nk_R_nblk);
+        DOUBLE nk_val = norm_k * r_val;
+        DOUBLE nk_err = 0.0;
+        if(phase_int > 1e-12 && worm_nk_R_nblk > 1 && worm_nk_R_wsum > 0.0) {
+          /* Propagación por método delta: n(k) = N * R(k) / I */
+          DOUBLE ratio_r = r_val / phase_int;
+          DOUBLE q_m2 = worm_nk_R_m2[m] - 2.0 * ratio_r * worm_nk_RI_c2[m]
+            + ratio_r * ratio_r * worm_nk_I_m2;
+          if(q_m2 > 0.0) {
+            nk_err = norm_k * WeightedWelfordError(q_m2, worm_nk_R_wsum,
+                                                   worm_nk_R_wsum2, worm_nk_R_nblk);
+          }
+        }
+        fprintf(f, "%.6f %.15e %.15e %.15e %.15e\n", k_val, r_val, r_err, nk_val, nk_err);
+      }
+      fclose(f);
+    }
+  }
+
+  /* 5. Distribución conjunta radial de extremos */
   f = fopen("outworm_obdm_endpoint_radii.dat", "w");
   if(f != NULL) {
     DOUBLE radial_sum = 0.0;
@@ -1892,7 +2466,7 @@ void SaveWormOBDM(const char *filename) {
         radial_sum += (DOUBLE)worm_obdm_radial[i][j];
       }
     }
-    fprintf(f, "# WORM_OBDM_ENDPOINT_RADII_GAP1: samples=%lld\n", worm_obdm_samples_gap1);
+    fprintf(f, "# WORM_OBDM_ENDPOINT_RADII_GAP1: dim=%d samples=%lld\n", obdm_dim, worm_obdm_samples_gap1);
     fprintf(f, "# r_masha r_ira count p_radii\n");
     for(i = 0; i < worm_obdm_grid; i++) {
       DOUBLE r_masha = ((DOUBLE)i + 0.5) * step_r;
@@ -1909,16 +2483,12 @@ void SaveWormOBDM(const char *filename) {
     fclose(f);
   }
 
+  /* 6. Matriz OBDM sin filtro de gap (diagnóstico auxiliar) */
   f = fopen("outworm_obdm_all.dat", "w");
   if(f != NULL) {
-#ifdef MOVE_IN_X
-    DOUBLE obdm_omega = omega_x;
-#else
-    DOUBLE obdm_omega = omega_z;
-#endif
     fprintf(f, "# WORM_OBDM_MATRIX_ALL_GAPS\n");
-    fprintf(f, "# grid: %d min: %.6f max: %.6f step: %.6f samples: %lld N: %d T: %.15g omega: %.15g\n",
-            worm_obdm_grid, -worm_obdm_max, worm_obdm_max, step_x, worm_obdm_samples_all,
+    fprintf(f, "# dim: %d grid: %d min: %.6f max: %.6f step: %.6f samples: %lld N: %d T: %.15g omega: %.15g\n",
+            obdm_dim, worm_obdm_grid, -worm_obdm_max, worm_obdm_max, step_x, worm_obdm_samples_all,
             N, (double)T, (double)obdm_omega);
     for(i = 0; i < worm_obdm_grid; i++) {
       x_val = -worm_obdm_max + ((DOUBLE)i + 0.5) * step_x;
