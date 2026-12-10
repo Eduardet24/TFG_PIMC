@@ -140,65 +140,6 @@ int measure_pure_coordinates = OFF;
 int measure_tVMC = OFF;
 int measure_Hessian_matrix = OFF;
 int check_kinetic_energy = ON;
-int save_energy_iter = ON;
-
-/* Variables globales del algoritmo worm (Prokof'ev-Svistunov) */
-#ifdef WORM_ALGORITHM
-int worm_open = 0;          /* 0 = sector-Z (anillos cerrados), 1 = sector-G (cadena abierta) */
-int worm_bead = -1;         /* índice del bead donde está ira (cabeza) */
-int worm_particle = -1;     /* índice de la partícula del gusano */
-int worm_bead_masha = -1;   /* índice del bead donde está masha (cola) */
-int worm_particle_masha = -1; /* índice de la partícula donde está masha */
-long long worm_count_Z = 0; /* pasos en sector Z */
-long long worm_count_G = 0; /* pasos en sector G */
-long long worm_try_open = 0;
-long long worm_acc_open = 0;
-long long worm_try_close = 0;
-long long worm_acc_close = 0;
-long long worm_try_advance = 0;
-long long worm_acc_advance = 0;
-long long worm_try_recede = 0;
-long long worm_acc_recede = 0;
-long long worm_try_iramove = 0;
-long long worm_acc_iramove = 0;
-long long worm_try_swap = 0;
-long long worm_acc_swap = 0;
-int worm_max_gap_observed = 0;
-long long *worm_gap_histogram = NULL;
-long long *worm_cycle_histogram = NULL;
-long long worm_cycle_samples = 0;
-DOUBLE worm_C = 1.0;        /* parámetro de fugacidad efectiva (tunable) */
-int worm_swap_enabled = 1;  /* 1 = Swap activo (Bosones), 0 = Swap inactivo (Distinguibles) */
-int worm_save_snapshots = 0; /* 1 = guardar outworm_snapshots.dat, 0 = desactivado */
-int **worm_next = NULL;     /* enlaces hacia delante: worm_next[w][i] */
-int **worm_prev = NULL;     /* enlaces hacia atrás: worm_prev[w][i] */
-DOUBLE worm_obdm_max = 3.5; /* rango espacial máximo para histograma OBDM [-max, max] */
-int worm_obdm_grid = 100;   /* resolución de la matriz OBDM */
-DOUBLE worm_nk_max = 6.0;   /* momento máximo k_max para distribución de momentos n(k) */
-int worm_nk_grid = 120;     /* resolución de la malla en k para n(k) */
-long long worm_obdm_samples_gap1 = 0; /* muestras acumuladas con gap == 1 */
-long long worm_obdm_samples_all = 0;  /* muestras acumuladas con cualquier gap */
-long long **worm_obdm_matrix = NULL;     /* histograma 2D \rho_1(x, x') con gap == 1 */
-long long *worm_obdm_dist = NULL;        /* histograma 1D de distancia s = |r_ira - r_masha| */
-long long **worm_obdm_radial = NULL;     /* histograma 2D radial \rho_1(r_ira, r_masha) */
-long long **worm_obdm_matrix_all = NULL; /* histograma 2D para todos los gaps */
-long long *worm_obdm_dist_all = NULL;    /* histograma 1D de distancia para todos los gaps */
-long long worm_sf_samples = 0;
-DOUBLE worm_sf_A_sum[3] = {0.0, 0.0, 0.0};
-DOUBLE worm_sf_A2_sum[3] = {0.0, 0.0, 0.0};
-DOUBLE worm_sf_Icl_sum[3] = {0.0, 0.0, 0.0};
-DOUBLE worm_sf_W2_sum = 0.0;
-long long worm_sf_block_samples = 0;
-DOUBLE worm_sf_block_A_sum[3] = {0.0, 0.0, 0.0};
-DOUBLE worm_sf_block_A2_sum[3] = {0.0, 0.0, 0.0};
-DOUBLE worm_sf_block_Icl_sum[3] = {0.0, 0.0, 0.0};
-DOUBLE worm_sf_block_W2_sum = 0.0;
-long long worm_sf_num_blocks = 0;
-DOUBLE worm_sf_rho_block_mean = 0.0;
-DOUBLE worm_sf_rho_block_m2 = 0.0;
-DOUBLE worm_sf_block_weight_sum = 0.0;
-DOUBLE worm_sf_block_weight_sum2 = 0.0;
-#endif
 
 struct Walker *W, *Wp;
 struct Grid G; // Jastrow terms of w.f.
@@ -310,18 +251,6 @@ int main(int argn, char **argv) {
   int block;
   unsigned long int iter;
   clock_t time_begin;
-#ifdef WORM_ALGORITHM
-  DOUBLE worm_block_energy_sum[3] = {0., 0., 0.};
-  unsigned long worm_block_energy_samples = 0;
-  long long *worm_cycle_block_start = NULL;
-  long long worm_cycle_samples_block_start = 0;
-  long long worm_cycle_samples_block;
-  int worm_cycle_length;
-  int worm_saved_coords = 0;
-  FILE *worm_energy_block_file = NULL;
-  FILE *worm_cycle_block_file = NULL;
-  FILE *worm_sf_block_file = NULL;
-#endif
 
   time_start = clock();
   time(&time_era_begin);
@@ -390,13 +319,7 @@ int main(int argn, char **argv) {
 
   LoadParameters();
 
-  if(MC == PIMC) {
-#ifdef PIMC_HARMONIC_NORMAL_MODES
-  Message("  PIMC move: exact harmonic normal modes (all noninteracting particles)\n");
-#else
-    Message("  PIMC move: bead-by-bead Metropolis\n");
-#endif
-  }
+  if(MC == PIMC) PIMCPrintConfig();
 
   Message("\n\n  particles move in ");
   CaseX(Message("X ");)
@@ -1246,37 +1169,7 @@ int main(int argn, char **argv) {
   time_communicating = clock() - time_start;
   dt_Kurbakov=dt;
 
-#ifdef WORM_ALGORITHM
-  if(MC == PIMC) {
-    worm_cycle_block_start = (long long*) calloc(N + 1, sizeof(long long));
-    worm_energy_block_file = fopen("outworm_energy_blocks.dat", "w");
-    if(worm_energy_block_file != NULL) {
-      setvbuf(worm_energy_block_file, NULL, _IOFBF, 16384);
-      fprintf(worm_energy_block_file, "# block samples Etot Epot Ekin\n");
-      fflush(worm_energy_block_file);
-    }
-    worm_cycle_block_file = fopen("outworm_cycle_blocks.dat", "w");
-    if(worm_cycle_block_file != NULL) {
-      setvbuf(worm_cycle_block_file, NULL, _IOFBF, 16384);
-      fprintf(worm_cycle_block_file, "# block samples");
-      for(worm_cycle_length = 1; worm_cycle_length <= N; worm_cycle_length++) {
-        fprintf(worm_cycle_block_file, " P%d", worm_cycle_length);
-      }
-      fprintf(worm_cycle_block_file, "\n");
-      fflush(worm_cycle_block_file);
-    }
-    worm_sf_block_file = fopen("outworm_superfluid_blocks.dat", "w");
-    if(worm_sf_block_file != NULL) {
-      setvbuf(worm_sf_block_file, NULL, _IOFBF, 16384);
-#ifdef BC_ABSENT
-      fprintf(worm_sf_block_file, "# block samples rho_s_over_rho A2_mean A_mean Icl_mean\n");
-#else
-      fprintf(worm_sf_block_file, "# block samples rho_s_over_rho W2_mean\n");
-#endif
-      fflush(worm_sf_block_file);
-    }
-  }
-#endif
+  if(MC == PIMC) PIMCInitRun();
 
   for(block=-blck_heating; block<blck; block++) {
     time_begin = clock();
@@ -1284,25 +1177,7 @@ int main(int argn, char **argv) {
     rejected = rejected_one = rejected_all = 0;
     overlaped = 0;
     tried = 0;
-#ifdef WORM_ALGORITHM
-    worm_block_energy_sum[0] = 0.;
-    worm_block_energy_sum[1] = 0.;
-    worm_block_energy_sum[2] = 0.;
-    worm_block_energy_samples = 0;
-    worm_sf_block_samples = 0;
-    worm_sf_block_W2_sum = 0.0;
-    for(w = 0; w < 3; w++) {
-      worm_sf_block_A_sum[w] = 0.0;
-      worm_sf_block_A2_sum[w] = 0.0;
-      worm_sf_block_Icl_sum[w] = 0.0;
-    }
-    worm_cycle_samples_block_start = worm_cycle_samples;
-    if(worm_cycle_block_start != NULL && worm_cycle_histogram != NULL) {
-      for(worm_cycle_length = 0; worm_cycle_length <= N; worm_cycle_length++) {
-        worm_cycle_block_start[worm_cycle_length] = worm_cycle_histogram[worm_cycle_length];
-      }
-    }
-#endif
+    if(MC == PIMC) PIMCStartBlock();
 
     if(block == 0) Message("Starting measurements...\n");
     EmptyDistributionArrays();
@@ -1320,24 +1195,7 @@ int main(int argn, char **argv) {
       iteration_global++;
 
   if(MC == PIMC) {
-#ifdef PIMC_HARMONIC_NORMAL_MODES
-#  ifdef WORM_ALGORITHM
-    /* Muestrear modos normales para todos los anillos cerrados (en Sector Z todos,
-       y en Sector G los ciclos espectadores); mover únicamente la cadena abierta en Sector G */
-    PIMCMoveHarmonicNormalModes();
-    if(worm_open != 0) {
-      PIMCMoveOpenWormChain();
-    }
-    PIMCWormMoves(); /* actualización del algoritmo worm */
-#  else
-    PIMCMoveHarmonicNormalModes();
-#  endif
-#else
-    PIMCMoveOneByOneSweep();
-#  ifdef WORM_ALGORITHM
-    PIMCWormMoves();
-#  endif
-#endif
+    PIMCStep();
   }
   else
   {
@@ -1429,103 +1287,18 @@ int main(int argn, char **argv) {
       //if(Niter_store && block>=0 && iter % Niter_store == 0) SaveCoordinatesOptimization();
 
       if(block >= 0 && iter % Nmeasure == 0) {
-#ifdef WORM_ALGORITHM
-        /* Las medidas canónicas (E, n(r)) se realizan estrictamente en el sector Z */
-        if(worm_open == 0) {
-#endif
-          time_simulating += clock() - time_begin;
-          Measure(block, (int)iter);
-#ifdef WORM_ALGORITHM
-          /* Acumula densidad marginal 1D en Sector Z sobre la misma malla que la diagonal de la OBDM */
-          if(MC == PIMC) MeasureWormDensityZ1D();
-          if(MC == PIMC && measure_energy) {
-            worm_block_energy_sum[0] += E;
-            worm_block_energy_sum[1] += Epot;
-            worm_block_energy_sum[2] += Ekin;
-            worm_block_energy_samples++;
-          }
-          if(MC == PIMC && block == blck - 1 && !worm_saved_coords) {
-            SaveCoordinates(file_particles);
-            worm_saved_coords = 1;
-          }
-#endif
-          time_begin = clock();
-          if(video) Picture();
-#ifdef WORM_ALGORITHM
+        time_simulating += clock() - time_begin;
+        if(MC == PIMC) {
+          PIMCMeasureStep(block, (int)iter);
         } else {
-          /* En el sector G (cadena abierta), muestreamos la matriz de densidad \rho_1 */
-          MeasureWormOBDM();
+          Measure(block, (int)iter);
         }
-#endif
+        time_begin = clock();
+        if(video) Picture();
       }
     }
 
-#ifdef WORM_ALGORITHM
-    if(MC == PIMC && block >= 0) {
-      FlushEnergyPIMC();
-      if(worm_energy_block_file != NULL) {
-        DOUBLE sample_divisor = worm_block_energy_samples > 0 ? (DOUBLE)worm_block_energy_samples : 1.;
-        fprintf(worm_energy_block_file, "%d %lu %.15" LE " %.15" LE " %.15" LE "\n",
-                block, worm_block_energy_samples,
-                energy_unit * worm_block_energy_sum[0] / sample_divisor,
-                energy_unit * worm_block_energy_sum[1] / sample_divisor,
-                energy_unit * worm_block_energy_sum[2] / sample_divisor);
-        fflush(worm_energy_block_file);
-      }
-
-      if(worm_cycle_block_start != NULL && worm_cycle_histogram != NULL) {
-        worm_cycle_samples_block = worm_cycle_samples - worm_cycle_samples_block_start;
-        if(worm_cycle_block_file != NULL) {
-          fprintf(worm_cycle_block_file, "%d %lld", block, worm_cycle_samples_block);
-          for(worm_cycle_length = 1; worm_cycle_length <= N; worm_cycle_length++) {
-            DOUBLE cycle_fraction = worm_cycle_samples_block > 0
-              ? (DOUBLE)(worm_cycle_histogram[worm_cycle_length] - worm_cycle_block_start[worm_cycle_length])
-                / ((DOUBLE)worm_cycle_samples_block * (DOUBLE)N)
-              : 0.;
-            fprintf(worm_cycle_block_file, " %.15g", cycle_fraction);
-          }
-          fprintf(worm_cycle_block_file, "\n");
-          fflush(worm_cycle_block_file);
-        }
-      }
-
-      if(worm_sf_block_samples > 0) {
-        DOUBLE rho_s_block = ComputeWormSuperfluidFraction(
-          worm_sf_block_samples, worm_sf_block_A_sum, worm_sf_block_A2_sum,
-          worm_sf_block_Icl_sum, worm_sf_block_W2_sum);
-        AccumulateWormSuperfluidBlock(worm_sf_block_samples, rho_s_block);
-        if(worm_sf_block_file != NULL) {
-          DOUBLE n_blk = (DOUBLE)worm_sf_block_samples;
-#ifdef BC_ABSENT
-#ifdef TRIAL_3D
-          DOUBLE a2_blk = (worm_sf_block_A2_sum[0] + worm_sf_block_A2_sum[1] + worm_sf_block_A2_sum[2]) / (3.0 * n_blk);
-          DOUBLE a_blk = (worm_sf_block_A_sum[0] + worm_sf_block_A_sum[1] + worm_sf_block_A_sum[2]) / (3.0 * n_blk);
-          DOUBLE icl_blk = (worm_sf_block_Icl_sum[0] + worm_sf_block_Icl_sum[1] + worm_sf_block_Icl_sum[2]) / (3.0 * n_blk);
-#else
-          DOUBLE a2_blk = worm_sf_block_A2_sum[2] / n_blk;
-          DOUBLE a_blk = worm_sf_block_A_sum[2] / n_blk;
-          DOUBLE icl_blk = worm_sf_block_Icl_sum[2] / n_blk;
-#endif
-          fprintf(worm_sf_block_file, "%d %lld %.15" LE " %.15" LE " %.15" LE " %.15" LE "\n",
-                  block, worm_sf_block_samples, rho_s_block, a2_blk, a_blk, icl_blk);
-#else
-          fprintf(worm_sf_block_file, "%d %lld %.15" LE " %.15" LE "\n",
-                  block, worm_sf_block_samples, rho_s_block, worm_sf_block_W2_sum / n_blk);
-#endif
-          fflush(worm_sf_block_file);
-        }
-      }
-      if(measure_RadDistr && RD.times_measured > 0) {
-        SaveRadialDistribution();
-      }
-      /* Consolida los acumuladores de bloque de OBDM, densidad Sector Z, p(s) y n(k) */
-      FlushWormOBDMBlock();
-      if(worm_open == 0) {
-        SaveCoordinates(file_particles);
-        worm_saved_coords = 1;
-      }
-    }
-#endif
+    if(MC == PIMC && block >= 0) PIMCEndBlock(block);
 
     time_simulating += clock() - time_begin;
 
@@ -1555,9 +1328,7 @@ int main(int argn, char **argv) {
 #endif
 
     Message("\n");
-#ifdef WORM_ALGORITHM
-    if(MC == PIMC) WormDiagnostic();
-#endif
+    if(MC == PIMC) PIMCEndBlockDiagnostic();
   }
 
 #ifdef MPI
@@ -1615,32 +1386,7 @@ int main(int argn, char **argv) {
   ParallelStop();
 #endif
 
-#ifdef WORM_ALGORITHM
-  if(worm_energy_block_file != NULL) {
-    fclose(worm_energy_block_file);
-    worm_energy_block_file = NULL;
-  }
-  if(worm_cycle_block_file != NULL) {
-    fclose(worm_cycle_block_file);
-    worm_cycle_block_file = NULL;
-  }
-  if(worm_sf_block_file != NULL) {
-    fclose(worm_sf_block_file);
-    worm_sf_block_file = NULL;
-  }
-  if(MC == PIMC) {
-    if(!worm_saved_coords) {
-      SaveCoordinates(file_particles);
-    }
-    SaveWormGapHistogram("outworm_gap.dat");
-    SaveWormPermutations("outworm_perm.dat");
-    SaveWormOBDM("outworm_obdm.dat");
-    SaveWormSuperfluid("outworm_superfluid.dat");
-  }
-  free(worm_cycle_block_start);
-#endif
-
-  CloseEnergyPIMC();
+  if(MC == PIMC) PIMCFinalizeRun();
   CloseRadialDistribution();
 
   Message("done\n");
@@ -1761,17 +1507,7 @@ void Measure(int block, int iter) {
     }
   }
   else if(MC == PIMC) {
-#ifdef WORM_ALGORITHM
-    Eo = E = MeasurePIMCSectorZ(&Epot, &Ekin, &EFF, &Edamping, &Eint, &Eext,
-                                measure_RadDistr, 1, 1);
-#else
-    Eo = E = MeasurePIMCSectorZ(&Epot, &Ekin, &EFF, &Edamping, &Eint, &Eext,
-                                measure_RadDistr, 0, 0);
-#endif
-    if(measure_R2 && measure_RadDistr) SaveMeanR2();
-
-    if(measure_energy && iter % Nmeasure == 0) {
-      SaveEnergyPIMC(E, Epot, Ekin, Ekin_prim);
+    if(PIMCMeasureCanonical(iter)) {
       Evar += E;
       Evar2 += E*E;
       EFFvar += EFF;
@@ -1785,11 +1521,7 @@ void Measure(int block, int iter) {
 
   for(w=0; w<Nwalkers; w++) W[w].times_measured++; // should be executed last
 
-#ifdef WORM_ALGORITHM
-  if(MC != PIMC && iter % Niter == 0) SaveBlockData(block);
-#else
-  if(iter % Niter == 0) SaveBlockData(block);
-#endif
+  if(!(MC == PIMC && PIMCUseWormBlockOutput()) && iter % Niter == 0) SaveBlockData(block);
 
   time_measuring += clock() - time_begin;
 }

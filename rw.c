@@ -15,6 +15,7 @@
 #include "crystal.h"
 #include "compatab.h"
 #include "dmc.h"
+#include "pimc.h"
 #include MATHINCLUDE
 #ifdef MPI
 #  include "parallel.h"
@@ -262,16 +263,8 @@ int LoadParameters(void) {
     CHECK("sum_of_two_wavefunctions_parameter2=", "%" LF "", &sum_of_two_wavefunctions_parameter2);
     CHECK("sum_of_two_wavefunctions_alpha=", "%" LF "", &sum_of_two_wavefunctions_alpha);
     CHECK("numeric_derivative_dr=", "%" LF "", &numeric_derivative_dr);
-    CHECK("save_energy_iter=", "%i", &save_energy_iter);
-#ifdef WORM_ALGORITHM
-    CHECK("worm_C=", "%" LF "", &worm_C);
-    CHECK("worm_swap=", "%i", &worm_swap_enabled);
-    CHECK("worm_save_snapshots=", "%i", &worm_save_snapshots);
-    CHECK("worm_obdm_max=", "%" LF "", &worm_obdm_max);
-    CHECK("worm_obdm_grid=", "%i", &worm_obdm_grid);
-    CHECK("worm_nk_max=", "%" LF "", &worm_nk_max);
-    CHECK("worm_nk_grid=", "%i", &worm_nk_grid);
-#endif
+    /* Delegación a pimc.c para parámetros específicos de PIMC/Worm en MC.cfg */
+    if(PIMCLoadParameter(ch, in)) continue;
   }
 
   a2 = a*a;
@@ -970,78 +963,6 @@ int SaveEnergyCls(DOUBLE E) {
   fprintf(out, "%.15" LE "\n", E*energy_unit);
 
   fclose(out);
-  return 0;
-}
-
-/******************************** Save Energy PIMC **************************/
-static FILE *pimc_energy_out = NULL;
-static int pimc_energy_initialized = OFF;
-static int pimc_energy_atexit_registered = OFF;
-
-void FlushEnergyPIMC(void) {
-  if(pimc_energy_out != NULL) {
-    fflush(pimc_energy_out);
-  }
-}
-
-void CloseEnergyPIMC(void) {
-  if(pimc_energy_out != NULL) {
-    fclose(pimc_energy_out);
-    pimc_energy_out = NULL;
-  }
-}
-
-int SaveEnergyPIMC(DOUBLE E, DOUBLE Epot, DOUBLE Ekin, DOUBLE Ekin_prim) {
-  char header[128];
-  const char *header_text = "# Etot Epot Ekin Ekin_prim";
-
-  if(!save_energy_iter) return 0;
-
-  if(!pimc_energy_initialized) {
-    pimc_energy_initialized = ON;
-    if(file_append) pimc_energy_out = fopen(file_energy, "a+");
-    else pimc_energy_out = fopen(file_energy, "w");
-    if(pimc_energy_out == NULL) {
-      perror("\nError:");
-      Warning("can't write to energy file %s\n", file_energy);
-      return 1;
-    }
-
-    if(file_append) {
-      if(fseek(pimc_energy_out, 0, SEEK_END) != 0) {
-        CloseEnergyPIMC();
-        Warning("can't seek energy file %s\n", file_energy);
-        return 1;
-      }
-      if(ftell(pimc_energy_out) == 0) {
-        fprintf(pimc_energy_out, "%s\n", header_text);
-      }
-      else {
-        rewind(pimc_energy_out);
-        if(fgets(header, sizeof(header), pimc_energy_out) == NULL ||
-           strncmp(header, header_text, strlen(header_text)) != 0 ||
-           fseek(pimc_energy_out, 0, SEEK_END) != 0) {
-          CloseEnergyPIMC();
-          Warning("can't append PIMC columns to incompatible energy file %s\n", file_energy);
-          return 1;
-        }
-      }
-    }
-    else {
-      fprintf(pimc_energy_out, "%s\n", header_text);
-    }
-
-    setvbuf(pimc_energy_out, NULL, _IOFBF, 65536);
-    if(!pimc_energy_atexit_registered) {
-      atexit(CloseEnergyPIMC);
-      pimc_energy_atexit_registered = ON;
-    }
-  }
-
-  if(pimc_energy_out == NULL) return 1;
-
-  fprintf(pimc_energy_out, "%.15" LE " %.15" LE " %.15" LE " %.15" LE "\n",
-          E*energy_unit, Epot*energy_unit, Ekin*energy_unit, Ekin_prim*energy_unit);
   return 0;
 }
 
