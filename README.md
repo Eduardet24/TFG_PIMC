@@ -1,34 +1,45 @@
-# Simulación PIMC de Osciladores Armónicos 1D y 2D
+# Motor QMC / PIMC y Algoritmo Worm — Versión Autocontenida (TFG)
 
-Entorno de trabajo para simulaciones de **Monte Carlo Cuántico (QMC)**, centrado en **Path Integral Monte Carlo (PIMC)** para osciladores armónicos en 1D y 2D. Incluye un **algoritmo Worm** con muestreo de permutaciones bosónicas, estimadores de densidad, energía (virial/centroide), matriz densidad de un cuerpo (**OBDM**) y superfluidez (estimador de área), además de un benchmark canónico 2D para $N$ partículas.
+Código de trabajo del TFG para simulaciones de **Monte Carlo Cuántico (QMC)** en C (`C99` + OpenMP), centrado en **Path Integral Monte Carlo (PIMC)** y el **algoritmo Worm** bosónico en **1D, 2D y 3D**. En esta rama (`pimc-autocontenido`) toda la lógica PIMC, los modos normales y el algoritmo Worm están encapsulados en `pimc.c` y `pimc.h`, conectándose al motor base de G. E. Astrakharchik (2001–2017) mediante un conjunto mínimo de *hooks* (ver [Guía de integración autocontenida](INTEGRACION_PIMC.md)).
 
-El motor base en C fue desarrollado originalmente por G. E. Astrakharchik (2001–2017) y ha sido adaptado y ampliado para el Trabajo de Fin de Grado (TFG).
+Qué regímenes soporta el código:
 
----
+- **Trampa armónica con modos normales** (`TRAP=1`, `NORMAL_MODES=1`): muestreo directo y exacto (aceptación 100%) en modos de Fourier para partículas no interactuantes, eliminando la autocorrelación lenta al aumentar el número de *beads*. Es el banco de pruebas principal del TFG porque dispone de soluciones analíticas exactas en 1D y 2D.
+- **Sin trampa armónica, otros potenciales o interacciones** (`NORMAL_MODES=0`): el motor cambia automáticamente al barrido Metropolis *bead-a-bead* en paralelo (`PIMCMoveOneByOneSweep`), válido para **potenciales no armónicos** (`VEXT_COS2`, doble pozo, gaussiano, etc.), **sistemas homogéneos con condiciones periódicas (PBC)** (`TRAP=0`, donde la superfluidez del Worm usa el *winding number* $\rho_s/\rho = T\langle W^2\rangle/(DN)$) e incluso **sistemas interactuantes** (desactivando el Worm con `WORM=0`), además de conservar VMC, DMC y MC clásico.
+- **Algoritmo Worm** (`WORM=1`): movimientos *Open*, *Close*, *Advance*, *Recede*, *Swap* e *IraSpatialMove*, junto con estimadores de energía (primitivo y virial centroidal por ciclos), densidad, ciclos de permutación, matriz densidad de un cuerpo (**OBDM**), distribución de momentos $n(k)$ y fracción superfluida.
 
-## 1. Estructura del Repositorio
+## 1. Mapa rápido del código en C
+
+| Fichero | Qué contiene |
+| :--- | :--- |
+| `pimc.c` / `pimc.h` | Motor PIMC/Worm completo y autocontenido: macros, lectura de parámetros (`PIMCLoadParameter`), modos normales, barrido par/impar, cadena abierta, movimientos Worm, `MeasurePIMCSectorZ`, `SaveEnergyPIMC`, OBDM, $n(k)$, superfluidez y ciclo de vida por bloques. |
+| `main.c` / `main.h` | Bucle principal del simulador con los *hooks* mínimos hacia `pimc.h` (`PIMCInitRun`, `PIMCStep`, `PIMCMeasureStep`, `PIMCEndBlock`, `PIMCFinalizeRun`). |
+| `quantities.c` / `quantities.h` | Estimadores VMC/DMC/clásico y delegación en `Energy()` hacia `MeasurePIMCSectorZ()` cuando `MC == PIMC`. |
+| `rw.c` / `rw.h` | Lectura de `MC.cfg` (delegando claves PIMC/Worm en `PIMCLoadParameter`), carga segura de coordenadas y salida con búfer de la densidad radial. |
+| `randnorm.c` / `parallel.c` | Generador `ran2parallel` aislado por hilo OpenMP (sin *false sharing*) y sembrado seguro en paralelo. |
+| `utils.c` / `memory.c` / `memory.h` | Log persistente seguro con `vsnprintf`, reserva contigua de coordenadas `x, y, z` y matrices 2D contiguas. |
+
+## 2. Estructura del repositorio
 
 ```text
 Grigori_codigo/
 ├── MC                      # Binario principal (por defecto: 2D + Worm + modos normales)
 ├── MC_*                    # Variantes opcionales: MC_1D, MC_2D_worm, MC_noworm, MC_3D, MC_asan
 ├── MC.cfg                  # Configuración leída desde el directorio de trabajo actual
-├── *.c, *.h                # Código fuente en C (MC, PIMC, Worm, modos normales, DMC, VMC)
-├── Makefile                # Makefile unificado con compilación incremental en build/
-├── Makefile.txt / .AMD     # Makefiles heredados (icc / AMD)
-├── Doxyfile                # Configuración de Doxygen para documentación del código C
-├── scritpt_Rdz_grigori     # Script heredado de graficación rápida con gnuplot (outrdz.dat)
-├── build/                  # Objetos y dependencias compiladas por configuración (generado por make)
-├── scripts/                # Campañas PIMC, benchmarks, verificación Worm, análisis y utilidades
-└── Resultados/             # Salidas numéricas, trazas y figuras organizadas por estudio/campaña
+├── pimc.c, pimc.h          # Motor PIMC, modos normales y algoritmo Worm autocontenido
+├── *.c, *.h                # Motor base en C (hooks mínimos en main.c, rw.c y quantities.c)
+├── INTEGRACION_PIMC.md     # Resumen de los hooks mínimos fuera de pimc.c / pimc.h
+├── Makefile                # Compilación incremental en build/ sin tocar cabeceras
+├── Doxyfile                # Configuración de Doxygen para generar esta documentación HTML
+├── docs/                   # Estilos CSS y configuración de MathJax para Doxygen
+├── build/                  # Objetos y dependencias compiladas por configuración
+├── scripts/                # Campañas PIMC, benchmarks, verificación Worm y gráficas
+└── Resultados/             # Salidas numéricas, trazas y figuras por campaña
 ```
 
-> [!NOTE]
-> Varios scripts de análisis 2D y de verificación Worm (`generar_densidad_comparativa.py`, `generar_graficos_energia.py`, `generar_graficos_obdm.py`, `generar_graficos_superfluidez.py`, `generar_graficos_dornheim_worm.py`) exportan también una copia de las figuras PNG/PDF a `../overleaf/imágenes/` si la ruta es accesible.
+> **Nota:** varios scripts de análisis 2D y verificación Worm (`generar_densidad_comparativa.py`, `generar_graficos_energia.py`, `generar_graficos_obdm.py`, `generar_graficos_superfluidez.py`, `generar_graficos_dornheim_worm.py`) copian también las figuras a `../overleaf/imágenes/` si existe esa carpeta (se puede evitar con `--no-overleaf` cuando esté disponible).
 
----
-
-## 2. Requisitos y Compilación
+## 3. Requisitos y compilación
 
 - **Compilador C:** `gcc` con soporte OpenMP (recomendado; configurable vía `CC`) o `icc`.
 - **Python 3.8+:** `pip install numpy matplotlib scipy`
@@ -62,16 +73,13 @@ gcc -O3 -fopenmp -std=c99 *.c -lm -o MC
 
 Las opciones aceptadas por `make` son `DIM=1D|2D|3D`, `WORM=1|0`, `NORMAL_MODES=1|0`, `TRAP=1|0`, `OPT=-O3`, `DEBUG=0|1`, `ASAN=0|1`, `OPENMP=1|0`, `TARGET=MC` y `EXTRA_CPPFLAGS=...`. Cada combinación compila de forma incremental en `build/<CFG_TAG>/` y recompila automáticamente cuando cambian las macros.
 
-> [!NOTE]
-> Las macros por defecto de `main.h` (`TRIAL_2D`, `BC_ABSENT`, `TRAP_POTENTIAL`, `PIMC_HARMONIC_NORMAL_MODES`, `WORM_ALGORITHM`) pueden cambiarse sin editar `main.h` mediante `make DIM=... WORM=... NORMAL_MODES=... TRAP=...` o pasando flags `-DTRIAL_1D`, `-DTRIAL_3D`, `-DNO_WORM_ALGORITHM`, `-DNO_PIMC_HARMONIC_NORMAL_MODES`, `-DNO_TRAP_POTENTIAL` al compilar manualmente.
+> **Nota sobre simulaciones no armónicas o sin trampa:** las macros por defecto de `main.h` y `pimc.h` (`TRIAL_2D`, `BC_ABSENT`, `TRAP_POTENTIAL`, `PIMC_HARMONIC_NORMAL_MODES`, `WORM_ALGORITHM`) se cambian desde el `Makefile` sin editar cabeceras. Por ejemplo, para simular sin trampa armónica ni modos normales usa `make -j TRAP=0 NORMAL_MODES=0 EXTRA_CPPFLAGS="-DBC_2DPBC_SQUARE"` (o añade otro potencial externo como `-DVEXT_COS2` o `-DVEXT_TRAP_DOUBLE_WELL` con `NORMAL_MODES=0`).
 
----
+## 4. Configuración (`MC.cfg`), variables de entorno y salidas
 
-## 3. Configuración (`MC.cfg`), Variables de Entorno y Salidas
-
-> [!IMPORTANT]
-> - **Sintaxis estricta:** los parámetros de `MC.cfg` deben escribirse sin espacio antes del signo `=` (por ejemplo `T= 0.5`, **no** `T = 0.5`).
-> - **Lectura desde el directorio actual:** el binario lee siempre el archivo `MC.cfg` del directorio donde se ejecuta (`./MC`), sin aceptar la ruta por línea de comandos.
+> **Importante:**
+> - **Sintaxis estricta:** en `MC.cfg` no puede haber espacio antes de `=` (escribe `T= 0.5`, nunca `T = 0.5`).
+> - **Directorio de trabajo:** el ejecutable lee siempre el `MC.cfg` de la carpeta desde donde lo lanzas (`./MC`).
 
 ### Parámetros principales de `MC.cfg`
 
@@ -116,15 +124,13 @@ Las opciones aceptadas por `make` son `DIM=1D|2D|3D`, `WORM=1|0`, `NORMAL_MODES=
 - `outworm_obdm.dat`, `outworm_obdm_dist.dat`, `outworm_obdm_endpoint_radii.dat`, `outworm_obdm_all.dat`: matriz OBDM $\rho_1(x, x')$ en el sector $G$ (`gap == 1`), distribución de separación entre extremos, radios de extremos y estadística de todos los pares.
 - `outworm_snapshots.dat`: capturas *before/after* de eventos del algoritmo Worm (solo se crea si `worm_save_snapshots= 1` o `WORM_SAVE_SNAPSHOTS=1`).
 
----
+## 5. Uso rápido
 
-## 4. Uso Rápido
-
-Ejecutar siempre los comandos desde la raíz del repositorio (`Grigori_codigo/`).
+Ejecuta los comandos desde la raíz del repositorio (`Grigori_codigo/`).
 
 ### Simulación individual 1D y diagnóstico básico
-> [!TIP]
-> El binario `./MC` por defecto compila en **2D + Worm**, mientras que `Script_Armonico1D_basico.py` contrasta contra el modelo exacto **1D de 1 partícula**. Compila `./MC_1D` (o usa `DIM=1D WORM=0`) y asegúrate de fijar `N= 1` en `MC.cfg` antes de lanzar la simulación 1D.
+
+> **Consejo:** el binario `./MC` por defecto compila en **2D + Worm**, mientras que `Script_Armonico1D_basico.py` compara contra la solución exacta **1D de 1 partícula**. Compila `./MC_1D` (o usa `DIM=1D WORM=0`) y fija `N= 1` en `MC.cfg` antes de lanzarlo.
 
 ```bash
 make -j MC_1D
@@ -185,9 +191,7 @@ python3 scripts/generar_graficos_obdm.py Resultados/Verificacion_OBDM/sim_run
 python3 scripts/generar_graficos_dornheim_worm.py               # o --from-simulation outworm_snapshots.dat
 ```
 
----
-
-## 5. Scripts de Análisis y Verificación (`scripts/`)
+## 6. Scripts de análisis y verificación (`scripts/`)
 
 | Script | Propósito | Opciones CLI principales |
 | :--- | :--- | :--- |
@@ -210,9 +214,7 @@ python3 scripts/generar_graficos_dornheim_worm.py               # o --from-simul
 | `pimc_common.py` | Módulo común: fórmulas analíticas 2D, lectura/estadística por bloques y compilador `make`/`gcc`. | Biblioteca importada por los scripts |
 | `worm_config.py` | Resolución unificada del parámetro `N` (entorno `WORM_PARTICLES` o `MC.cfg`). | Biblioteca importada por los scripts |
 
----
-
-## 6. Referencias Analíticas (Oscilador Armónico 1D y 2D)
+## 7. Referencias analíticas (oscilador armónico 1D y 2D)
 
 En unidades reducidas ($\hbar = m = \omega = k_B = 1$) con $\beta = 1/T$:
 

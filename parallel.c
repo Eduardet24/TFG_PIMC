@@ -171,11 +171,14 @@ void ParallelInitialize2(void) {
   Message("done\n\n");
 }
 
-/**************************** ParallelRandInit ********************************/
+/**
+ * @brief Inicializa `ran2` en cada proceso MPI con una semilla negativa distinta por rango.
+ */
 void ParallelRandInit(void) {
 #ifndef USE_RAN2_GENERATOR
   Error("define USE_RAN2_GENERATOR");
 #endif
+  /* ran2 exige semilla negativa para inicializar la tabla de barajado iv[]. */
   rand_seed = -(long int)(pow(2.,myid+3.)-1.);
 
   Message(" Ran2() random number generator started with seed %li\n", rand_seed);
@@ -1227,7 +1230,13 @@ DOUBLE RandomCritical(void) {
   return xi;
 }
 
-/**************************** ParallelRandInit ********************************/
+/**
+ * @brief Inicializa `ran2parallel` de forma independiente en cada hilo OpenMP.
+ *
+ * Comprueba que el número de hilo no supere el tamaño de las tablas de semillas,
+ * convierte cada semilla a negativa y hace una llamada inicial por hilo para
+ * rellenar su estado privado antes de entrar en los bucles Monte Carlo.
+ */
 void ParallelRandInit(void) {
 #ifndef USE_RAN2_GENERATOR
   Error("define USE_RAN2_GENERATOR");
@@ -1241,6 +1250,7 @@ void ParallelRandInit(void) {
       Error("  Not enough seeds for parallel random number generator, %i >= %i, recompile\n",
             tid, rand_seed_parallel_length < OPENMP_MAX_NPROC ? rand_seed_parallel_length : OPENMP_MAX_NPROC);
     }
+    /* Aseguramos semilla negativa para forzar el sembrado inicial de la tabla de cada hilo. */
     if(rand_seed_parallel[tid] > 0) rand_seed_parallel[tid] = -rand_seed_parallel[tid];
     if(rand_seed_parallel[tid] == 0) rand_seed_parallel[tid] = -(long)(tid + 1);
 #pragma omp critical

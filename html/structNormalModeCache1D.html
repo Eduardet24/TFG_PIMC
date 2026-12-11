@@ -1,0 +1,373 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia de la estructura NormalModeCache1D</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('structNormalModeCache1D.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-attribs">Campos de datos</a>  </div>
+  <div class="headertitle"><div class="title">Referencia de la estructura NormalModeCache1D</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Caché precalculada de desviaciones típicas y rotaciones de Fourier para un anillo armónico 1D.  
+ <a href="structNormalModeCache1D.html#details">Más...</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Campos de datos</h2></td></tr>
+<tr class="memitem:a9687d4636b117f2b91297d22fcbdfc09" id="r_a9687d4636b117f2b91297d22fcbdfc09"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a9687d4636b117f2b91297d22fcbdfc09">ring_beads</a></td></tr>
+<tr class="separator:a9687d4636b117f2b91297d22fcbdfc09"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a875fee76147e9b5197715a07aa5a54e7" id="r_a875fee76147e9b5197715a07aa5a54e7"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a875fee76147e9b5197715a07aa5a54e7">tau</a></td></tr>
+<tr class="separator:a875fee76147e9b5197715a07aa5a54e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae182dd8ea742089bbbee1ec4ffe879c9" id="r_ae182dd8ea742089bbbee1ec4ffe879c9"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#ae182dd8ea742089bbbee1ec4ffe879c9">omega2</a></td></tr>
+<tr class="separator:ae182dd8ea742089bbbee1ec4ffe879c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad2e85fe4f9ee34ac370a2cb613afc97d" id="r_ad2e85fe4f9ee34ac370a2cb613afc97d"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#ad2e85fe4f9ee34ac370a2cb613afc97d">inv_sqrt_n</a></td></tr>
+<tr class="separator:ad2e85fe4f9ee34ac370a2cb613afc97d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae98b4ecb084365320a2c717734263d9c" id="r_ae98b4ecb084365320a2c717734263d9c"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#ae98b4ecb084365320a2c717734263d9c">amp_mode</a></td></tr>
+<tr class="separator:ae98b4ecb084365320a2c717734263d9c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4c5383dd43d49cb573e332fd690fd64" id="r_ae4c5383dd43d49cb573e332fd690fd64"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#ae4c5383dd43d49cb573e332fd690fd64">sigma0</a></td></tr>
+<tr class="separator:ae4c5383dd43d49cb573e332fd690fd64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a70943dbca5df9102c0624f001b5969f8" id="r_a70943dbca5df9102c0624f001b5969f8"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a70943dbca5df9102c0624f001b5969f8">sigma_nyq</a></td></tr>
+<tr class="separator:a70943dbca5df9102c0624f001b5969f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae368bd61285cdecbca3f659e7bf17425" id="r_ae368bd61285cdecbca3f659e7bf17425"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#ae368bd61285cdecbca3f659e7bf17425">n_modes</a></td></tr>
+<tr class="separator:ae368bd61285cdecbca3f659e7bf17425"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a703dcb8c55146dacc474adacd038ea78" id="r_a703dcb8c55146dacc474adacd038ea78"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a703dcb8c55146dacc474adacd038ea78">cap_modes</a></td></tr>
+<tr class="separator:a703dcb8c55146dacc474adacd038ea78"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9d87e07274cf28186569a6bb4bf5f3ce" id="r_a9d87e07274cf28186569a6bb4bf5f3ce"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a9d87e07274cf28186569a6bb4bf5f3ce">sigma_mode</a></td></tr>
+<tr class="separator:a9d87e07274cf28186569a6bb4bf5f3ce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6642ac7dfdd17b3f929826df01fdc4ff" id="r_a6642ac7dfdd17b3f929826df01fdc4ff"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a6642ac7dfdd17b3f929826df01fdc4ff">step_cos</a></td></tr>
+<tr class="separator:a6642ac7dfdd17b3f929826df01fdc4ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a310712312c3dbb96eff55007ef3367e3" id="r_a310712312c3dbb96eff55007ef3367e3"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structNormalModeCache1D.html#a310712312c3dbb96eff55007ef3367e3">step_sin</a></td></tr>
+<tr class="separator:a310712312c3dbb96eff55007ef3367e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Caché precalculada de desviaciones típicas y rotaciones de Fourier para un anillo armónico 1D. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00164">164</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+</div><h2 class="groupheader">Documentación de campos</h2>
+<a id="ae98b4ecb084365320a2c717734263d9c" name="ae98b4ecb084365320a2c717734263d9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae98b4ecb084365320a2c717734263d9c">&#9670;&#160;</a></span>amp_mode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE NormalModeCache1D::amp_mode</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Amplitud \(\sqrt{2/M}\) para los modos armónicos \(m = 1 \dots \lfloor (M-1)/2 \rfloor\). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00169">169</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a703dcb8c55146dacc474adacd038ea78" name="a703dcb8c55146dacc474adacd038ea78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a703dcb8c55146dacc474adacd038ea78">&#9670;&#160;</a></span>cap_modes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int NormalModeCache1D::cap_modes</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Capacidad reservada en <code>sigma_mode</code>, <code>step_cos</code> y <code>step_sin</code>. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00173">173</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ad2e85fe4f9ee34ac370a2cb613afc97d" name="ad2e85fe4f9ee34ac370a2cb613afc97d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2e85fe4f9ee34ac370a2cb613afc97d">&#9670;&#160;</a></span>inv_sqrt_n</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE NormalModeCache1D::inv_sqrt_n</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Factor de normalización \(1/\sqrt{M}\) para los modos DC y Nyquist. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00168">168</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ae368bd61285cdecbca3f659e7bf17425" name="ae368bd61285cdecbca3f659e7bf17425"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae368bd61285cdecbca3f659e7bf17425">&#9670;&#160;</a></span>n_modes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int NormalModeCache1D::n_modes</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Número de pares de modos coseno/seno: \(\lfloor (M-1)/2 \rfloor\). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00172">172</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ae182dd8ea742089bbbee1ec4ffe879c9" name="ae182dd8ea742089bbbee1ec4ffe879c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae182dd8ea742089bbbee1ec4ffe879c9">&#9670;&#160;</a></span>omega2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE NormalModeCache1D::omega2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Cuadrado de la frecuencia de trampa \(\omega^2\) del eje correspondiente. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00167">167</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a9687d4636b117f2b91297d22fcbdfc09" name="a9687d4636b117f2b91297d22fcbdfc09"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9687d4636b117f2b91297d22fcbdfc09">&#9670;&#160;</a></span>ring_beads</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int NormalModeCache1D::ring_beads</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Longitud total del anillo \(M\) (en número de beads). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00165">165</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ae4c5383dd43d49cb573e332fd690fd64" name="ae4c5383dd43d49cb573e332fd690fd64"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4c5383dd43d49cb573e332fd690fd64">&#9670;&#160;</a></span>sigma0</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE NormalModeCache1D::sigma0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Desviación típica del modo cero (centroide): \(1/\sqrt{\tau\omega^2}\). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00170">170</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a9d87e07274cf28186569a6bb4bf5f3ce" name="a9d87e07274cf28186569a6bb4bf5f3ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d87e07274cf28186569a6bb4bf5f3ce">&#9670;&#160;</a></span>sigma_mode</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* NormalModeCache1D::sigma_mode</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Desviaciones típicas \(\sigma_m = 1/\sqrt{\lambda_m}\) por modo. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00174">174</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a70943dbca5df9102c0624f001b5969f8" name="a70943dbca5df9102c0624f001b5969f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70943dbca5df9102c0624f001b5969f8">&#9670;&#160;</a></span>sigma_nyq</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE NormalModeCache1D::sigma_nyq</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Desviación típica del modo Nyquist (si \(M\) es par): \(1/\sqrt{4/\tau + \tau\omega^2}\). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00171">171</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a6642ac7dfdd17b3f929826df01fdc4ff" name="a6642ac7dfdd17b3f929826df01fdc4ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6642ac7dfdd17b3f929826df01fdc4ff">&#9670;&#160;</a></span>step_cos</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* NormalModeCache1D::step_cos</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Valores precalculados \(\cos(2\pi m / M)\) para la recurrencia trigonométrica. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00175">175</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a310712312c3dbb96eff55007ef3367e3" name="a310712312c3dbb96eff55007ef3367e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a310712312c3dbb96eff55007ef3367e3">&#9670;&#160;</a></span>step_sin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* NormalModeCache1D::step_sin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Valores precalculados \(\sin(2\pi m / M)\) para la recurrencia trigonométrica. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00176">176</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a875fee76147e9b5197715a07aa5a54e7" name="a875fee76147e9b5197715a07aa5a54e7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a875fee76147e9b5197715a07aa5a54e7">&#9670;&#160;</a></span>tau</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE NormalModeCache1D::tau</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Paso en tiempo imaginario \(\tau = 1/(T \cdot \text{Nwalkers})\). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00166">166</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<hr/>La documentación de esta estructura está generada del siguiente archivo:<ul>
+<li><a class="el" href="pimc_8c_source.html">pimc.c</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="structNormalModeCache1D.html">NormalModeCache1D</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Motor QMC / PIMC y Algoritmo Worm — Versión Autocontenida (TFG)</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('index.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div><div class="header">
+  <div class="headertitle"><div class="title">Motor QMC / PIMC y Algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> — Versión Autocontenida (TFG) </div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p><a class="anchor" id="md_README"></a> Código de trabajo del TFG para simulaciones de <b>Monte Carlo Cuántico (QMC)</b> en C (<code>C99</code> + OpenMP), centrado en <b>Path Integral Monte Carlo (PIMC)</b> y el <b>algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a></b> bosónico en <b>1D, 2D y 3D</b>. En esta rama (<code>pimc-autocontenido</code>) toda la lógica PIMC, los modos normales y el algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> están encapsulados en <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code> y <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code>, conectándose al motor base de G. E. Astrakharchik (2001–2017) mediante un conjunto mínimo de <em>hooks</em> (ver <a class="el" href="md_INTEGRACION__PIMC.html">Guía de integración autocontenida</a>).</p>
+<p>Qué regímenes soporta el código:</p>
+<ul>
+<li><b>Trampa armónica con modos normales</b> (<code>TRAP=1</code>, <code>NORMAL_MODES=1</code>): muestreo directo y exacto (aceptación 100%) en modos de Fourier para partículas no interactuantes, eliminando la autocorrelación lenta al aumentar el número de <em>beads</em>. Es el banco de pruebas principal del TFG porque dispone de soluciones analíticas exactas en 1D y 2D.</li>
+<li><b>Sin trampa armónica, otros potenciales o interacciones</b> (<code>NORMAL_MODES=0</code>): el motor cambia automáticamente al barrido Metropolis <em>bead-a-bead</em> en paralelo (<code>PIMCMoveOneByOneSweep</code>), válido para <b>potenciales no armónicos</b> (<code>VEXT_COS2</code>, doble pozo, gaussiano, etc.), <b>sistemas homogéneos con condiciones periódicas (PBC)</b> (<code>TRAP=0</code>, donde la superfluidez del <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> usa el <em>winding number</em> $\rho_s/\rho = T\langle W^2\rangle/(DN)$) e incluso <b>sistemas interactuantes</b> (desactivando el <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> con <code>WORM=0</code>), además de conservar VMC, DMC y MC clásico.</li>
+<li><b>Algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a></b> (<code>WORM=1</code>): movimientos <em>Open</em>, <em>Close</em>, <em>Advance</em>, <em>Recede</em>, <em>Swap</em> e <em>IraSpatialMove</em>, junto con estimadores de energía (primitivo y virial centroidal por ciclos), densidad, ciclos de permutación, matriz densidad de un cuerpo (<b>OBDM</b>), distribución de momentos $n(k)$ y fracción superfluida.</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md8"></a>
+1. Mapa rápido del código en C</h1>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadLeft">Fichero   </th><th class="markdownTableHeadLeft">Qué contiene    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code> / <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code>   </td><td class="markdownTableBodyLeft">Motor PIMC/Worm completo y autocontenido: macros, lectura de parámetros (<code>PIMCLoadParameter</code>), modos normales, barrido par/impar, cadena abierta, movimientos <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>, <code>MeasurePIMCSectorZ</code>, <code>SaveEnergyPIMC</code>, OBDM, $n(k)$, superfluidez y ciclo de vida por bloques.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code><a class="el" href="main_8c.html" title="Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y hooks mínimos hacia PIMC/Worm).">main.c</a></code> / <code><a class="el" href="main_8h.html" title="Macros base de configuración en compilación, estructuras globales y estado compartido del simulador.">main.h</a></code>   </td><td class="markdownTableBodyLeft">Bucle principal del simulador con los <em>hooks</em> mínimos hacia <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code> (<code>PIMCInitRun</code>, <code>PIMCStep</code>, <code>PIMCMeasureStep</code>, <code>PIMCEndBlock</code>, <code>PIMCFinalizeRun</code>).    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code><a class="el" href="quantities_8c.html" title="Cálculo de energías y observables físicos en VMC, DMC y MC clásico (con hook PIMC hacia pimc....">quantities.c</a></code> / <code><a class="el" href="quantities_8h.html" title="Declaraciones de estimadores de energía, densidad radial y observables MC.">quantities.h</a></code>   </td><td class="markdownTableBodyLeft">Estimadores VMC/DMC/clásico y delegación en <code><a class="el" href="quantities_8c.html#ae921d34cb2d5cbe7d58edcc3d06ab0df" title="Devuelve la energía media por partícula sobre todos los walkers vivos.">Energy()</a></code> hacia <code><a class="el" href="pimc_8c.html#a8afa020f3bb4dc3ae923b7092a007cf6" title="Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.">MeasurePIMCSectorZ()</a></code> cuando <code>MC == PIMC</code>.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code><a class="el" href="rw_8c.html" title="Lectura de parámetros (MC.cfg), carga de coordenadas y escritura con búfer en disco.">rw.c</a></code> / <code><a class="el" href="rw_8h.html" title="Declaraciones de lectura de configuración (MC.cfg) y escritura de resultados en disco.">rw.h</a></code>   </td><td class="markdownTableBodyLeft">Lectura de <code>MC.cfg</code> (delegando claves PIMC/Worm en <code>PIMCLoadParameter</code>), carga segura de coordenadas y salida con búfer de la densidad radial.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code><a class="el" href="randnorm_8c.html" title="Generadores de números aleatorios uniformes (ran2 / ran2parallel) y gaussianos.">randnorm.c</a></code> / <code><a class="el" href="parallel_8c_source.html">parallel.c</a></code>   </td><td class="markdownTableBodyLeft">Generador <code>ran2parallel</code> aislado por hilo OpenMP (sin <em>false sharing</em>) y sembrado seguro en paralelo.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code><a class="el" href="utils_8c.html" title="Utilidades de registro en MC.log, salida formateada segura y diagnósticos auxiliares.">utils.c</a></code> / <code><a class="el" href="memory_8c_source.html">memory.c</a></code> / <code><a class="el" href="memory_8h.html" title="Declaraciones y macros para reserva contigua y copia de walkers y mallas.">memory.h</a></code>   </td><td class="markdownTableBodyLeft">Log persistente seguro con <code>vsnprintf</code>, reserva contigua de coordenadas <code>x, y, z</code> y matrices 2D contiguas.   </td></tr>
+</table>
+<h1><a class="anchor" id="autotoc_md9"></a>
+2. Estructura del repositorio</h1>
+<div class="fragment"><div class="line">Grigori_codigo/</div>
+<div class="line">├── MC                      # Binario principal (por defecto: 2D + Worm + modos normales)</div>
+<div class="line">├── MC_*                    # Variantes opcionales: MC_1D, MC_2D_worm, MC_noworm, MC_3D, MC_asan</div>
+<div class="line">├── MC.cfg                  # Configuración leída desde el directorio de trabajo actual</div>
+<div class="line">├── pimc.c, pimc.h          # Motor PIMC, modos normales y algoritmo Worm autocontenido</div>
+<div class="line">├── *.c, *.h                # Motor base en C (hooks mínimos en main.c, rw.c y quantities.c)</div>
+<div class="line">├── INTEGRACION_PIMC.md     # Resumen de los hooks mínimos fuera de pimc.c / pimc.h</div>
+<div class="line">├── Makefile                # Compilación incremental en build/ sin tocar cabeceras</div>
+<div class="line">├── Doxyfile                # Configuración de Doxygen para generar esta documentación HTML</div>
+<div class="line">├── docs/                   # Estilos CSS y configuración de MathJax para Doxygen</div>
+<div class="line">├── build/                  # Objetos y dependencias compiladas por configuración</div>
+<div class="line">├── scripts/                # Campañas PIMC, benchmarks, verificación Worm y gráficas</div>
+<div class="line">└── Resultados/             # Salidas numéricas, trazas y figuras por campaña</div>
+</div><!-- fragment --><blockquote class="doxtable">
+<p>&zwj;<b>Nota:</b> varios scripts de análisis 2D y verificación <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code>generar_densidad_comparativa.py</code>, <code>generar_graficos_energia.py</code>, <code>generar_graficos_obdm.py</code>, <code>generar_graficos_superfluidez.py</code>, <code>generar_graficos_dornheim_worm.py</code>) copian también las figuras a <code>../overleaf/imágenes/</code> si existe esa carpeta (se puede evitar con <code>--no-overleaf</code> cuando esté disponible). </p>
+</blockquote>
+<h1><a class="anchor" id="autotoc_md10"></a>
+3. Requisitos y compilación</h1>
+<ul>
+<li><b>Compilador C:</b> <code>gcc</code> con soporte OpenMP (recomendado; configurable vía <code>CC</code>) o <code>icc</code>.</li>
+<li><b>Python 3.8+:</b> <code>pip install numpy matplotlib scipy</code></li>
+<li><b>Opcionales:</b> <code>gnuplot</code> (<code>scritpt_Rdz_grigori</code>), <code>doxygen</code> (<code>Doxyfile</code>), <code>pdftocairo</code> (<code>poppler-utils</code>, opcional para extraer esquemas SVG desde PDF en <code>generar_graficos_dornheim_worm.py</code>).</li>
+</ul>
+<p>Compilación desde la raíz (<code>Grigori_codigo/</code>):</p>
+<div class="fragment"><div class="line"># Compilación incremental recomendada (genera ./MC con 2D + Worm + modos normales)</div>
+<div class="line">make -j</div>
+<div class="line"> </div>
+<div class="line"># Targets predefinidos para distintas configuraciones físicas y de depuración</div>
+<div class="line">make -j MC_1D                       # 1D sin algoritmo Worm y con modos normales</div>
+<div class="line">make -j MC_2D_worm                  # 2D con Worm y modos normales</div>
+<div class="line">make -j MC_noworm                   # 2D sin Worm</div>
+<div class="line">make -j MC_3D                       # 3D con Worm y modos normales</div>
+<div class="line">make -j MC_asan                     # 2D con AddressSanitizer (-fsanitize=address)</div>
+<div class="line"> </div>
+<div class="line"># Compilación personalizada sobre ./MC</div>
+<div class="line">make -j DIM=1D WORM=0 NORMAL_MODES=1</div>
+<div class="line">make -j DIM=2D WORM=1 DEBUG=1 OPENMP=0</div>
+<div class="line"> </div>
+<div class="line"># Utilidades del Makefile</div>
+<div class="line">make help</div>
+<div class="line">make clean                          # Borra build/</div>
+<div class="line">make distclean                      # Borra build/ y los binarios compilados</div>
+<div class="line"> </div>
+<div class="line"># Compilación manual equivalente con GCC (configuración por defecto de main.h: 2D + Worm)</div>
+<div class="line">gcc -O3 -fopenmp -std=c99 *.c -lm -o MC</div>
+</div><!-- fragment --><p>Las opciones aceptadas por <code>make</code> son <code>DIM=1D|2D|3D</code>, <code>WORM=1|0</code>, <code>NORMAL_MODES=1|0</code>, <code>TRAP=1|0</code>, <code>OPT=-O3</code>, <code>DEBUG=0|1</code>, <code>ASAN=0|1</code>, <code>OPENMP=1|0</code>, <code>TARGET=MC</code> y <code>EXTRA_CPPFLAGS=...</code>. Cada combinación compila de forma incremental en <code>build/&lt;CFG_TAG&gt;/</code> y recompila automáticamente cuando cambian las macros.</p>
+<blockquote class="doxtable">
+<p>&zwj;<b>Nota sobre simulaciones no armónicas o sin trampa:</b> las macros por defecto de <code><a class="el" href="main_8h.html" title="Macros base de configuración en compilación, estructuras globales y estado compartido del simulador.">main.h</a></code> y <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code> (<code>TRIAL_2D</code>, <code>BC_ABSENT</code>, <code>TRAP_POTENTIAL</code>, <code>PIMC_HARMONIC_NORMAL_MODES</code>, <code>WORM_ALGORITHM</code>) se cambian desde el <code>Makefile</code> sin editar cabeceras. Por ejemplo, para simular sin trampa armónica ni modos normales usa <code>make -j TRAP=0 NORMAL_MODES=0 EXTRA_CPPFLAGS="-DBC_2DPBC_SQUARE"</code> (o añade otro potencial externo como <code>-DVEXT_COS2</code> o <code>-DVEXT_TRAP_DOUBLE_WELL</code> con <code>NORMAL_MODES=0</code>). </p>
+</blockquote>
+<h1><a class="anchor" id="autotoc_md11"></a>
+4. Configuración (&lt;tt&gt;MC.cfg&lt;/tt&gt;), variables de entorno y salidas</h1>
+<blockquote class="doxtable">
+<p>&zwj;<b>Importante:</b></p><ul>
+<li><b>Sintaxis estricta:</b> en <code>MC.cfg</code> no puede haber espacio antes de <code>=</code> (escribe <code>T= 0.5</code>, nunca <code>T = 0.5</code>).</li>
+<li><b>Directorio de trabajo:</b> el ejecutable lee siempre el <code>MC.cfg</code> de la carpeta desde donde lo lanzas (<code>./MC</code>). </li>
+</ul>
+</blockquote>
+<h2><a class="anchor" id="autotoc_md12"></a>
+Parámetros principales de &lt;tt&gt;MC.cfg&lt;/tt&gt;</h2>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadLeft">Parámetro   </th><th class="markdownTableHeadLeft">Valor típico   </th><th class="markdownTableHeadLeft">Descripción    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>MC=</code>   </td><td class="markdownTableBodyLeft"><code>3</code>   </td><td class="markdownTableBodyLeft">Método: <code>0</code> (VMC), <code>1</code> (DMC), <code>3</code> (PIMC).    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>Npop=</code>   </td><td class="markdownTableBodyLeft"><code>5</code> .. <code>64</code>   </td><td class="markdownTableBodyLeft">Número de <em>beads</em> o réplicas temporales ($N_{\text{beads}}$).    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>NwalkersMax=</code>   </td><td class="markdownTableBodyLeft"><code>&gt;= Npop</code> (ej. <code>60</code>)   </td><td class="markdownTableBodyLeft">Tamaño máximo reservado para <em>beads</em>/*walkers* (mantener <code>NwalkersMax &gt;= Npop</code>).    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>T=</code>   </td><td class="markdownTableBodyLeft"><code>0.2</code> .. <code>4.0</code>   </td><td class="markdownTableBodyLeft">Temperatura en unidades reducidas ($\hbar = m = \omega = k_B = 1$).    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>N=</code>   </td><td class="markdownTableBodyLeft"><code>1</code> .. <code>8</code>   </td><td class="markdownTableBodyLeft">Número de partículas.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>omega_x=</code>, <code>omega_y=</code>, <code>omega_z=</code>   </td><td class="markdownTableBodyLeft"><code>1</code>   </td><td class="markdownTableBodyLeft">Frecuencias del potencial armónico (1D usa <code>z</code>; 2D usa <code>x, y</code>; 3D usa <code>x, y, z</code>).    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>acceptance_rate=</code>   </td><td class="markdownTableBodyLeft"><code>50</code>   </td><td class="markdownTableBodyLeft">Tasa de aceptación objetivo (%). Con <code>0</code> usa paso fijo <code>dt_vmc</code>.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>blck_heating=</code> / <code>blck=</code>   </td><td class="markdownTableBodyLeft"><code>20</code> / <code>50</code> (base)   </td><td class="markdownTableBodyLeft">Bloques de termalización y de producción (en campañas suelen usarse <code>100</code> / <code>400</code>–<code>1000</code>).    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>Niter=</code> / <code>Nmeasure=</code>   </td><td class="markdownTableBodyLeft"><code>500</code> / <code>1</code>   </td><td class="markdownTableBodyLeft">Iteraciones por bloque y periodo de muestreo.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>measure_energy=</code>   </td><td class="markdownTableBodyLeft"><code>1</code>   </td><td class="markdownTableBodyLeft">Activa (<code>1</code>) o desactiva (<code>0</code>) la medida de energía.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>measure_RadDistr=</code> / <code>measure_PairDistr=</code>   </td><td class="markdownTableBodyLeft"><code>1</code> / <code>0</code>   </td><td class="markdownTableBodyLeft">Activa el guardado de densidad radial/espacial (<code>outrd.dat</code>) y de pares.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>save_energy_iter=</code>   </td><td class="markdownTableBodyLeft"><code>1</code> (defecto C)   </td><td class="markdownTableBodyLeft">Activa (<code>1</code>) o desactiva (<code>0</code>) la escritura iteración a iteración en <code>oute.dat</code>.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>worm_C=</code>   </td><td class="markdownTableBodyLeft"><code>0.004167</code>   </td><td class="markdownTableBodyLeft">Parámetro de fugacidad $C$ del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (escala con $N$ y $N_{\text{beads}}$).    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>worm_swap=</code>   </td><td class="markdownTableBodyLeft"><code>1</code>   </td><td class="markdownTableBodyLeft">Activa (<code>1</code>) o desactiva (<code>0</code>) movimientos <em>Swap</em> de permutación bosónica.    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>worm_save_snapshots=</code>   </td><td class="markdownTableBodyLeft"><code>0</code> (defecto C)   </td><td class="markdownTableBodyLeft">Activa (<code>1</code>) o desactiva (<code>0</code>) el guardado de trazas en <code>outworm_snapshots.dat</code>.    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>worm_obdm_max=</code> / <code>worm_obdm_grid=</code>   </td><td class="markdownTableBodyLeft"><code>3.5</code> / <code>100</code>   </td><td class="markdownTableBodyLeft">Rango <code>[-max, max]</code> y resolución de la malla OBDM del <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.   </td></tr>
+</table>
+<h2><a class="anchor" id="autotoc_md13"></a>
+Variables de entorno útiles</h2>
+<ul>
+<li>**Motor en C (<code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code>):**<ul>
+<li><code>WORM_DISABLE_SWAP=1</code>: desactiva permutaciones <em>Swap</em> (partículas distinguibles) sin modificar <code>MC.cfg</code>.</li>
+<li><code>WORM_SAVE_SNAPSHOTS=1</code>: habilita el guardado de <code>outworm_snapshots.dat</code> en ejecución.</li>
+</ul>
+</li>
+<li><b>Scripts Python:</b><ul>
+<li><code>WORM_PARTICLES</code>: sobrescribe el número de partículas $N$ leído por <code>worm_config.py</code>.</li>
+<li><code>PIMC_RESULTS_BASE</code>: directorio base de salida para <code>Script_Comparacion_N_Particulas_2D.py</code>.</li>
+<li><code>DORNHEIM_PDF</code>: ruta opcional al PDF de referencia para <code>generar_graficos_dornheim_worm.py</code>.</li>
+<li><code>WORM_FASE2_*</code>, <code>WORM_FASE3_*</code>, <code>WORM_FASE4_*</code>, <code>WORM_OBDM_*</code> (<code>*_RUN_DIR</code>, <code>*_OUTPUT_DIR</code>, <code>*_EXECUTABLE</code>): personalizan rutas de ejecución, salida o ejecutable en los scripts de verificación.</li>
+</ul>
+</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md14"></a>
+Archivos de salida generados</h2>
+<ul>
+<li><code>oute.dat</code>: energías registradas cada <code>Nmeasure</code> iteraciones de producción (si <code>save_energy_iter= 1</code>), en 4 columnas: <code># Etot Epot Ekin Ekin_prim</code>.</li>
+<li><code>outrd.dat</code> / <code>outrdz.dat</code>: perfil de densidad radial o axial $n(r)$.</li>
+<li><code>MC.log</code>: registro de ejecución, configuración compilada y tasas de aceptación por bloque.</li>
+<li><code>in3Dprev.in</code>: coordenadas del último bloque en configuración cerrada (usado por <code>Script_Caminos_Armonico_2D.py</code>).</li>
+<li><code>outworm_energy_blocks.dat</code>, <code>outworm_cycle_blocks.dat</code>, <code>outworm_superfluid_blocks.dat</code>: promedios y muestras por bloque (<code># block samples ...</code>) usados para estadísticas ponderadas en 2D/Worm.</li>
+<li><code>outworm_perm.dat</code>, <code>outworm_gap.dat</code>, <code>outworm_superfluid.dat</code>: histograma final de longitud de ciclos, distribución de <em>gap</em> entre cabeza/cola del <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> y resumen del estimador de área superfluida.</li>
+<li><code>outworm_obdm.dat</code>, <code>outworm_obdm_dist.dat</code>, <code>outworm_obdm_endpoint_radii.dat</code>, <code>outworm_obdm_all.dat</code>: matriz OBDM $\rho_1(x, x')$ en el sector $G$ (<code>gap == 1</code>), distribución de separación entre extremos, radios de extremos y estadística de todos los pares.</li>
+<li><code>outworm_snapshots.dat</code>: capturas <em>before/after</em> de eventos del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (solo se crea si <code>worm_save_snapshots= 1</code> o <code>WORM_SAVE_SNAPSHOTS=1</code>).</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md15"></a>
+5. Uso rápido</h1>
+<p>Ejecuta los comandos desde la raíz del repositorio (<code>Grigori_codigo/</code>).</p>
+<h2><a class="anchor" id="autotoc_md16"></a>
+Simulación individual 1D y diagnóstico básico</h2>
+<blockquote class="doxtable">
+<p>&zwj;<b>Consejo:</b> el binario <code>./MC</code> por defecto compila en <b>2D + <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a></b>, mientras que <code>Script_Armonico1D_basico.py</code> compara contra la solución exacta <b>1D de 1 partícula</b>. Compila <code>./MC_1D</code> (o usa <code>DIM=1D WORM=0</code>) y fija <code>N= 1</code> en <code>MC.cfg</code> antes de lanzarlo. </p>
+</blockquote>
+<div class="fragment"><div class="line">make -j MC_1D</div>
+<div class="line">./MC_1D</div>
+<div class="line">python3 scripts/Script_Armonico1D_basico.py --no-show</div>
+</div><!-- fragment --><p>*(Alternativa pasando directorio o temperatura manualmente: <code>python3 scripts/Script_Armonico1D_basico.py --input-dir . -T 0.5 --plot-convergencia --no-show</code>.)*</p>
+<h2><a class="anchor" id="autotoc_md17"></a>
+Campaña automatizada por lotes (1D)</h2>
+<div class="fragment"><div class="line"># Previsualizar el plan sin ejecutar simulaciones (dry-run)</div>
+<div class="line">python3 scripts/Script_Lote_PIMC.py</div>
+<div class="line"> </div>
+<div class="line"># Compilar ./MC_1D (si falta o está desactualizado) y lanzar en paralelo</div>
+<div class="line">python3 scripts/Script_Lote_PIMC.py --run --build -j 4</div>
+<div class="line"> </div>
+<div class="line"># Barrido personalizado en temperaturas y beads</div>
+<div class="line">python3 scripts/Script_Lote_PIMC.py --run --build \</div>
+<div class="line">  --temperatures 0.5,1.0,2.0 \</div>
+<div class="line">  --beads 5,10,15,20,25,30 \</div>
+<div class="line">  --campaign lote_modos_normales_blck1000 \</div>
+<div class="line">  -j 4</div>
+</div><!-- fragment --><p> Las corridas completadas se guardan en <code>Resultados/1DArmonico/AR&lt;rate&gt;/&lt;campaña&gt;/Temp&lt;T&gt;/N&lt;beads&gt;/</code> con un marcador <code>.complete</code> (usa <code>--clean-incomplete</code> para limpiar corridas interrumpidas o <code>--force</code> para recalcular).</p>
+<p>Una vez terminada la campaña, pueden generarse las gráficas de convergencia y dependencia térmica: </p><div class="fragment"><div class="line">python3 scripts/Script_EPvsBeads.py --campaign lote_modos_normales_blck1000 --temperature 0.5 --no-show</div>
+<div class="line">python3 scripts/Script_EPvsT.py --campaign lote_modos_normales_blck1000 --beads 30 --no-show</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md18"></a>
+Caminos térmicos 2D y Benchmark Worm ($N &gt; 1$)</h2>
+<div class="fragment"><div class="line"># Compilar binario 2D + Worm por defecto (./MC)</div>
+<div class="line">make -j</div>
+<div class="line"> </div>
+<div class="line"># Visualizar caminos cerrados en tiempo imaginario en 2D (requiere ./MC en 2D)</div>
+<div class="line">python3 scripts/Script_Caminos_Armonico_2D.py</div>
+<div class="line"> </div>
+<div class="line"># Benchmark de N bosones ideales en 2D (compila binario aislado y ejecuta en paralelo)</div>
+<div class="line">python3 scripts/Script_Comparacion_N_Particulas_2D.py --run --particles 5 -j 4</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md19"></a>
+Baterías de verificación Worm y generación de figuras 2D</h2>
+<div class="fragment"><div class="line"># Verificación paso a paso (compilan el binario 2D+Worm necesario y ejecutan simulaciones aisladas)</div>
+<div class="line">python3 scripts/ejecutar_verificacion_fase2.py</div>
+<div class="line">python3 scripts/ejecutar_verificacion_fase3.py</div>
+<div class="line">python3 scripts/ejecutar_verificacion_obdm.py</div>
+<div class="line">python3 scripts/ejecutar_verificacion_fase4.py    # Activa WORM_SAVE_SNAPSHOTS=1</div>
+<div class="line"> </div>
+<div class="line"># Generadores de figuras (algunos reutilizan datos existentes salvo --run; superfluidez usa --no-run para solo graficar)</div>
+<div class="line">python3 scripts/generar_densidad_comparativa.py                 # o --replot</div>
+<div class="line">python3 scripts/generar_graficos_energia.py --run --particles 5</div>
+<div class="line">python3 scripts/generar_graficos_superfluidez.py -j 4            # o --no-run</div>
+<div class="line">python3 scripts/generar_graficos_obdm.py Resultados/Verificacion_OBDM/sim_run</div>
+<div class="line">python3 scripts/generar_graficos_dornheim_worm.py               # o --from-simulation outworm_snapshots.dat</div>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md20"></a>
+6. Scripts de análisis y verificación (&lt;tt&gt;scripts/&lt;/tt&gt;)</h1>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadLeft">Script   </th><th class="markdownTableHeadLeft">Propósito   </th><th class="markdownTableHeadLeft">Opciones CLI principales    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>Script_Lote_PIMC.py</code>   </td><td class="markdownTableBodyLeft">Campañas 1D automatizadas en malla $(T, N_{\text{beads}})$.   </td><td class="markdownTableBodyLeft"><code>--run</code>, <code>--build</code>, <code>--temperatures</code>, <code>--beads</code>, <code>--campaign</code>, <code>--clean-incomplete</code>, <code>--force</code>, <code>-j</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>Script_Armonico1D_basico.py</code>   </td><td class="markdownTableBodyLeft">Densidad $n(x)$, residuos y energía por virial de una simulación 1D.   </td><td class="markdownTableBodyLeft"><code>-T/--temperature</code>, <code>--burn-in</code>, <code>--input-dir</code>, <code>--output-dir</code>, <code>--plot-convergencia</code>, <code>--no-show</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>Script_EPvsBeads.py</code>   </td><td class="markdownTableBodyLeft">Estudio de convergencia de $E_{\text{pot}}$ en $1/N_{\text{beads}}^2$ y extrapolación al continuo.   </td><td class="markdownTableBodyLeft"><code>--estimator</code>, <code>--campaign</code>, <code>--temperature</code>, <code>--no-show</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>Script_EPvsT.py</code>   </td><td class="markdownTableBodyLeft">Comparación de $E_{\text{pot}}(T)$ frente a los límites clásico y cuántico.   </td><td class="markdownTableBodyLeft"><code>--beads</code>, <code>--campaign</code>, <code>--no-show</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>Script_Convergencia_AR0.py</code>   </td><td class="markdownTableBodyLeft">Ajustes cuadráticos de convergencia para series <code>AR0</code> y <code>AR50</code>.   </td><td class="markdownTableBodyLeft">—    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>Script_Caminos_Armonico_2D.py</code>   </td><td class="markdownTableBodyLeft">Visualización de polímeros cerrados y centroide en trampa 2D (<code>./MC</code>).   </td><td class="markdownTableBodyLeft"><code>--t-high</code>, <code>--t-low</code>, <code>--intermediate-temperatures</code>, <code>--beads</code>, <code>--heating</code>, <code>--blocks</code>, <code>--iterations</code>, <code>--use-existing</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>Script_Comparacion_N_Particulas_2D.py</code>   </td><td class="markdownTableBodyLeft">Benchmark canónico de $N$ bosones ideales en 2D frente a teoría exacta.   </td><td class="markdownTableBodyLeft"><code>--particles</code>, <code>--beads</code>, <code>--temperatures</code>, <code>--temp-density</code>, <code>--blocks</code>, <code>--iterations</code>, <code>--run</code>, <code>-j</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>ejecutar_verificacion_fase2.py</code>   </td><td class="markdownTableBodyLeft">Verificación de energía <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (virial y termodinámica) frente a teoría.   </td><td class="markdownTableBodyLeft">Configurable vía <code>WORM_FASE2_*</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>ejecutar_verificacion_fase3.py</code>   </td><td class="markdownTableBodyLeft">Verificación de permutaciones, densidad y ciclos del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.   </td><td class="markdownTableBodyLeft">Configurable vía <code>WORM_FASE3_*</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>ejecutar_verificacion_fase4.py</code>   </td><td class="markdownTableBodyLeft">Validación integral de trazas/movimientos <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> con <code>outworm_snapshots.dat</code>.   </td><td class="markdownTableBodyLeft">Configurable vía <code>WORM_FASE4_*</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>ejecutar_verificacion_obdm.py</code>   </td><td class="markdownTableBodyLeft">Verificación de la matriz densidad de un cuerpo (OBDM) en sector $G$.   </td><td class="markdownTableBodyLeft">Configurable vía <code>WORM_OBDM_*</code> y <code>WORM_PARTICLES</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>generar_densidad_comparativa.py</code>   </td><td class="markdownTableBodyLeft">Gráficos de densidad radial 2D (con/sin <em>swap</em>, bandas $3\sigma$).   </td><td class="markdownTableBodyLeft"><code>--replot</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>generar_graficos_energia.py</code>   </td><td class="markdownTableBodyLeft">Figuras de energía <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (efecto <em>swap</em>, virial, convergencia MCMC, $E(T)$).   </td><td class="markdownTableBodyLeft"><code>--particles</code>, <code>--temp</code>, <code>--temperatures</code>, <code>--run</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>generar_graficos_obdm.py</code>   </td><td class="markdownTableBodyLeft">Mapas de calor 2D, cortes y coherencia de la OBDM.   </td><td class="markdownTableBodyLeft"><code>[data_dir]</code>, <code>-T/--temp</code>, <code>-N/--particles</code>, <code>--omega</code>, <code>-o/--output-dir</code>, <code>--no-overleaf</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>generar_graficos_superfluidez.py</code>   </td><td class="markdownTableBodyLeft">Fracción superfluida $\rho_s/\rho$ frente a $T$, $P$, $N$ y ciclos no triviales.   </td><td class="markdownTableBodyLeft"><code>--no-run</code>, <code>-j/--jobs</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>generar_graficos_dornheim_worm.py</code>   </td><td class="markdownTableBodyLeft">Diagramas esquemáticos y eventos reales de movimientos <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.   </td><td class="markdownTableBodyLeft"><code>--from-simulation SNAPSHOTS</code>, <code>--dornheim-pdf PDF</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyLeft"><code>pimc_common.py</code>   </td><td class="markdownTableBodyLeft">Módulo común: fórmulas analíticas 2D, lectura/estadística por bloques y compilador <code>make</code>/<code>gcc</code>.   </td><td class="markdownTableBodyLeft">Biblioteca importada por los scripts    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyLeft"><code>worm_config.py</code>   </td><td class="markdownTableBodyLeft">Resolución unificada del parámetro <code>N</code> (entorno <code>WORM_PARTICLES</code> o <code>MC.cfg</code>).   </td><td class="markdownTableBodyLeft">Biblioteca importada por los scripts   </td></tr>
+</table>
+<h1><a class="anchor" id="autotoc_md21"></a>
+7. Referencias analíticas (oscilador armónico 1D y 2D)</h1>
+<p>En unidades reducidas ($\hbar = m = \omega = k_B = 1$) con $\beta = 1/T$:</p>
+<h2><a class="anchor" id="autotoc_md22"></a>
+Oscilador Armónico 1D (1 partícula, $\alpha = \tanh(\beta/2)$)</h2>
+<ul>
+<li><b>Densidad:</b> $n(x) = \sqrt{\frac{\alpha}{\pi}}\, e^{-\alpha x^2}$</li>
+<li><b>Dispersión cuadrática media:</b> $\langle x^2 \rangle = \frac{1}{2\alpha}$</li>
+<li><b>Energías (virial):</b> $E_{\text{pot}} = E_{\text{kin}} = \frac{1}{2}\langle x^2 \rangle = \frac{1}{4}\coth\left(\frac{1}{2T}\right)$, $\quad E_{\text{tot}} = 2E_{\text{pot}}$</li>
+<li><b>Límites de $E_{\text{pot}}$:</b> $0.25$ cuando $T \to 0$ (estado fundamental); $\frac{1}{2}T$ cuando $T \to \infty$ (equipartición clásica).</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md23"></a>
+Oscilador Armónico 2D ($N$ partículas ideales)</h2>
+<ul>
+<li><b>Partículas distinguibles (sin intercambio):</b><ul>
+<li><b>Energía por partícula:</b> $\frac{E}{N} = \omega \coth\left(\frac{\beta\omega}{2}\right)$ ($1$ cuando $T \to 0$ y $\omega=1$; $2T$ cuando $T \to \infty$).</li>
+<li><b>Densidad radial:</b> $n(r) = \frac{1}{2\pi\sigma^2} e^{-r^2/(2\sigma^2)}$ con $\sigma^2 = \frac{1}{2\omega\tanh(\beta\omega/2)}$.</li>
+<li><b>Fracción superfluida (estimador de área):</b> $\frac{\rho_s}{\rho} = 1 - \frac{\beta\omega}{\sinh(\beta\omega)}$.</li>
+</ul>
+</li>
+<li><b>Bosones idénticos (estadística canónica exacta a $N$ fijo):</b><ul>
+<li>Implementada mediante la recursión exacta sobre longitudes de ciclo $k = 1, \dots, N$ en <code>scripts/pimc_common.py</code> (<code>canonical_bose_partition</code>) y <code>scripts/generar_graficos_superfluidez.py</code>, proporcionando $E/N$, fracción condensada $N_0/N$, fracciones de ciclos $P_k$, densidad radial $n(r)$ y fracción superfluida $\frac{\rho_s}{\rho} = \frac{4 T \langle A_z^2 \rangle}{\langle I_{\text{cl}} \rangle}$. </li>
+</ul>
+</li>
+</ul>
+</div></div><!-- PageDoc -->
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,1375 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia del archivo quantities.c</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('quantities_8c.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#define-members">defines</a> &#124;
+<a href="#func-members">Funciones</a> &#124;
+<a href="#var-members">Variables</a>  </div>
+  <div class="headertitle"><div class="title">Referencia del archivo quantities.c</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Cálculo de energías y observables físicos en VMC, DMC y MC clásico (con hook PIMC hacia <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code>).  
+<a href="#details">Más...</a></p>
+<div class="textblock"><code>#include &lt;<a class="el" href="memory_8h_source.html">memory.h</a>&gt;</code><br />
+<code>#include &lt;stdio.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="main_8h_source.html">main.h</a>&quot;</code><br />
+<code>#include &quot;crystal.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="quantities_8h_source.html">quantities.h</a>&quot;</code><br />
+<code>#include &quot;utils.h&quot;</code><br />
+<code>#include &quot;trial.h&quot;</code><br />
+<code>#include &quot;vmc.h&quot;</code><br />
+<code>#include &quot;dmc.h&quot;</code><br />
+<code>#include &quot;randnorm.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="rw_8h_source.html">rw.h</a>&quot;</code><br />
+<code>#include &quot;spline.h&quot;</code><br />
+<code>#include &quot;speckles.h&quot;</code><br />
+<code>#include &quot;compatab.h&quot;</code><br />
+<code>#include &quot;ewald.h&quot;</code><br />
+<code>#include &quot;mymath.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="pimc_8h_source.html">pimc.h</a>&quot;</code><br />
+</div>
+<p><a href="quantities_8c_source.html">Ir al código fuente de este archivo.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+defines</h2></td></tr>
+<tr class="memitem:ab34b10d14de0803e944163e29053cacb" id="r_ab34b10d14de0803e944163e29053cacb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ab34b10d14de0803e944163e29053cacb">EULERGAMMA</a>&#160;&#160;&#160;1.781072417990198</td></tr>
+<tr class="separator:ab34b10d14de0803e944163e29053cacb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Funciones</h2></td></tr>
+<tr class="memitem:ae921d34cb2d5cbe7d58edcc3d06ab0df" id="r_ae921d34cb2d5cbe7d58edcc3d06ab0df"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ae921d34cb2d5cbe7d58edcc3d06ab0df">Energy</a> (DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext)</td></tr>
+<tr class="memdesc:ae921d34cb2d5cbe7d58edcc3d06ab0df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Devuelve la energía media por partícula sobre todos los walkers vivos.  <br /></td></tr>
+<tr class="separator:ae921d34cb2d5cbe7d58edcc3d06ab0df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5dd9e01ad9b012aea887bd6f30457bf7" id="r_a5dd9e01ad9b012aea887bd6f30457bf7"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a5dd9e01ad9b012aea887bd6f30457bf7">WalkerEnergy0</a> (struct <a class="el" href="structWalker.html">Walker</a> *W)</td></tr>
+<tr class="separator:a5dd9e01ad9b012aea887bd6f30457bf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e70cce7479aa2c4f8ad42f78ebaa1c3" id="r_a1e70cce7479aa2c4f8ad42f78ebaa1c3"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a1e70cce7479aa2c4f8ad42f78ebaa1c3">WalkerEnerg_sum_of_two_wavefunctions</a> (struct <a class="el" href="structWalker.html">Walker</a> *walker, DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *EFF, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext)</td></tr>
+<tr class="separator:a1e70cce7479aa2c4f8ad42f78ebaa1c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad14f625a230fd0252e6a5daf99977d49" id="r_ad14f625a230fd0252e6a5daf99977d49"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ad14f625a230fd0252e6a5daf99977d49">WalkerEnergy</a> (struct <a class="el" href="structWalker.html">Walker</a> *walker, DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *EFF, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext)</td></tr>
+<tr class="separator:ad14f625a230fd0252e6a5daf99977d49"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a448a7173c4bb3789e6319247656164ea" id="r_a448a7173c4bb3789e6319247656164ea"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a448a7173c4bb3789e6319247656164ea">WalkerPotentialEnergy</a> (struct <a class="el" href="structWalker.html">Walker</a> *walker)</td></tr>
+<tr class="separator:a448a7173c4bb3789e6319247656164ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a72a6f55de2ae05603aa43efba1f909f2" id="r_a72a6f55de2ae05603aa43efba1f909f2"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a72a6f55de2ae05603aa43efba1f909f2">WalkerPotentialEnergyTilde</a> (struct <a class="el" href="structWalker.html">Walker</a> *W)</td></tr>
+<tr class="separator:a72a6f55de2ae05603aa43efba1f909f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aba147a817ddb02fe632623372f75810c" id="r_aba147a817ddb02fe632623372f75810c"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#aba147a817ddb02fe632623372f75810c">Vext</a> (DOUBLE x, DOUBLE y, DOUBLE z)</td></tr>
+<tr class="separator:aba147a817ddb02fe632623372f75810c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a02fdae5eb672be4721618e50f193ff5f" id="r_a02fdae5eb672be4721618e50f193ff5f"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a02fdae5eb672be4721618e50f193ff5f">VextTilde</a> (DOUBLE x, DOUBLE y, DOUBLE z)</td></tr>
+<tr class="separator:a02fdae5eb672be4721618e50f193ff5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad4fb2fc666445a59eafc3d26519e77bd" id="r_ad4fb2fc666445a59eafc3d26519e77bd"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ad4fb2fc666445a59eafc3d26519e77bd">InteractionEnergy_ij</a> (DOUBLE r, int spin1, int spin2)</td></tr>
+<tr class="separator:ad4fb2fc666445a59eafc3d26519e77bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5058b5ad56045764ba7171d1447b733b" id="r_a5058b5ad56045764ba7171d1447b733b"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a5058b5ad56045764ba7171d1447b733b">InteractionEnergy</a> (DOUBLE r)</td></tr>
+<tr class="separator:a5058b5ad56045764ba7171d1447b733b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9d51f87c11e28260c706f406af4b768" id="r_ad9d51f87c11e28260c706f406af4b768"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ad9d51f87c11e28260c706f406af4b768">InteractionEnergyWithImages_ij</a> (DOUBLE x, DOUBLE y, DOUBLE z)</td></tr>
+<tr class="separator:ad9d51f87c11e28260c706f406af4b768"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7debfc5bc26c8b17bb9dfc30eda137c2" id="r_a7debfc5bc26c8b17bb9dfc30eda137c2"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a7debfc5bc26c8b17bb9dfc30eda137c2">InteractionEnergyTilde</a> (DOUBLE r)</td></tr>
+<tr class="separator:a7debfc5bc26c8b17bb9dfc30eda137c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb80e60a8a402054bb402c1a6d8937dd" id="r_acb80e60a8a402054bb402c1a6d8937dd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#acb80e60a8a402054bb402c1a6d8937dd">MeasurePairDistribution</a> (void)</td></tr>
+<tr class="separator:acb80e60a8a402054bb402c1a6d8937dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a857b03a2d3bc21ac43aeb0897df18662" id="r_a857b03a2d3bc21ac43aeb0897df18662"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a857b03a2d3bc21ac43aeb0897df18662">MeasureHyperradiusDistribution</a> (void)</td></tr>
+<tr class="separator:a857b03a2d3bc21ac43aeb0897df18662"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a99316571828bc28ac1f298562271b499" id="r_a99316571828bc28ac1f298562271b499"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a99316571828bc28ac1f298562271b499">MeasureRadialDistribution</a> (void)</td></tr>
+<tr class="separator:a99316571828bc28ac1f298562271b499"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8826c4e33c801728e4e59408c32f5b7b" id="r_a8826c4e33c801728e4e59408c32f5b7b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a8826c4e33c801728e4e59408c32f5b7b">MeasureRadialDistributionWalker</a> (struct <a class="el" href="structWalker.html">Walker</a> *W)</td></tr>
+<tr class="memdesc:a8826c4e33c801728e4e59408c32f5b7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acumula la distribución radial (<code>RD</code>, <code>RDz</code> y <code>RD_MATRIX</code>) para un walker concreto.  <br /></td></tr>
+<tr class="separator:a8826c4e33c801728e4e59408c32f5b7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abf207bb24974185b0e71d0dbe8ba827d" id="r_abf207bb24974185b0e71d0dbe8ba827d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#abf207bb24974185b0e71d0dbe8ba827d">WalkerPhaseAnyons</a> (struct <a class="el" href="structWalker.html">Walker</a> *walker, double *RePhase, double *ImPhase)</td></tr>
+<tr class="separator:abf207bb24974185b0e71d0dbe8ba827d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a977227da182b67d865697279d5425dd9" id="r_a977227da182b67d865697279d5425dd9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a977227da182b67d865697279d5425dd9">MeasureOBDM</a> (int w)</td></tr>
+<tr class="separator:a977227da182b67d865697279d5425dd9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7a46c1e96052e569039acbdb79930bdf" id="r_a7a46c1e96052e569039acbdb79930bdf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a7a46c1e96052e569039acbdb79930bdf">MeasureOBDMfromU</a> (void)</td></tr>
+<tr class="separator:a7a46c1e96052e569039acbdb79930bdf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad03c5bdc616e90a991b9b712c3ea352a" id="r_ad03c5bdc616e90a991b9b712c3ea352a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ad03c5bdc616e90a991b9b712c3ea352a">MeasureOBDMfromUWalker</a> (int w)</td></tr>
+<tr class="separator:ad03c5bdc616e90a991b9b712c3ea352a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d884fe11b604f5d9fbaf3483c65a16c" id="r_a1d884fe11b604f5d9fbaf3483c65a16c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a1d884fe11b604f5d9fbaf3483c65a16c">MeasureOBDMpure</a> (void)</td></tr>
+<tr class="separator:a1d884fe11b604f5d9fbaf3483c65a16c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1e05ba7383fd290c0acf7565e6ec2655" id="r_a1e05ba7383fd290c0acf7565e6ec2655"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a1e05ba7383fd290c0acf7565e6ec2655">MeasureOBDMorbital</a> (void)</td></tr>
+<tr class="separator:a1e05ba7383fd290c0acf7565e6ec2655"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0f283c9f8c69989d8d6d30c7577c7d59" id="r_a0f283c9f8c69989d8d6d30c7577c7d59"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a0f283c9f8c69989d8d6d30c7577c7d59">MeasureOBDMShortRange</a> (void)</td></tr>
+<tr class="separator:a0f283c9f8c69989d8d6d30c7577c7d59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa53d483b295dbaea00d670a97d29f0a7" id="r_aa53d483b295dbaea00d670a97d29f0a7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#aa53d483b295dbaea00d670a97d29f0a7">PermutationParity</a> (DOUBLE *r)</td></tr>
+<tr class="separator:aa53d483b295dbaea00d670a97d29f0a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a83e70fe77cd87dfab3533fd5eb002ad2" id="r_a83e70fe77cd87dfab3533fd5eb002ad2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a83e70fe77cd87dfab3533fd5eb002ad2">MeasureOBDMMatrix</a> (void)</td></tr>
+<tr class="separator:a83e70fe77cd87dfab3533fd5eb002ad2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a282a4be18739962379a10e8bdbb44406" id="r_a282a4be18739962379a10e8bdbb44406"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a282a4be18739962379a10e8bdbb44406">MeasureTBDM</a> (void)</td></tr>
+<tr class="separator:a282a4be18739962379a10e8bdbb44406"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a412349291a5c8c8258af3c7f6dfacffe" id="r_a412349291a5c8c8258af3c7f6dfacffe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a412349291a5c8c8258af3c7f6dfacffe">MeasureTBDMfromU</a> (void)</td></tr>
+<tr class="separator:a412349291a5c8c8258af3c7f6dfacffe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7e8c7537945de7b70bdc2163696150de" id="r_a7e8c7537945de7b70bdc2163696150de"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a7e8c7537945de7b70bdc2163696150de">MeasureTBDMfromUWalker</a> (int w)</td></tr>
+<tr class="separator:a7e8c7537945de7b70bdc2163696150de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af67288605ff7904bb5797b266c327829" id="r_af67288605ff7904bb5797b266c327829"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#af67288605ff7904bb5797b266c327829">MeasureTBDMpure</a> (void)</td></tr>
+<tr class="separator:af67288605ff7904bb5797b266c327829"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0192ce7f50df1767291a1e2afa17c97e" id="r_a0192ce7f50df1767291a1e2afa17c97e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a0192ce7f50df1767291a1e2afa17c97e">EmptyDistributionArrays</a> (void)</td></tr>
+<tr class="separator:a0192ce7f50df1767291a1e2afa17c97e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acc8d363737fb779cc364467bfbf3b194" id="r_acc8d363737fb779cc364467bfbf3b194"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#acc8d363737fb779cc364467bfbf3b194">MeasureStaticStructureFactor</a> (int w)</td></tr>
+<tr class="separator:acc8d363737fb779cc364467bfbf3b194"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aabbe5e0ea69f13066fbf9fc788306e6d" id="r_aabbe5e0ea69f13066fbf9fc788306e6d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#aabbe5e0ea69f13066fbf9fc788306e6d">MeasureSuperfluidDensity</a> (void)</td></tr>
+<tr class="separator:aabbe5e0ea69f13066fbf9fc788306e6d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa933aad688eaa20fefd3384f55cdd6a9" id="r_aa933aad688eaa20fefd3384f55cdd6a9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#aa933aad688eaa20fefd3384f55cdd6a9">MeasureOrderParameter</a> (void)</td></tr>
+<tr class="separator:aa933aad688eaa20fefd3384f55cdd6a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae02650abe53f7197b2f83c60bdfe8e2b" id="r_ae02650abe53f7197b2f83c60bdfe8e2b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ae02650abe53f7197b2f83c60bdfe8e2b">InitializeFormFactor</a> (void)</td></tr>
+<tr class="separator:ae02650abe53f7197b2f83c60bdfe8e2b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa23baf343fa53a4bfc4dea50174aaf00" id="r_aa23baf343fa53a4bfc4dea50174aaf00"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#aa23baf343fa53a4bfc4dea50174aaf00">MeasureFormFactor</a> (int w)</td></tr>
+<tr class="separator:aa23baf343fa53a4bfc4dea50174aaf00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1d4ae86b3893f082009611c6763fbb75" id="r_a1d4ae86b3893f082009611c6763fbb75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a1d4ae86b3893f082009611c6763fbb75">MeasureLindemannRatio</a> (void)</td></tr>
+<tr class="separator:a1d4ae86b3893f082009611c6763fbb75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad56eb5135546de35552d0d67da9b3bcc" id="r_ad56eb5135546de35552d0d67da9b3bcc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#ad56eb5135546de35552d0d67da9b3bcc">MeasureWaveFunctionProjection</a> (void)</td></tr>
+<tr class="separator:ad56eb5135546de35552d0d67da9b3bcc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2aa5aba1b2da67d24a79429a1245459a" id="r_a2aa5aba1b2da67d24a79429a1245459a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a2aa5aba1b2da67d24a79429a1245459a">MeasureHyperRadius</a> (void)</td></tr>
+<tr class="separator:a2aa5aba1b2da67d24a79429a1245459a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a48e70f1a5cc49f0ee62ae8ec388c5724" id="r_a48e70f1a5cc49f0ee62ae8ec388c5724"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a48e70f1a5cc49f0ee62ae8ec388c5724">MeasureEffectivePotential</a> (void)</td></tr>
+<tr class="separator:a48e70f1a5cc49f0ee62ae8ec388c5724"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa76013027ac850752a008db892597a6c" id="r_aa76013027ac850752a008db892597a6c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#aa76013027ac850752a008db892597a6c">MeasurePurePotentialEnergy</a> (void)</td></tr>
+<tr class="separator:aa76013027ac850752a008db892597a6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a694b9605ba0acd3888d7479710af0580" id="r_a694b9605ba0acd3888d7479710af0580"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a694b9605ba0acd3888d7479710af0580">SpinPolarization</a> (void)</td></tr>
+<tr class="separator:a694b9605ba0acd3888d7479710af0580"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a47912fb1ce2312171fc72fee89b0924c" id="r_a47912fb1ce2312171fc72fee89b0924c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a47912fb1ce2312171fc72fee89b0924c">MeasureHessianMatrix</a> (void)</td></tr>
+<tr class="separator:a47912fb1ce2312171fc72fee89b0924c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4a62cff83452647997ad014f1c585809" id="r_a4a62cff83452647997ad014f1c585809"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#a4a62cff83452647997ad014f1c585809">MeasureKineticEnergyNumerically</a> (struct <a class="el" href="structWalker.html">Walker</a> *walker)</td></tr>
+<tr class="separator:a4a62cff83452647997ad014f1c585809"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:af3984c4afaa426f7ee3748bd3cad03bc" id="r_af3984c4afaa426f7ee3748bd3cad03bc"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="quantities_8c.html#af3984c4afaa426f7ee3748bd3cad03bc">mu_ij</a> = NULL</td></tr>
+<tr class="separator:af3984c4afaa426f7ee3748bd3cad03bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Cálculo de energías y observables físicos en VMC, DMC y MC clásico (con hook PIMC hacia <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code>). </p>
+
+<p class="definition">Definición en el archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+</div><h2 class="groupheader">Documentación de «define»</h2>
+<a id="ab34b10d14de0803e944163e29053cacb" name="ab34b10d14de0803e944163e29053cacb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab34b10d14de0803e944163e29053cacb">&#9670;&#160;</a></span>EULERGAMMA</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EULERGAMMA&#160;&#160;&#160;1.781072417990198</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00552">552</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de funciones</h2>
+<a id="a0192ce7f50df1767291a1e2afa17c97e" name="a0192ce7f50df1767291a1e2afa17c97e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0192ce7f50df1767291a1e2afa17c97e">&#9670;&#160;</a></span>EmptyDistributionArrays()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void EmptyDistributionArrays </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02977">2977</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ae921d34cb2d5cbe7d58edcc3d06ab0df" name="ae921d34cb2d5cbe7d58edcc3d06ab0df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae921d34cb2d5cbe7d58edcc3d06ab0df">&#9670;&#160;</a></span>Energy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Energy </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Epot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Ekin</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eff</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Edamping</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eint</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eext</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Devuelve la energía media por partícula sobre todos los walkers vivos. </p>
+<p>Calcula la energía media del sistema (delega en <a class="el" href="pimc_8c.html#a8afa020f3bb4dc3ae923b7092a007cf6" title="Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.">MeasurePIMCSectorZ()</a> si MC == PIMC).</p>
+<p>En modo PIMC delega directamente en <a class="el" href="pimc_8c.html#a8afa020f3bb4dc3ae923b7092a007cf6" title="Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.">MeasurePIMCSectorZ()</a> sin activar medidas extra.</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">Epot</td><td>Energía potencial total por partícula. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Ekin</td><td>Energía cinética por partícula. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Eff</td><td>Energía efectiva de drift. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Edamping</td><td>Energía de amortiguamiento. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Eint</td><td>Energía de interacción por partícula. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Eext</td><td>Energía del potencial externo por partícula. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>Energía total por partícula (<code>*Epot + *Ekin</code>). </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00040">40</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ae02650abe53f7197b2f83c60bdfe8e2b" name="ae02650abe53f7197b2f83c60bdfe8e2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae02650abe53f7197b2f83c60bdfe8e2b">&#9670;&#160;</a></span>InitializeFormFactor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void InitializeFormFactor </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03274">3274</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a5058b5ad56045764ba7171d1447b733b" name="a5058b5ad56045764ba7171d1447b733b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5058b5ad56045764ba7171d1447b733b">&#9670;&#160;</a></span>InteractionEnergy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE InteractionEnergy </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>r</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00610">610</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ad4fb2fc666445a59eafc3d26519e77bd" name="ad4fb2fc666445a59eafc3d26519e77bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4fb2fc666445a59eafc3d26519e77bd">&#9670;&#160;</a></span>InteractionEnergy_ij()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE InteractionEnergy_ij </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>r</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>spin1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>spin2</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00555">555</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a7debfc5bc26c8b17bb9dfc30eda137c2" name="a7debfc5bc26c8b17bb9dfc30eda137c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7debfc5bc26c8b17bb9dfc30eda137c2">&#9670;&#160;</a></span>InteractionEnergyTilde()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE InteractionEnergyTilde </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>r</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00977">977</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ad9d51f87c11e28260c706f406af4b768" name="ad9d51f87c11e28260c706f406af4b768"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9d51f87c11e28260c706f406af4b768">&#9670;&#160;</a></span>InteractionEnergyWithImages_ij()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE InteractionEnergyWithImages_ij </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>y</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>z</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00959">959</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a48e70f1a5cc49f0ee62ae8ec388c5724" name="a48e70f1a5cc49f0ee62ae8ec388c5724"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48e70f1a5cc49f0ee62ae8ec388c5724">&#9670;&#160;</a></span>MeasureEffectivePotential()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureEffectivePotential </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03753">3753</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="aa23baf343fa53a4bfc4dea50174aaf00" name="aa23baf343fa53a4bfc4dea50174aaf00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa23baf343fa53a4bfc4dea50174aaf00">&#9670;&#160;</a></span>MeasureFormFactor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureFormFactor </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03307">3307</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a47912fb1ce2312171fc72fee89b0924c" name="a47912fb1ce2312171fc72fee89b0924c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47912fb1ce2312171fc72fee89b0924c">&#9670;&#160;</a></span>MeasureHessianMatrix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureHessianMatrix </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03831">3831</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a2aa5aba1b2da67d24a79429a1245459a" name="a2aa5aba1b2da67d24a79429a1245459a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2aa5aba1b2da67d24a79429a1245459a">&#9670;&#160;</a></span>MeasureHyperRadius()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureHyperRadius </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03624">3624</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a857b03a2d3bc21ac43aeb0897df18662" name="a857b03a2d3bc21ac43aeb0897df18662"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a857b03a2d3bc21ac43aeb0897df18662">&#9670;&#160;</a></span>MeasureHyperradiusDistribution()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureHyperradiusDistribution </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01157">1157</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a4a62cff83452647997ad014f1c585809" name="a4a62cff83452647997ad014f1c585809"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a62cff83452647997ad014f1c585809">&#9670;&#160;</a></span>MeasureKineticEnergyNumerically()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE MeasureKineticEnergyNumerically </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>walker</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03892">3892</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a1d4ae86b3893f082009611c6763fbb75" name="a1d4ae86b3893f082009611c6763fbb75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d4ae86b3893f082009611c6763fbb75">&#9670;&#160;</a></span>MeasureLindemannRatio()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureLindemannRatio </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03455">3455</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a977227da182b67d865697279d5425dd9" name="a977227da182b67d865697279d5425dd9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a977227da182b67d865697279d5425dd9">&#9670;&#160;</a></span>MeasureOBDM()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureOBDM </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01496">1496</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a7a46c1e96052e569039acbdb79930bdf" name="a7a46c1e96052e569039acbdb79930bdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a46c1e96052e569039acbdb79930bdf">&#9670;&#160;</a></span>MeasureOBDMfromU()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureOBDMfromU </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01860">1860</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ad03c5bdc616e90a991b9b712c3ea352a" name="ad03c5bdc616e90a991b9b712c3ea352a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad03c5bdc616e90a991b9b712c3ea352a">&#9670;&#160;</a></span>MeasureOBDMfromUWalker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureOBDMfromUWalker </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01869">1869</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a83e70fe77cd87dfab3533fd5eb002ad2" name="a83e70fe77cd87dfab3533fd5eb002ad2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83e70fe77cd87dfab3533fd5eb002ad2">&#9670;&#160;</a></span>MeasureOBDMMatrix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureOBDMMatrix </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02528">2528</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a1e05ba7383fd290c0acf7565e6ec2655" name="a1e05ba7383fd290c0acf7565e6ec2655"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e05ba7383fd290c0acf7565e6ec2655">&#9670;&#160;</a></span>MeasureOBDMorbital()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureOBDMorbital </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02125">2125</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a1d884fe11b604f5d9fbaf3483c65a16c" name="a1d884fe11b604f5d9fbaf3483c65a16c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d884fe11b604f5d9fbaf3483c65a16c">&#9670;&#160;</a></span>MeasureOBDMpure()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureOBDMpure </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01953">1953</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a0f283c9f8c69989d8d6d30c7577c7d59" name="a0f283c9f8c69989d8d6d30c7577c7d59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f283c9f8c69989d8d6d30c7577c7d59">&#9670;&#160;</a></span>MeasureOBDMShortRange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureOBDMShortRange </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02323">2323</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="aa933aad688eaa20fefd3384f55cdd6a9" name="aa933aad688eaa20fefd3384f55cdd6a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa933aad688eaa20fefd3384f55cdd6a9">&#9670;&#160;</a></span>MeasureOrderParameter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureOrderParameter </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03214">3214</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="acb80e60a8a402054bb402c1a6d8937dd" name="acb80e60a8a402054bb402c1a6d8937dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb80e60a8a402054bb402c1a6d8937dd">&#9670;&#160;</a></span>MeasurePairDistribution()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasurePairDistribution </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01015">1015</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="aa76013027ac850752a008db892597a6c" name="aa76013027ac850752a008db892597a6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa76013027ac850752a008db892597a6c">&#9670;&#160;</a></span>MeasurePurePotentialEnergy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasurePurePotentialEnergy </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03779">3779</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a99316571828bc28ac1f298562271b499" name="a99316571828bc28ac1f298562271b499"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99316571828bc28ac1f298562271b499">&#9670;&#160;</a></span>MeasureRadialDistribution()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureRadialDistribution </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01224">1224</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a8826c4e33c801728e4e59408c32f5b7b" name="a8826c4e33c801728e4e59408c32f5b7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8826c4e33c801728e4e59408c32f5b7b">&#9670;&#160;</a></span>MeasureRadialDistributionWalker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureRadialDistributionWalker </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>W</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Acumula la distribución radial (<code>RD</code>, <code>RDz</code> y <code>RD_MATRIX</code>) para un walker concreto. </p>
+<p>Acumula la distribución radial (<code>RD</code>, <code>RDz</code> y <code>RD_MATRIX</code>) de un único walker o rodaja.</p>
+<p>Usa operaciones atómicas de OpenMP en los contadores compartidos para poder llamarla desde bucles paralelos sin condiciones de carrera.</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">W</td><td>Puntero al walker cuyas coordenadas se van a histogramar. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01260">1260</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="acc8d363737fb779cc364467bfbf3b194" name="acc8d363737fb779cc364467bfbf3b194"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc8d363737fb779cc364467bfbf3b194">&#9670;&#160;</a></span>MeasureStaticStructureFactor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureStaticStructureFactor </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03049">3049</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="aabbe5e0ea69f13066fbf9fc788306e6d" name="aabbe5e0ea69f13066fbf9fc788306e6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabbe5e0ea69f13066fbf9fc788306e6d">&#9670;&#160;</a></span>MeasureSuperfluidDensity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureSuperfluidDensity </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03155">3155</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a282a4be18739962379a10e8bdbb44406" name="a282a4be18739962379a10e8bdbb44406"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a282a4be18739962379a10e8bdbb44406">&#9670;&#160;</a></span>MeasureTBDM()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureTBDM </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02608">2608</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a412349291a5c8c8258af3c7f6dfacffe" name="a412349291a5c8c8258af3c7f6dfacffe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a412349291a5c8c8258af3c7f6dfacffe">&#9670;&#160;</a></span>MeasureTBDMfromU()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureTBDMfromU </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02780">2780</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a7e8c7537945de7b70bdc2163696150de" name="a7e8c7537945de7b70bdc2163696150de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e8c7537945de7b70bdc2163696150de">&#9670;&#160;</a></span>MeasureTBDMfromUWalker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureTBDMfromUWalker </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02790">2790</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="af67288605ff7904bb5797b266c327829" name="af67288605ff7904bb5797b266c327829"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af67288605ff7904bb5797b266c327829">&#9670;&#160;</a></span>MeasureTBDMpure()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int MeasureTBDMpure </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02848">2848</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ad56eb5135546de35552d0d67da9b3bcc" name="ad56eb5135546de35552d0d67da9b3bcc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad56eb5135546de35552d0d67da9b3bcc">&#9670;&#160;</a></span>MeasureWaveFunctionProjection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureWaveFunctionProjection </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03566">3566</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="aa53d483b295dbaea00d670a97d29f0a7" name="aa53d483b295dbaea00d670a97d29f0a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa53d483b295dbaea00d670a97d29f0a7">&#9670;&#160;</a></span>PermutationParity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int PermutationParity </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>r</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02380">2380</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a694b9605ba0acd3888d7479710af0580" name="a694b9605ba0acd3888d7479710af0580"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a694b9605ba0acd3888d7479710af0580">&#9670;&#160;</a></span>SpinPolarization()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE SpinPolarization </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l03812">3812</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="aba147a817ddb02fe632623372f75810c" name="aba147a817ddb02fe632623372f75810c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba147a817ddb02fe632623372f75810c">&#9670;&#160;</a></span>Vext()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Vext </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>y</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>z</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00470">470</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a02fdae5eb672be4721618e50f193ff5f" name="a02fdae5eb672be4721618e50f193ff5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02fdae5eb672be4721618e50f193ff5f">&#9670;&#160;</a></span>VextTilde()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE VextTilde </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>y</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>z</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00534">534</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a1e70cce7479aa2c4f8ad42f78ebaa1c3" name="a1e70cce7479aa2c4f8ad42f78ebaa1c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e70cce7479aa2c4f8ad42f78ebaa1c3">&#9670;&#160;</a></span>WalkerEnerg_sum_of_two_wavefunctions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE WalkerEnerg_sum_of_two_wavefunctions </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>walker</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Epot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Ekin</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>EFF</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Edamping</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eint</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eext</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00090">90</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="ad14f625a230fd0252e6a5daf99977d49" name="ad14f625a230fd0252e6a5daf99977d49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad14f625a230fd0252e6a5daf99977d49">&#9670;&#160;</a></span>WalkerEnergy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE WalkerEnergy </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>walker</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Epot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Ekin</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>EFF</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Edamping</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eint</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eext</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00122">122</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a5dd9e01ad9b012aea887bd6f30457bf7" name="a5dd9e01ad9b012aea887bd6f30457bf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5dd9e01ad9b012aea887bd6f30457bf7">&#9670;&#160;</a></span>WalkerEnergy0()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE WalkerEnergy0 </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>W</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00075">75</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="abf207bb24974185b0e71d0dbe8ba827d" name="abf207bb24974185b0e71d0dbe8ba827d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf207bb24974185b0e71d0dbe8ba827d">&#9670;&#160;</a></span>WalkerPhaseAnyons()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void WalkerPhaseAnyons </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>walker</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>RePhase</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>ImPhase</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l01464">1464</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a448a7173c4bb3789e6319247656164ea" name="a448a7173c4bb3789e6319247656164ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a448a7173c4bb3789e6319247656164ea">&#9670;&#160;</a></span>WalkerPotentialEnergy()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE WalkerPotentialEnergy </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>walker</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00395">395</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<a id="a72a6f55de2ae05603aa43efba1f909f2" name="a72a6f55de2ae05603aa43efba1f909f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72a6f55de2ae05603aa43efba1f909f2">&#9670;&#160;</a></span>WalkerPotentialEnergyTilde()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE WalkerPotentialEnergyTilde </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>W</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l00437">437</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de variables</h2>
+<a id="af3984c4afaa426f7ee3748bd3cad03bc" name="af3984c4afaa426f7ee3748bd3cad03bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3984c4afaa426f7ee3748bd3cad03bc">&#9670;&#160;</a></span>mu_ij</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* mu_ij = NULL</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8c_source.html#l02527">2527</a> del archivo <a class="el" href="quantities_8c_source.html">quantities.c</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="quantities_8c.html">quantities.c</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -149,11 +149,11 @@ void PIMCFinalizeRun(void);
  *  @{
  */
 
-/** @brief Medida unificada en Sector Z para PIMC en una única pasada sobre todas las rodajas temporales.
+/** @brief Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.
  *
  *  Calcula energía potencial, energía cinética primitiva (Feynman-Barker) y virial armónica,
  *  y opcionalmente acumula densidad radial (`RD`/`RDz`/`RD_MATRIX`), histograma de ciclos de
- *  permutación y estimador de superfluidez (área en trampa o número de arrollamiento en PBC).
+ *  permutación y estimador de superfluidez (área en trampa o winding number en PBC).
  *
  *  @param[out] Epot_out     Energía potencial total por partícula (`*Eext_out + *Eint_out`).
  *  @param[out] Ekin_out     Energía cinética por partícula (virial en trampa armónica pura; primitiva en otro caso).
@@ -237,7 +237,7 @@ extern struct Worm worm;
  *  @{
  */
 
-/** @brief Inicializa perezosamente los enlaces (`worm_next`/`worm_prev`), variables de entorno
+/** @brief Inicializa bajo demanda los enlaces (`worm_next`/`worm_prev`), variables de entorno
  *         (`WORM_DISABLE_SWAP`, `WORM_SAVE_SNAPSHOTS`) e histogramas del algoritmo Worm.
  */
 void InitWorm(void);
@@ -275,8 +275,8 @@ void MeasureWormOBDM(void);
 /** @brief Acumula en Sector Z la densidad espacial marginal 1D \f$n_Z(x)\f$ sobre la misma malla que la OBDM. */
 void MeasureWormDensityZ1D(void);
 
-/** @brief Consolida al final de cada bloque la estadística Welford ponderada de OBDM, \f$p(s)\f$,
- *         \f$n_Z(x)\f$ y \f$n(k)\f$, reiniciando los acumuladores del bloque.
+/** @brief Cierra el bloque actual de OBDM, \f$p(s)\f$, \f$n_Z(x)\f$ y \f$n(k)\f$,
+ *         actualizando sus errores ponderados de Welford y reiniciando los acumuladores del bloque.
  */
 void FlushWormOBDMBlock(void);
 
@@ -285,22 +285,22 @@ void FlushWormOBDMBlock(void);
  */
 void SaveWormOBDM(const char *filename);
 
-/** @brief Mide de forma independiente en Sector Z el área encerrada (trampa) o el arrollamiento (PBC)
+/** @brief Mide en sector Z el área encerrada por las trayectorias (trampa) o el winding number (PBC)
  *         para el estimador de fracción superfluida.
  */
 void MeasureWormSuperfluid(void);
 
-/** @brief Evalúa la fracción superfluida \f$\rho_s / \rho\f$ a partir de acumuladores de área o arrollamiento.
+/** @brief Evalúa la fracción superfluida \f$\rho_s / \rho\f$ a partir de acumuladores de área o winding.
  *
  *  En condiciones abiertas (`BC_ABSENT`) aplica el estimador de área de Sindzingre-Klein-Ceperley
- *  \f$\rho_s/\rho = 4 T \langle A^2 \rangle / \langle I_{\mathrm{cl}} \rangle\f$ (en 2D sobre eje Z;
+ *  \f$\rho_s/\rho = 4 T \langle A^2 \rangle / \langle I_{\mathrm{cl}} \rangle\f$ (en 2D sobre el eje Z;
  *  en 3D promediado en X, Y, Z). En PBC aplica \f$\rho_s/\rho = T \langle W^2 \rangle / (D N)\f$.
  *
- *  @param[in] samples Número de muestras acumuladas en Sector Z.
+ *  @param[in] samples Número de muestras acumuladas en sector Z.
  *  @param[in] A_sum   Suma de las 3 componentes del área \f$\mathbf{A}\f$ (diagnóstico de simetría).
  *  @param[in] A2_sum  Suma de los cuadrados \f$A_x^2, A_y^2, A_z^2\f$.
  *  @param[in] Icl_sum Suma de los momentos de inercia clásicos \f$I_{\mathrm{cl},x}, I_{\mathrm{cl},y}, I_{\mathrm{cl},z}\f$.
- *  @param[in] W2_sum  Suma del cuadrado del vector de arrollamiento \f$W^2\f$ (usado en PBC).
+ *  @param[in] W2_sum  Suma del winding number al cuadrado \f$W^2\f$ (usado en PBC).
  *  @return Fracción superfluida estimada \f$\rho_s / \rho\f$ (0 si no hay muestras válidas o en 1D abierto).
  */
 DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3],

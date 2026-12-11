@@ -1,4 +1,7 @@
-/*quantities.c*/
+/**
+ * @file quantities.c
+ * @brief Cálculo de energías y observables físicos en VMC, DMC y MC clásico (con hook PIMC hacia `pimc.c`).
+ */
 
 #include <memory.h>
 #include <stdio.h>
@@ -21,8 +24,19 @@
 #include "pimc.h"
 #include MATHINCLUDE
 
-/********************************* Energy ************************************/
-// returns energy of the system averaged over all walkers
+/**
+ * @brief Devuelve la energía media por partícula sobre todos los walkers vivos.
+ *
+ * En modo PIMC delega directamente en MeasurePIMCSectorZ() sin activar medidas extra.
+ *
+ * @param[out] Epot     Energía potencial total por partícula.
+ * @param[out] Ekin     Energía cinética por partícula.
+ * @param[out] Eff      Energía efectiva de drift.
+ * @param[out] Edamping Energía de amortiguamiento.
+ * @param[out] Eint     Energía de interacción por partícula.
+ * @param[out] Eext     Energía del potencial externo por partícula.
+ * @return Energía total por partícula (`*Epot + *Ekin`).
+ */
 DOUBLE Energy(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext) {
   DOUBLE dEpot, dEkin, dEff, dEdamping, dEint, dEext;
   int w;
@@ -1235,7 +1249,14 @@ void MeasureRadialDistribution(void) {
   //RDz.r4 = Sqrt(RDz.r4);
 }
 
-/**************************** radial distribution walker **********************/
+/**
+ * @brief Acumula la distribución radial (`RD`, `RDz` y `RD_MATRIX`) para un walker concreto.
+ *
+ * Usa operaciones atómicas de OpenMP en los contadores compartidos para poder
+ * llamarla desde bucles paralelos sin condiciones de carrera.
+ *
+ * @param[in,out] W Puntero al walker cuyas coordenadas se van a histogramar.
+ */
 void MeasureRadialDistributionWalker(struct Walker *W) {
   int i, n, nx, ny;
   DOUBLE r2, r, z2, R2, Z2, R4, Z4;

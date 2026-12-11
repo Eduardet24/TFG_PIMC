@@ -1,4 +1,7 @@
-/*quantities.h*/
+/**
+ * @file quantities.h
+ * @brief Declaraciones de estimadores de energía, densidad radial y observables MC.
+ */
 
 #ifndef _QUANTITIES_H_
 #define _QUANTITIES_H_
@@ -32,6 +35,7 @@
 //#  define energy_unit T_lj
 #endif
 
+/** @brief Calcula la energía media del sistema (delega en MeasurePIMCSectorZ() si MC == PIMC). */
 DOUBLE Energy(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext);
 DOUBLE WalkerEnergy(struct Walker *walker, DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *EFF, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext);
 DOUBLE WalkerEnergy0(struct Walker *W);
@@ -58,6 +62,7 @@ int MeasureTBDMpure(void);
 void MeasureSuperfluidDensity(void);
 void MeasurePairDistribution(void);
 void MeasureRadialDistribution(void);
+/** @brief Acumula la distribución radial (`RD`, `RDz` y `RD_MATRIX`) de un único walker o rodaja. */
 void MeasureRadialDistributionWalker(struct Walker *W);
 void EmptyDistributionArrays(void);
 void MeasureStaticStructureFactor(int w);

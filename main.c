@@ -1,4 +1,11 @@
-/*main.c written by G.E. Astrakharchik 2001-2017*/
+/**
+ * @file main.c
+ * @brief Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y hooks mínimos hacia PIMC/Worm).
+ *
+ * Basado en el código original de G. E. Astrakharchik (2001-2017). En esta rama
+ * toda la lógica PIMC/Worm vive encapsulada en @c pimc.c y se llama desde aquí
+ * mediante hooks limpios (@c PIMCInitRun, @c PIMCStep, @c PIMCMeasureStep, etc.).
+ */
 
 #include <stdio.h>
 #include <time.h>
@@ -245,6 +252,18 @@ DOUBLE numeric_derivative_dr = 0.001;
   struct Grid **GridSpin; // [spin1][spin2] array
 #endif
 
+/**
+ * @brief Punto de entrada principal de la simulación Monte Carlo.
+ *
+ * Inicializa los generadores aleatorios, lee @c MC.cfg, reserva los walkers/beads,
+ * ejecuta los bloques de termalización (@c -blck_heating..-1) y producción
+ * (@c 0..blck-1) delegando los pasos PIMC en los hooks de @c pimc.h, y al terminar
+ * escribe el resumen final de energías y cierra los ficheros abiertos.
+ *
+ * @param[in] argn Número de argumentos de línea de comandos.
+ * @param[in] argv Vector de argumentos de línea de comandos.
+ * @return 0 si la simulación termina correctamente.
+ */
 int main(int argn, char **argv) {
   DOUBLE sigma, error;
   int w,i;
@@ -1393,7 +1412,16 @@ int main(int argn, char **argv) {
   return 0;
 }
 
-/*********************************** Measure *********************************/
+/**
+ * @brief Mide y acumula energías y distribuciones en el paso de producción actual.
+ *
+ * En modo PIMC delega las medidas canónicas en PIMCMeasureCanonical() y evita
+ * duplicar la distribución radial (ya calculada en MeasurePIMCSectorZ()). En VMC,
+ * DMC y MC clásico mantiene el flujo original del simulador.
+ *
+ * @param[in] block Índice del bloque actual (`0..blck-1`).
+ * @param[in] iter  Número de iteración dentro del bloque (`1..Niter`).
+ */
 void Measure(int block, int iter) {
   int w;
   clock_t time_begin;

@@ -52,7 +52,7 @@ void AllocateSingleWalker(struct Walker* W) {
 
   // data which is copied by CopyWalker
   // 1)
-#ifndef NPARTICLES // i.e. allocate dynamically
+#ifndef NPARTICLES /* Reservamos x, y, z en un único bloque contiguo 3*N para mejorar localidad de caché. */
   W->x = (DOUBLE*) Calloc("W->xyz", 3 * N, sizeof(DOUBLE));
   W->y = W->x + N;
   W->z = W->y + N;
@@ -729,10 +729,18 @@ void* Calloc(const char* name, unsigned length, size_t size) {
    return p;
 }
 
-/************************* CallocContiguous2D ********************************/
+/**
+ * @brief Reserva una matriz 2D `[dim1][dim2]` en un bloque contiguo puesto a cero.
+ *
+ * Admite `"DOUBLE"`, `"double"`, `"float"`, `"unsigned long int"` y `"int"`.
+ *
+ * @param[in] name Nombre descriptivo de la matriz para el log de memoria.
+ * @param[in] dim1 Número de filas.
+ * @param[in] dim2 Número de columnas.
+ * @param[in] type Cadena con el tipo de elemento a reservar.
+ * @return Puntero al array de punteros de fila.
+ */
 void* CallocContiguous2D(const char* name, unsigned dim1, unsigned dim2, char *type) {
-// Allocate 2D array of size [dim1][dim2]
-// type is a string: "DOUBLE", "double", "float", "int"
   DOUBLE **pDOUBLE;
   double **pdouble;
   float **pfloat;

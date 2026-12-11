@@ -1,0 +1,228 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Integración autocontenida de PIMC / Modos Normales / Algoritmo Worm</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('md_INTEGRACION__PIMC.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div><div class="header">
+  <div class="headertitle"><div class="title">Integración autocontenida de PIMC / Modos Normales / Algoritmo Worm</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><p><a class="anchor" id="autotoc_md0"></a> En esta rama (<code>pimc-autocontenido</code>) se ha centralizado en <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code> y <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code> toda la lógica añadida para <b>PIMC</b>, muestreo exacto en <b>modos normales armónicos</b> y <b>algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> bosónico</b>, incluyendo:</p>
+<ul>
+<li>Macros de compilación condicional (<code>WORM_ALGORITHM</code>, <code>PIMC_HARMONIC_NORMAL_MODES</code>) y sus comprobaciones de invariantes físicas (<code>#error</code>) en <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code>.</li>
+<li>Todas las variables de estado internas (ahora <code>static</code> en <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code>), buffers de ciclos/OBDM/superfluidez y ficheros de salida por bloque (<code>outworm_*_blocks.dat</code>).</li>
+<li>Lectura de parámetros específicos de <code>MC.cfg</code> (<code>PIMCLoadParameter</code>).</li>
+<li>Escritura de la serie de energía PIMC (<code>SaveEnergyPIMC</code>, <code>FlushEnergyPIMC</code>, <code>CloseEnergyPIMC</code>).</li>
+<li>Estimador unificado en Sector Z (<code>MeasurePIMCSectorZ</code>: energía primitiva/virial, densidad radial, ciclos de permutación y fracción superfluida).</li>
+<li>Ciclo de vida completo del bucle PIMC/Worm.</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md1"></a>
+Puntos de enganche (&lt;em&gt;hooks&lt;/em&gt;) mínimos fuera de &lt;tt&gt;pimc.c&lt;/tt&gt; / &lt;tt&gt;pimc.h&lt;/tt&gt;</h1>
+<p>Para llevar <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code> y <code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code> a otra rama o versión del código base solo se necesitan estos pequeños <em>hooks</em> (sin ningún <code>#ifdef WORM_ALGORITHM</code> ni <code>#ifdef PIMC_HARMONIC_NORMAL_MODES</code> fuera de <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code>/<code><a class="el" href="pimc_8h.html" title="Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo Worm ...">pimc.h</a></code>):</p>
+<h2><a class="anchor" id="autotoc_md2"></a>
+1. &lt;tt&gt;rw.c&lt;/tt&gt;</h2>
+<ul>
+<li>Incluir <code>#include "pimc.h"</code>.</li>
+<li>Dentro del bucle <code>while(fscanf(in, "%511s", ch) == 1)</code> de <code><a class="el" href="rw_8c.html#ad7f3b279d9c9d7c52137228bcf7dbb1c" title="Lee MC.cfg clave por clave (sin espacio antes de =) y delega las claves PIMC/Worm en PIMCLoadParamete...">LoadParameters()</a></code>: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(<a class="code hl_function" href="pimc_8c.html#a2e7795d3e4bf2ad895edc03b666c08d1">PIMCLoadParameter</a>(ch, in)) <span class="keywordflow">continue</span>;</div>
+<div class="ttc" id="apimc_8c_html_a2e7795d3e4bf2ad895edc03b666c08d1"><div class="ttname"><a href="pimc_8c.html#a2e7795d3e4bf2ad895edc03b666c08d1">PIMCLoadParameter</a></div><div class="ttdeci">int PIMCLoadParameter(const char *key, FILE *in)</div><div class="ttdoc">Lee desde MC.cfg los parámetros específicos de PIMC y del algoritmo Worm.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02939">pimc.c:2939</a></div></div>
+</div><!-- fragment --></li>
+</ul>
+<h2><a class="anchor" id="autotoc_md3"></a>
+2. &lt;tt&gt;quantities.c&lt;/tt&gt;</h2>
+<ul>
+<li>Incluir <code>#include "pimc.h"</code>.</li>
+<li>Al comienzo de <code>Energy(...)</code>: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) {</div>
+<div class="line">  <span class="keywordflow">return</span> <a class="code hl_function" href="pimc_8c.html#a8afa020f3bb4dc3ae923b7092a007cf6">MeasurePIMCSectorZ</a>(Epot, Ekin, Eff, Edamping, Eint, Eext, 0, 0, 0);</div>
+<div class="line">}</div>
+<div class="ttc" id="apimc_8c_html_a8afa020f3bb4dc3ae923b7092a007cf6"><div class="ttname"><a href="pimc_8c.html#a8afa020f3bb4dc3ae923b7092a007cf6">MeasurePIMCSectorZ</a></div><div class="ttdeci">DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot_out, DOUBLE *Ekin_out, DOUBLE *Eff_out, DOUBLE *Edamping_out, DOUBLE *Eint_out, DOUBLE *Eext_out, int do_rad, int do_worm_perm, int do_worm_sf)</div><div class="ttdoc">Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03126">pimc.c:3126</a></div></div>
+</div><!-- fragment --></li>
+</ul>
+<h2><a class="anchor" id="autotoc_md4"></a>
+3. &lt;tt&gt;main.c&lt;/tt&gt;</h2>
+<ul>
+<li>Incluir <code>#include "pimc.h"</code>.</li>
+<li>Tras <code><a class="el" href="rw_8c.html#ad7f3b279d9c9d7c52137228bcf7dbb1c" title="Lee MC.cfg clave por clave (sin espacio antes de =) y delega las claves PIMC/Worm en PIMCLoadParamete...">LoadParameters()</a></code>: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) <a class="code hl_function" href="pimc_8c.html#ae1c64ba3e5ebfaf4942321abd04017d9">PIMCPrintConfig</a>();</div>
+<div class="ttc" id="apimc_8c_html_ae1c64ba3e5ebfaf4942321abd04017d9"><div class="ttname"><a href="pimc_8c.html#ae1c64ba3e5ebfaf4942321abd04017d9">PIMCPrintConfig</a></div><div class="ttdeci">void PIMCPrintConfig(void)</div><div class="ttdoc">Imprime el modo de actualización PIMC activo al inicio de la simulación.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03613">pimc.c:3613</a></div></div>
+</div><!-- fragment --></li>
+<li>Antes del bucle de bloques: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) <a class="code hl_function" href="pimc_8c.html#afb05263071a6c44752515068f81c69ca">PIMCInitRun</a>();</div>
+<div class="ttc" id="apimc_8c_html_afb05263071a6c44752515068f81c69ca"><div class="ttname"><a href="pimc_8c.html#afb05263071a6c44752515068f81c69ca">PIMCInitRun</a></div><div class="ttdeci">void PIMCInitRun(void)</div><div class="ttdoc">Inicializa ficheros de salida por bloque y acumuladores de ciclo antes del bucle MC.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03622">pimc.c:3622</a></div></div>
+</div><!-- fragment --></li>
+<li>Al comienzo de cada bloque: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) <a class="code hl_function" href="pimc_8c.html#a6041e45500f526458682aac0212a78e6">PIMCStartBlock</a>();</div>
+<div class="ttc" id="apimc_8c_html_a6041e45500f526458682aac0212a78e6"><div class="ttname"><a href="pimc_8c.html#a6041e45500f526458682aac0212a78e6">PIMCStartBlock</a></div><div class="ttdeci">void PIMCStartBlock(void)</div><div class="ttdoc">Reinicia los acumuladores por bloque al inicio de cada bloque MC.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03661">pimc.c:3661</a></div></div>
+</div><!-- fragment --></li>
+<li>En el cuerpo de cada iteración: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) {</div>
+<div class="line">  <a class="code hl_function" href="pimc_8c.html#a121c99282f7249e1829c20b19aef1672">PIMCStep</a>();</div>
+<div class="line">}</div>
+<div class="ttc" id="apimc_8c_html_a121c99282f7249e1829c20b19aef1672"><div class="ttname"><a href="pimc_8c.html#a121c99282f7249e1829c20b19aef1672">PIMCStep</a></div><div class="ttdeci">void PIMCStep(void)</div><div class="ttdoc">Ejecuta un paso completo de evolución PIMC (modos normales / Metropolis y subpasos Worm).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03688">pimc.c:3688</a></div></div>
+</div><!-- fragment --></li>
+<li>En el punto de medida (<code>if(block &gt;= 0 &amp;&amp; iter % Nmeasure == 0)</code>): <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) {</div>
+<div class="line">  <a class="code hl_function" href="pimc_8c.html#a5bda259a6be01d98a7d95d73fc466421">PIMCMeasureStep</a>(block, (<span class="keywordtype">int</span>)iter);</div>
+<div class="line">} <span class="keywordflow">else</span> {</div>
+<div class="line">  <a class="code hl_function" href="main_8c.html#aefa4e869c1b89be3255f7a95b8c8b140">Measure</a>(block, (<span class="keywordtype">int</span>)iter);</div>
+<div class="line">}</div>
+<div class="ttc" id="amain_8c_html_aefa4e869c1b89be3255f7a95b8c8b140"><div class="ttname"><a href="main_8c.html#aefa4e869c1b89be3255f7a95b8c8b140">Measure</a></div><div class="ttdeci">void Measure(int block, int iter)</div><div class="ttdoc">Mide y acumula energías y distribuciones en el paso de producción actual.</div><div class="ttdef"><b>Definition</b> <a href="main_8c_source.html#l01425">main.c:1425</a></div></div>
+<div class="ttc" id="apimc_8c_html_a5bda259a6be01d98a7d95d73fc466421"><div class="ttname"><a href="pimc_8c.html#a5bda259a6be01d98a7d95d73fc466421">PIMCMeasureStep</a></div><div class="ttdeci">void PIMCMeasureStep(int block, int iter)</div><div class="ttdoc">Gestiona las medidas de una iteración PIMC separando Sector Z (canónico) y Sector G (OBDM).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03710">pimc.c:3710</a></div></div>
+</div><!-- fragment --></li>
+<li>Al cierre del bucle de iteraciones del bloque: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC &amp;&amp; block &gt;= 0) <a class="code hl_function" href="pimc_8c.html#a8c75fbede40698b45a073c8ec3610307">PIMCEndBlock</a>(block);</div>
+<div class="ttc" id="apimc_8c_html_a8c75fbede40698b45a073c8ec3610307"><div class="ttname"><a href="pimc_8c.html#a8c75fbede40698b45a073c8ec3610307">PIMCEndBlock</a></div><div class="ttdeci">void PIMCEndBlock(int block)</div><div class="ttdoc">Consolida y vuelca a disco las estadísticas del bloque finalizado (block &gt;= 0).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03766">pimc.c:3766</a></div></div>
+</div><!-- fragment --></li>
+<li>Tras imprimir la línea de resumen del bloque (<code>Message("\n");</code>): <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) <a class="code hl_function" href="pimc_8c.html#ae8af76c9e08d7d549c9b30e2d16b8e96">PIMCEndBlockDiagnostic</a>();</div>
+<div class="ttc" id="apimc_8c_html_ae8af76c9e08d7d549c9b30e2d16b8e96"><div class="ttname"><a href="pimc_8c.html#ae8af76c9e08d7d549c9b30e2d16b8e96">PIMCEndBlockDiagnostic</a></div><div class="ttdeci">void PIMCEndBlockDiagnostic(void)</div><div class="ttdoc">Imprime el diagnóstico del algoritmo Worm al final de cada bloque.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03838">pimc.c:3838</a></div></div>
+</div><!-- fragment --></li>
+<li>Al finalizar la simulación: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(MC == PIMC) <a class="code hl_function" href="pimc_8c.html#a71017231273dd624bf019efdf61e508b">PIMCFinalizeRun</a>();</div>
+<div class="ttc" id="apimc_8c_html_a71017231273dd624bf019efdf61e508b"><div class="ttname"><a href="pimc_8c.html#a71017231273dd624bf019efdf61e508b">PIMCFinalizeRun</a></div><div class="ttdeci">void PIMCFinalizeRun(void)</div><div class="ttdoc">Cierra ficheros PIMC/Worm, guarda histogramas finales y libera búferes de bloque.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03845">pimc.c:3845</a></div></div>
+</div><!-- fragment --></li>
+<li>Dentro de <code><a class="el" href="main_8c.html#aefa4e869c1b89be3255f7a95b8c8b140" title="Mide y acumula energías y distribuciones en el paso de producción actual.">Measure(int block, int iter)</a></code>:<ul>
+<li>Saltar <code>MeasureRadialDistributionWalker</code> cuando <code>MC == PIMC</code> (se mide dentro de <code>MeasurePIMCSectorZ</code>).</li>
+<li>En la rama <code>else if(MC == PIMC)</code>: <div class="fragment"><div class="line"><span class="keywordflow">else</span> <span class="keywordflow">if</span>(MC == PIMC) {</div>
+<div class="line">  <span class="keywordflow">if</span>(<a class="code hl_function" href="pimc_8c.html#a28edf4715a78a7b28d0495fdfe71ae0a">PIMCMeasureCanonical</a>(iter)) {</div>
+<div class="line">    Evar += E;</div>
+<div class="line">    Evar2 += E*E;</div>
+<div class="line">    EFFvar += EFF;</div>
+<div class="line">    EFFvar2 += EFF*EFF;</div>
+<div class="line">    Epotvar += Epot;</div>
+<div class="line">    Epotvar2 += Epot*Epot;</div>
+<div class="line">    Ekinvar += Ekin;</div>
+<div class="line">    Ekinvar2 += Ekin*Ekin;</div>
+<div class="line">  }</div>
+<div class="line">}</div>
+<div class="ttc" id="apimc_8c_html_a28edf4715a78a7b28d0495fdfe71ae0a"><div class="ttname"><a href="pimc_8c.html#a28edf4715a78a7b28d0495fdfe71ae0a">PIMCMeasureCanonical</a></div><div class="ttdeci">int PIMCMeasureCanonical(int iter)</div><div class="ttdoc">Ejecuta las medidas canónicas en Sector Z invocadas desde Measure() en main.c.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03737">pimc.c:3737</a></div></div>
+</div><!-- fragment --></li>
+<li>Al final de <code><a class="el" href="main_8c.html#aefa4e869c1b89be3255f7a95b8c8b140" title="Mide y acumula energías y distribuciones en el paso de producción actual.">Measure()</a></code>: <div class="fragment"><div class="line"><span class="keywordflow">if</span>(!(MC == PIMC &amp;&amp; <a class="code hl_function" href="pimc_8c.html#ab21125793d3bc72b6112aa3cd4ca7550">PIMCUseWormBlockOutput</a>()) &amp;&amp; iter % Niter == 0) SaveBlockData(block);</div>
+<div class="ttc" id="apimc_8c_html_ab21125793d3bc72b6112aa3cd4ca7550"><div class="ttname"><a href="pimc_8c.html#ab21125793d3bc72b6112aa3cd4ca7550">PIMCUseWormBlockOutput</a></div><div class="ttdeci">int PIMCUseWormBlockOutput(void)</div><div class="ttdoc">Indica si el volcado por bloque de PIMC se gestiona desde PIMCEndBlock() (modo Worm).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03757">pimc.c:3757</a></div></div>
+</div><!-- fragment --></li>
+</ul>
+</li>
+</ul>
+<h2><a class="anchor" id="autotoc_md5"></a>
+4. &lt;tt&gt;main.h&lt;/tt&gt;, &lt;tt&gt;quantities.h&lt;/tt&gt;, &lt;tt&gt;rw.h&lt;/tt&gt;</h2>
+<ul>
+<li>No requieren declaraciones específicas de <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> ni de modos normales.</li>
+</ul>
+<h1><a class="anchor" id="autotoc_md6"></a>
+Compilación</h1>
+<p>Igual que en <code>main</code>, a través de <code>Makefile</code>:</p>
+<div class="fragment"><div class="line">make -j                    # ./MC (2D + Worm + modos normales)</div>
+<div class="line">make -j MC_1D              # 1D sin Worm</div>
+<div class="line">make -j MC_noworm          # 2D sin Worm</div>
+<div class="line">make -j MC_3D              # 3D con Worm</div>
+<div class="line">make -j MC_asan            # 2D + Worm con AddressSanitizer</div>
+</div><!-- fragment --> </div></div><!-- contents -->
+</div><!-- PageDoc -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

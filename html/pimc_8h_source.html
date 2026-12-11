@@ -1,0 +1,324 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Archivo de código fuente pimc.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function() { init_codefold(0); });
+/* @license-end */
+</script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('pimc_8h_source.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">pimc.h</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="pimc_8h.html">Ir a la documentación de este archivo.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span> </div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/*pimc.h*/</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#ifndef _PIMC_H_</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#define _PIMC_H_</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;stdio.h&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &quot;<a class="code" href="main_8h.html">main.h</a>&quot;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">#if defined(PIMC_HARMONIC_NORMAL_MODES) &amp;&amp; defined(NO_PIMC_HARMONIC_NORMAL_MODES)</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#  error &quot;PIMC_HARMONIC_NORMAL_MODES and NO_PIMC_HARMONIC_NORMAL_MODES cannot both be defined&quot;</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#ifndef NO_PIMC_HARMONIC_NORMAL_MODES</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#  ifndef PIMC_HARMONIC_NORMAL_MODES</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="pimc_8h.html#a39c4b4fc9f51280646cd48a53da83009">   42</a></span><span class="preprocessor">#    define PIMC_HARMONIC_NORMAL_MODES</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#  endif</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#if defined(WORM_ALGORITHM) &amp;&amp; defined(NO_WORM_ALGORITHM)</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="preprocessor">#  error &quot;WORM_ALGORITHM and NO_WORM_ALGORITHM cannot both be defined&quot;</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#ifndef NO_WORM_ALGORITHM</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="preprocessor">#  ifndef WORM_ALGORITHM</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="pimc_8h.html#a3b77a2d47bff14dc0a5c844224cc2066">   57</a></span><span class="preprocessor">#    define WORM_ALGORITHM</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#  endif</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="comment">/* Comprobación en tiempo de compilación de las hipótesis físicas de cada modo */</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#if defined(PIMC_HARMONIC_NORMAL_MODES) &amp;&amp; \</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">  ((!defined(TRIAL_1D) &amp;&amp; !defined(TRIAL_2D) &amp;&amp; !defined(TRIAL_3D)) || !defined(TRAP_POTENTIAL) || !defined(BC_ABSENT) || \</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="preprocessor">   defined(SPECKLES) || defined(VEXT_SPLINE_1D) || defined(VEXT_COS2) || \</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="preprocessor">   defined(VEXT_SOLITON_FIXED_PHASE) || defined(EXTERNAL_POTENTIAL_Uo_R2) || \</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor">   defined(VEXT_IMPURITY_3DSW) || defined(EXTERNAL_POTENTIAL_CONSTANT_SPINFULL) || \</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">   defined(VEXT_GAUSSIAN) || defined(VEXT_TRAP_DOUBLE_WELL))</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#  error PIMC_HARMONIC_NORMAL_MODES requires an unmodified harmonic trap</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="preprocessor">#if defined(PIMC_HARMONIC_NORMAL_MODES) &amp;&amp; !defined(INTERACTION_ABSENT)</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="preprocessor">#  error PIMC_HARMONIC_NORMAL_MODES requires INTERACTION_ABSENT</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="preprocessor">#if defined(WORM_ALGORITHM) &amp;&amp; !defined(INTERACTION_ABSENT)</span></div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="preprocessor">#  error WORM_ALGORITHM requires INTERACTION_ABSENT</span></div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="preprocessor">#if defined(WORM_ALGORITHM) &amp;&amp; \</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor">  (defined(BC_SPHERE) || defined(BC_2DPBC_HEXAGON) || defined(BC_2DPBC_NON_ORTHOGONAL) || \</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="preprocessor">   defined(BC_3DPBC_TRUNCATED_OCTAHEDRON))</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">#  error WORM_ALGORITHM requires BC_ABSENT or orthogonal periodic boundary conditions</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="keywordtype">int</span> <a class="code hl_function" href="pimc_8h.html#a2e7795d3e4bf2ad895edc03b666c08d1">PIMCLoadParameter</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *key, FILE *in);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#ae1c64ba3e5ebfaf4942321abd04017d9">PIMCPrintConfig</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#afb05263071a6c44752515068f81c69ca">PIMCInitRun</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a6041e45500f526458682aac0212a78e6">PIMCStartBlock</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a121c99282f7249e1829c20b19aef1672">PIMCStep</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a5bda259a6be01d98a7d95d73fc466421">PIMCMeasureStep</a>(<span class="keywordtype">int</span> block, <span class="keywordtype">int</span> iter);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span><span class="keywordtype">int</span> <a class="code hl_function" href="pimc_8h.html#a28edf4715a78a7b28d0495fdfe71ae0a">PIMCMeasureCanonical</a>(<span class="keywordtype">int</span> iter);</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="keywordtype">int</span> <a class="code hl_function" href="pimc_8h.html#ab21125793d3bc72b6112aa3cd4ca7550">PIMCUseWormBlockOutput</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span> </div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a8c75fbede40698b45a073c8ec3610307">PIMCEndBlock</a>(<span class="keywordtype">int</span> block);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span> </div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#ae8af76c9e08d7d549c9b30e2d16b8e96">PIMCEndBlockDiagnostic</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span> </div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a71017231273dd624bf019efdf61e508b">PIMCFinalizeRun</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>DOUBLE <a class="code hl_function" href="pimc_8h.html#a8afa020f3bb4dc3ae923b7092a007cf6">MeasurePIMCSectorZ</a>(DOUBLE *Epot_out, DOUBLE *Ekin_out, DOUBLE *Eff_out,</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>                          DOUBLE *Edamping_out, DOUBLE *Eint_out, DOUBLE *Eext_out,</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>                          <span class="keywordtype">int</span> do_rad, <span class="keywordtype">int</span> do_worm_perm, <span class="keywordtype">int</span> do_worm_sf);</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span> </div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span><span class="keywordtype">int</span> <a class="code hl_function" href="pimc_8h.html#acec6970553d4d7f21d8de96a14dd58eb">SaveEnergyPIMC</a>(DOUBLE E_val, DOUBLE Epot_val, DOUBLE Ekin_val, DOUBLE Ekin_prim_val);</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span> </div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#af6f7b68783f274a47c8119e7db50ee7e">FlushEnergyPIMC</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span> </div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a8980d41bdae8643f17e1339b2a31ecf6">CloseEnergyPIMC</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span> </div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a0063856d01eb2aa05c3f6a14b9baccc4">PIMCMoveOneByOne</a>(<span class="keywordtype">int</span> w);</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span> </div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a20f65e81dc8ca0ddb88da5718d67b00f">PIMCMoveOneByOneSweep</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#af569e3b31f66fe66b872747280cbbc00">PIMCPseudopotentialMoveOneByOne</a>(<span class="keywordtype">int</span> w);</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="preprocessor">#ifdef PIMC_HARMONIC_NORMAL_MODES</span></div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#ac063d90d04e6c6894b4ef5846668a099">PIMCMoveHarmonicNormalModes</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span> </div>
+<div class="foldopen" id="foldopen00221" data-start="{" data-end="};">
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno"><a class="line" href="structWorm.html">  221</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structWorm.html">Worm</a> {</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno"><a class="line" href="structWorm.html#aa44d89f21021dd848bfa082c497126c0">  222</a></span>  DOUBLE <a class="code hl_variable" href="structWorm.html#aa44d89f21021dd848bfa082c497126c0">x_ira</a>;   </div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno"><a class="line" href="structWorm.html#a3ec1e3e69ef24a2eddfd623dd5cf088e">  223</a></span>  DOUBLE <a class="code hl_variable" href="structWorm.html#a3ec1e3e69ef24a2eddfd623dd5cf088e">y_ira</a>;   </div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno"><a class="line" href="structWorm.html#a830f5f62002ac8ae8097f3f433fb8036">  224</a></span>  DOUBLE <a class="code hl_variable" href="structWorm.html#a830f5f62002ac8ae8097f3f433fb8036">z_ira</a>;   </div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno"><a class="line" href="structWorm.html#a01af09df37aee8062f085e00f5de630f">  225</a></span>  DOUBLE <a class="code hl_variable" href="structWorm.html#a01af09df37aee8062f085e00f5de630f">x_masha</a>; </div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno"><a class="line" href="structWorm.html#afb1083f2120fdf1d2257bc3226b8f19a">  226</a></span>  DOUBLE <a class="code hl_variable" href="structWorm.html#afb1083f2120fdf1d2257bc3226b8f19a">y_masha</a>; </div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno"><a class="line" href="structWorm.html#a7de451425aef16f8fd6e189dce15dc30">  227</a></span>  DOUBLE <a class="code hl_variable" href="structWorm.html#a7de451425aef16f8fd6e189dce15dc30">z_masha</a>; </div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno"><a class="line" href="structWorm.html#a723bbae0c122e7540199679062ea3129">  228</a></span>  <span class="keywordtype">int</span> <a class="code hl_variable" href="structWorm.html#a723bbae0c122e7540199679062ea3129">w</a>;          </div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno"><a class="line" href="structWorm.html#a4e6c558e2abbbb25d8ab1db833b429d0">  229</a></span>  <span class="keywordtype">int</span> <a class="code hl_variable" href="structWorm.html#a4e6c558e2abbbb25d8ab1db833b429d0">i</a>;          </div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>};</div>
+</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span><span class="keyword">extern</span> <span class="keyword">struct </span><a class="code hl_struct" href="structWorm.html">Worm</a> <a class="code hl_variable" href="pimc_8h.html#a307d9da5edecc74b7af89807b2ac7ac1">worm</a>;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span><span class="preprocessor">#ifdef WORM_ALGORITHM</span></div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a8b5032167f85547e34d388d9a9d89407">InitWorm</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span> </div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#accfd708c5f0c67ccc20b8e12e064b93a">FreeWorm</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span> </div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a3a3fc55fe2dccd894a4631d72ecdbf46">PIMCMoveOpenWormChain</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span> </div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#ae405f17e07a4f7bdab996fe39ed79f7b">PIMCWormMoves</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a03fefafe5ee26e5f92441d90ff8948c1">WormDiagnostic</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a235f55099e609ba20e88d7b17d52ad69">SaveWormGapHistogram</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *filename);</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span> </div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#acd78024b4024603f469d8fcb7ceca76e">MeasureWormPermutations</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span> </div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a71dd68161219e7969a6462a3d45e6ce1">SaveWormPermutations</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *filename);</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span> </div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a86d58e136c799eafde869b31e6b72296">MeasureWormOBDM</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span> </div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#ab4a0e1d9fc48929f6377750b896cf56a">MeasureWormDensityZ1D</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span> </div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a11c12d85c7b1fc012fad0361d4df2292">FlushWormOBDMBlock</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span> </div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a1776580e0a255198fa8cc82711be1c6c">SaveWormOBDM</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *filename);</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span> </div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#af12e241cd907cf90f10b5a5706e92300">MeasureWormSuperfluid</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span> </div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>DOUBLE <a class="code hl_function" href="pimc_8h.html#a843490e413c462dd9b36551e35c4b7ca">ComputeWormSuperfluidFraction</a>(<span class="keywordtype">long</span> <span class="keywordtype">long</span> samples, <span class="keyword">const</span> DOUBLE A_sum[3], <span class="keyword">const</span> DOUBLE A2_sum[3],</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>                                     <span class="keyword">const</span> DOUBLE Icl_sum[3], DOUBLE W2_sum);</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#ab41bdfeb7556761b018b27f25a3a02a7">AccumulateWormSuperfluidBlock</a>(<span class="keywordtype">long</span> <span class="keywordtype">long</span> block_samples, DOUBLE rho_s_block);</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span><span class="keywordtype">void</span> <a class="code hl_function" href="pimc_8h.html#a78ec8b6f16f93ffcaf4d29e642228072">SaveWormSuperfluid</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *filename);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span> </div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span> </div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="amain_8h_html"><div class="ttname"><a href="main_8h.html">main.h</a></div><div class="ttdoc">Macros base de configuración en compilación, estructuras globales y estado compartido del simulador.</div></div>
+<div class="ttc" id="apimc_8h_html_a0063856d01eb2aa05c3f6a14b9baccc4"><div class="ttname"><a href="pimc_8h.html#a0063856d01eb2aa05c3f6a14b9baccc4">PIMCMoveOneByOne</a></div><div class="ttdeci">void PIMCMoveOneByOne(int w)</div><div class="ttdoc">Ejecuta un barrido Metropolis de todas las partículas en una única rodaja temporal.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l00775">pimc.c:775</a></div></div>
+<div class="ttc" id="apimc_8h_html_a03fefafe5ee26e5f92441d90ff8948c1"><div class="ttname"><a href="pimc_8h.html#a03fefafe5ee26e5f92441d90ff8948c1">WormDiagnostic</a></div><div class="ttdeci">void WormDiagnostic(void)</div><div class="ttdoc">Imprime el resumen diagnóstico por bloque del algoritmo Worm (fracción G, tasas y ).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02130">pimc.c:2130</a></div></div>
+<div class="ttc" id="apimc_8h_html_a11c12d85c7b1fc012fad0361d4df2292"><div class="ttname"><a href="pimc_8h.html#a11c12d85c7b1fc012fad0361d4df2292">FlushWormOBDMBlock</a></div><div class="ttdeci">void FlushWormOBDMBlock(void)</div><div class="ttdoc">Cierra el bloque actual de OBDM, ,  y , actualizando sus errores ponderados de Welford y reiniciando ...</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02430">pimc.c:2430</a></div></div>
+<div class="ttc" id="apimc_8h_html_a121c99282f7249e1829c20b19aef1672"><div class="ttname"><a href="pimc_8h.html#a121c99282f7249e1829c20b19aef1672">PIMCStep</a></div><div class="ttdeci">void PIMCStep(void)</div><div class="ttdoc">Ejecuta un paso completo de evolución PIMC (modos normales / Metropolis + subpasos Worm).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03688">pimc.c:3688</a></div></div>
+<div class="ttc" id="apimc_8h_html_a1776580e0a255198fa8cc82711be1c6c"><div class="ttname"><a href="pimc_8h.html#a1776580e0a255198fa8cc82711be1c6c">SaveWormOBDM</a></div><div class="ttdeci">void SaveWormOBDM(const char *filename)</div><div class="ttdoc">Vuelca a disco la OBDM 2D (filename) y los ficheros auxiliares outworm_obdm_*.dat y outworm_nk....</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02544">pimc.c:2544</a></div></div>
+<div class="ttc" id="apimc_8h_html_a20f65e81dc8ca0ddb88da5718d67b00f"><div class="ttname"><a href="pimc_8h.html#a20f65e81dc8ca0ddb88da5718d67b00f">PIMCMoveOneByOneSweep</a></div><div class="ttdeci">void PIMCMoveOneByOneSweep(void)</div><div class="ttdoc">Ejecuta un barrido Metropolis paralelo (OpenMP) libre de carreras sobre todas las rodajas.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l00793">pimc.c:793</a></div></div>
+<div class="ttc" id="apimc_8h_html_a235f55099e609ba20e88d7b17d52ad69"><div class="ttname"><a href="pimc_8h.html#a235f55099e609ba20e88d7b17d52ad69">SaveWormGapHistogram</a></div><div class="ttdeci">void SaveWormGapHistogram(const char *filename)</div><div class="ttdoc">Guarda en disco el histograma de separaciones temporales gap entre Ira y Masha.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02162">pimc.c:2162</a></div></div>
+<div class="ttc" id="apimc_8h_html_a28edf4715a78a7b28d0495fdfe71ae0a"><div class="ttname"><a href="pimc_8h.html#a28edf4715a78a7b28d0495fdfe71ae0a">PIMCMeasureCanonical</a></div><div class="ttdeci">int PIMCMeasureCanonical(int iter)</div><div class="ttdoc">Ejecuta las medidas canónicas en Sector Z invocadas desde Measure() en main.c.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03737">pimc.c:3737</a></div></div>
+<div class="ttc" id="apimc_8h_html_a2e7795d3e4bf2ad895edc03b666c08d1"><div class="ttname"><a href="pimc_8h.html#a2e7795d3e4bf2ad895edc03b666c08d1">PIMCLoadParameter</a></div><div class="ttdeci">int PIMCLoadParameter(const char *key, FILE *in)</div><div class="ttdoc">Lee desde MC.cfg los parámetros específicos de PIMC y del algoritmo Worm.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02939">pimc.c:2939</a></div></div>
+<div class="ttc" id="apimc_8h_html_a307d9da5edecc74b7af89807b2ac7ac1"><div class="ttname"><a href="pimc_8h.html#a307d9da5edecc74b7af89807b2ac7ac1">worm</a></div><div class="ttdeci">struct Worm worm</div><div class="ttdoc">Instancia global (definida en pigs.c) con la posición e índices actuales de Ira y Masha.</div><div class="ttdef"><b>Definition</b> <a href="pigs_8c_source.html#l00018">pigs.c:18</a></div></div>
+<div class="ttc" id="apimc_8h_html_a3a3fc55fe2dccd894a4631d72ecdbf46"><div class="ttname"><a href="pimc_8h.html#a3a3fc55fe2dccd894a4631d72ecdbf46">PIMCMoveOpenWormChain</a></div><div class="ttdeci">void PIMCMoveOpenWormChain(void)</div><div class="ttdoc">Ejecuta actualizaciones Metropolis bead a bead únicamente sobre la cadena abierta en Sector G.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l00737">pimc.c:737</a></div></div>
+<div class="ttc" id="apimc_8h_html_a5bda259a6be01d98a7d95d73fc466421"><div class="ttname"><a href="pimc_8h.html#a5bda259a6be01d98a7d95d73fc466421">PIMCMeasureStep</a></div><div class="ttdeci">void PIMCMeasureStep(int block, int iter)</div><div class="ttdoc">Gestiona las medidas de una iteración PIMC separando Sector Z (canónico) y Sector G (OBDM).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03710">pimc.c:3710</a></div></div>
+<div class="ttc" id="apimc_8h_html_a6041e45500f526458682aac0212a78e6"><div class="ttname"><a href="pimc_8h.html#a6041e45500f526458682aac0212a78e6">PIMCStartBlock</a></div><div class="ttdeci">void PIMCStartBlock(void)</div><div class="ttdoc">Reinicia los acumuladores por bloque al comienzo de cada bloque Monte Carlo.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03661">pimc.c:3661</a></div></div>
+<div class="ttc" id="apimc_8h_html_a71017231273dd624bf019efdf61e508b"><div class="ttname"><a href="pimc_8h.html#a71017231273dd624bf019efdf61e508b">PIMCFinalizeRun</a></div><div class="ttdeci">void PIMCFinalizeRun(void)</div><div class="ttdoc">Cierra ficheros PIMC/Worm, guarda los histogramas finales y libera memoria temporal de bloques.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03845">pimc.c:3845</a></div></div>
+<div class="ttc" id="apimc_8h_html_a71dd68161219e7969a6462a3d45e6ce1"><div class="ttname"><a href="pimc_8h.html#a71dd68161219e7969a6462a3d45e6ce1">SaveWormPermutations</a></div><div class="ttdeci">void SaveWormPermutations(const char *filename)</div><div class="ttdoc">Guarda la distribución normalizada de longitudes de ciclo de permutación bosónica.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02110">pimc.c:2110</a></div></div>
+<div class="ttc" id="apimc_8h_html_a78ec8b6f16f93ffcaf4d29e642228072"><div class="ttname"><a href="pimc_8h.html#a78ec8b6f16f93ffcaf4d29e642228072">SaveWormSuperfluid</a></div><div class="ttdeci">void SaveWormSuperfluid(const char *filename)</div><div class="ttdoc">Guarda el resumen final de fracción superfluida (estimador global y media/error por bloques).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02874">pimc.c:2874</a></div></div>
+<div class="ttc" id="apimc_8h_html_a843490e413c462dd9b36551e35c4b7ca"><div class="ttname"><a href="pimc_8h.html#a843490e413c462dd9b36551e35c4b7ca">ComputeWormSuperfluidFraction</a></div><div class="ttdeci">DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum)</div><div class="ttdoc">Evalúa la fracción superfluida  a partir de acumuladores de área o winding.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02729">pimc.c:2729</a></div></div>
+<div class="ttc" id="apimc_8h_html_a86d58e136c799eafde869b31e6b72296"><div class="ttname"><a href="pimc_8h.html#a86d58e136c799eafde869b31e6b72296">MeasureWormOBDM</a></div><div class="ttdeci">void MeasureWormOBDM(void)</div><div class="ttdoc">Muestrea en Sector G la matriz densidad de un cuerpo , la distribución de distancia  y la distribució...</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02183">pimc.c:2183</a></div></div>
+<div class="ttc" id="apimc_8h_html_a8980d41bdae8643f17e1339b2a31ecf6"><div class="ttname"><a href="pimc_8h.html#a8980d41bdae8643f17e1339b2a31ecf6">CloseEnergyPIMC</a></div><div class="ttdeci">void CloseEnergyPIMC(void)</div><div class="ttdoc">Cierra de forma segura el descriptor de fichero de oute.dat.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02982">pimc.c:2982</a></div></div>
+<div class="ttc" id="apimc_8h_html_a8afa020f3bb4dc3ae923b7092a007cf6"><div class="ttname"><a href="pimc_8h.html#a8afa020f3bb4dc3ae923b7092a007cf6">MeasurePIMCSectorZ</a></div><div class="ttdeci">DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot_out, DOUBLE *Ekin_out, DOUBLE *Eff_out, DOUBLE *Edamping_out, DOUBLE *Eint_out, DOUBLE *Eext_out, int do_rad, int do_worm_perm, int do_worm_sf)</div><div class="ttdoc">Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03126">pimc.c:3126</a></div></div>
+<div class="ttc" id="apimc_8h_html_a8b5032167f85547e34d388d9a9d89407"><div class="ttname"><a href="pimc_8h.html#a8b5032167f85547e34d388d9a9d89407">InitWorm</a></div><div class="ttdeci">void InitWorm(void)</div><div class="ttdoc">Inicializa bajo demanda los enlaces (worm_next/worm_prev), variables de entorno (WORM_DISABLE_SWAP,...</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l01378">pimc.c:1378</a></div></div>
+<div class="ttc" id="apimc_8h_html_a8c75fbede40698b45a073c8ec3610307"><div class="ttname"><a href="pimc_8h.html#a8c75fbede40698b45a073c8ec3610307">PIMCEndBlock</a></div><div class="ttdeci">void PIMCEndBlock(int block)</div><div class="ttdoc">Consolida y vuelca a disco las estadísticas del bloque finalizado (block &gt;= 0).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03766">pimc.c:3766</a></div></div>
+<div class="ttc" id="apimc_8h_html_ab21125793d3bc72b6112aa3cd4ca7550"><div class="ttname"><a href="pimc_8h.html#ab21125793d3bc72b6112aa3cd4ca7550">PIMCUseWormBlockOutput</a></div><div class="ttdeci">int PIMCUseWormBlockOutput(void)</div><div class="ttdoc">Indica si el volcado de bloques PIMC se gestiona desde PIMCEndBlock().</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03757">pimc.c:3757</a></div></div>
+<div class="ttc" id="apimc_8h_html_ab41bdfeb7556761b018b27f25a3a02a7"><div class="ttname"><a href="pimc_8h.html#ab41bdfeb7556761b018b27f25a3a02a7">AccumulateWormSuperfluidBlock</a></div><div class="ttdeci">void AccumulateWormSuperfluidBlock(long long block_samples, DOUBLE rho_s_block)</div><div class="ttdoc">Incorpora la estimación de un bloque a la media y varianza ponderadas de  (Welford).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02858">pimc.c:2858</a></div></div>
+<div class="ttc" id="apimc_8h_html_ab4a0e1d9fc48929f6377750b896cf56a"><div class="ttname"><a href="pimc_8h.html#ab4a0e1d9fc48929f6377750b896cf56a">MeasureWormDensityZ1D</a></div><div class="ttdeci">void MeasureWormDensityZ1D(void)</div><div class="ttdoc">Acumula en Sector Z la densidad espacial marginal 1D  sobre la misma malla que la OBDM.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02362">pimc.c:2362</a></div></div>
+<div class="ttc" id="apimc_8h_html_ac063d90d04e6c6894b4ef5846668a099"><div class="ttname"><a href="pimc_8h.html#ac063d90d04e6c6894b4ef5846668a099">PIMCMoveHarmonicNormalModes</a></div><div class="ttdeci">void PIMCMoveHarmonicNormalModes(void)</div><div class="ttdoc">Remuestrea de forma exacta (aceptación 100%) todos los anillos cerrados en trampa armónica mediante t...</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l00432">pimc.c:432</a></div></div>
+<div class="ttc" id="apimc_8h_html_accfd708c5f0c67ccc20b8e12e064b93a"><div class="ttname"><a href="pimc_8h.html#accfd708c5f0c67ccc20b8e12e064b93a">FreeWorm</a></div><div class="ttdeci">void FreeWorm(void)</div><div class="ttdoc">Libera toda la memoria dinámica y cierra ficheros pendientes del algoritmo Worm.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l01218">pimc.c:1218</a></div></div>
+<div class="ttc" id="apimc_8h_html_acd78024b4024603f469d8fcb7ceca76e"><div class="ttname"><a href="pimc_8h.html#acd78024b4024603f469d8fcb7ceca76e">MeasureWormPermutations</a></div><div class="ttdeci">void MeasureWormPermutations(void)</div><div class="ttdoc">Recorre los ciclos de permutación cerrados en Sector Z y acumula el histograma de longitudes 1....</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02075">pimc.c:2075</a></div></div>
+<div class="ttc" id="apimc_8h_html_acec6970553d4d7f21d8de96a14dd58eb"><div class="ttname"><a href="pimc_8h.html#acec6970553d4d7f21d8de96a14dd58eb">SaveEnergyPIMC</a></div><div class="ttdeci">int SaveEnergyPIMC(DOUBLE E_val, DOUBLE Epot_val, DOUBLE Ekin_val, DOUBLE Ekin_prim_val)</div><div class="ttdoc">Añade una muestra de energía (Etot Epot Ekin Ekin_prim) al fichero file_energy (oute....</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02990">pimc.c:2990</a></div></div>
+<div class="ttc" id="apimc_8h_html_ae1c64ba3e5ebfaf4942321abd04017d9"><div class="ttname"><a href="pimc_8h.html#ae1c64ba3e5ebfaf4942321abd04017d9">PIMCPrintConfig</a></div><div class="ttdeci">void PIMCPrintConfig(void)</div><div class="ttdoc">Imprime en MC.log el esquema de actualización PIMC activo (modos normales o Metropolis).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03613">pimc.c:3613</a></div></div>
+<div class="ttc" id="apimc_8h_html_ae405f17e07a4f7bdab996fe39ed79f7b"><div class="ttname"><a href="pimc_8h.html#ae405f17e07a4f7bdab996fe39ed79f7b">PIMCWormMoves</a></div><div class="ttdeci">void PIMCWormMoves(void)</div><div class="ttdoc">Ejecuta 5 subiteraciones Worm (Open/Close/Advance/Recede/Swap/IraSpatialMove).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02002">pimc.c:2002</a></div></div>
+<div class="ttc" id="apimc_8h_html_ae8af76c9e08d7d549c9b30e2d16b8e96"><div class="ttname"><a href="pimc_8h.html#ae8af76c9e08d7d549c9b30e2d16b8e96">PIMCEndBlockDiagnostic</a></div><div class="ttdeci">void PIMCEndBlockDiagnostic(void)</div><div class="ttdoc">Imprime al final de cada bloque la línea de diagnóstico del algoritmo Worm (Worm F4).</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03838">pimc.c:3838</a></div></div>
+<div class="ttc" id="apimc_8h_html_af12e241cd907cf90f10b5a5706e92300"><div class="ttname"><a href="pimc_8h.html#af12e241cd907cf90f10b5a5706e92300">MeasureWormSuperfluid</a></div><div class="ttdeci">void MeasureWormSuperfluid(void)</div><div class="ttdoc">Mide en sector Z el área encerrada por las trayectorias (trampa) o el winding number (PBC) para el es...</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02766">pimc.c:2766</a></div></div>
+<div class="ttc" id="apimc_8h_html_af569e3b31f66fe66b872747280cbbc00"><div class="ttname"><a href="pimc_8h.html#af569e3b31f66fe66b872747280cbbc00">PIMCPseudopotentialMoveOneByOne</a></div><div class="ttdeci">void PIMCPseudopotentialMoveOneByOne(int w)</div><div class="ttdoc">Ejecuta un movimiento Metropolis PIMC/PIGS 1D con propagador de pseudopotencial delta.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l00849">pimc.c:849</a></div></div>
+<div class="ttc" id="apimc_8h_html_af6f7b68783f274a47c8119e7db50ee7e"><div class="ttname"><a href="pimc_8h.html#af6f7b68783f274a47c8119e7db50ee7e">FlushEnergyPIMC</a></div><div class="ttdeci">void FlushEnergyPIMC(void)</div><div class="ttdoc">Vacía el búfer de escritura de oute.dat hacia disco.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l02975">pimc.c:2975</a></div></div>
+<div class="ttc" id="apimc_8h_html_afb05263071a6c44752515068f81c69ca"><div class="ttname"><a href="pimc_8h.html#afb05263071a6c44752515068f81c69ca">PIMCInitRun</a></div><div class="ttdeci">void PIMCInitRun(void)</div><div class="ttdoc">Inicializa ficheros de salida por bloque (outworm_*_blocks.dat) y estado de ejecución PIMC/Worm.</div><div class="ttdef"><b>Definition</b> <a href="pimc_8c_source.html#l03622">pimc.c:3622</a></div></div>
+<div class="ttc" id="astructWorm_html"><div class="ttname"><a href="structWorm.html">Worm</a></div><div class="ttdoc">Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00221">pimc.h:221</a></div></div>
+<div class="ttc" id="astructWorm_html_a01af09df37aee8062f085e00f5de630f"><div class="ttname"><a href="structWorm.html#a01af09df37aee8062f085e00f5de630f">Worm::x_masha</a></div><div class="ttdeci">DOUBLE x_masha</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00225">pimc.h:225</a></div></div>
+<div class="ttc" id="astructWorm_html_a3ec1e3e69ef24a2eddfd623dd5cf088e"><div class="ttname"><a href="structWorm.html#a3ec1e3e69ef24a2eddfd623dd5cf088e">Worm::y_ira</a></div><div class="ttdeci">DOUBLE y_ira</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00223">pimc.h:223</a></div></div>
+<div class="ttc" id="astructWorm_html_a4e6c558e2abbbb25d8ab1db833b429d0"><div class="ttname"><a href="structWorm.html#a4e6c558e2abbbb25d8ab1db833b429d0">Worm::i</a></div><div class="ttdeci">int i</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00229">pimc.h:229</a></div></div>
+<div class="ttc" id="astructWorm_html_a723bbae0c122e7540199679062ea3129"><div class="ttname"><a href="structWorm.html#a723bbae0c122e7540199679062ea3129">Worm::w</a></div><div class="ttdeci">int w</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00228">pimc.h:228</a></div></div>
+<div class="ttc" id="astructWorm_html_a7de451425aef16f8fd6e189dce15dc30"><div class="ttname"><a href="structWorm.html#a7de451425aef16f8fd6e189dce15dc30">Worm::z_masha</a></div><div class="ttdeci">DOUBLE z_masha</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00227">pimc.h:227</a></div></div>
+<div class="ttc" id="astructWorm_html_a830f5f62002ac8ae8097f3f433fb8036"><div class="ttname"><a href="structWorm.html#a830f5f62002ac8ae8097f3f433fb8036">Worm::z_ira</a></div><div class="ttdeci">DOUBLE z_ira</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00224">pimc.h:224</a></div></div>
+<div class="ttc" id="astructWorm_html_aa44d89f21021dd848bfa082c497126c0"><div class="ttname"><a href="structWorm.html#aa44d89f21021dd848bfa082c497126c0">Worm::x_ira</a></div><div class="ttdeci">DOUBLE x_ira</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00222">pimc.h:222</a></div></div>
+<div class="ttc" id="astructWorm_html_afb1083f2120fdf1d2257bc3226b8f19a"><div class="ttname"><a href="structWorm.html#afb1083f2120fdf1d2257bc3226b8f19a">Worm::y_masha</a></div><div class="ttdeci">DOUBLE y_masha</div><div class="ttdef"><b>Definition</b> <a href="pimc_8h_source.html#l00226">pimc.h:226</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="pimc_8h.html">pimc.h</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

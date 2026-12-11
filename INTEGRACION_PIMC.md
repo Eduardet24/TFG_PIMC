@@ -9,8 +9,6 @@ En esta rama (`pimc-autocontenido`) se ha centralizado en `pimc.c` y `pimc.h` to
 - Estimador unificado en Sector Z (`MeasurePIMCSectorZ`: energía primitiva/virial, densidad radial, ciclos de permutación y fracción superfluida).
 - Ciclo de vida completo del bucle PIMC/Worm.
 
----
-
 ## Puntos de enganche (*hooks*) mínimos fuera de `pimc.c` / `pimc.h`
 
 Para llevar `pimc.c` y `pimc.h` a otra rama o versión del código base solo se necesitan estos pequeños *hooks* (sin ningún `#ifdef WORM_ALGORITHM` ni `#ifdef PIMC_HARMONIC_NORMAL_MODES` fuera de `pimc.c`/`pimc.h`):
@@ -95,8 +93,6 @@ Para llevar `pimc.c` y `pimc.h` a otra rama o versión del código base solo se 
 
 ### 4. `main.h`, `quantities.h`, `rw.h`
 - No requieren declaraciones específicas de Worm ni de modos normales.
-
----
 
 ## Compilación
 

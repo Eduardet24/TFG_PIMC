@@ -1,4 +1,7 @@
-/*utils.c*/
+/**
+ * @file utils.c
+ * @brief Utilidades de registro en `MC.log`, salida formateada segura y diagnósticos auxiliares.
+ */
 
 #include <stdlib.h>
 #include <stdarg.h>
@@ -21,6 +24,9 @@ static FILE *mc_log_file = NULL;
 static int mc_log_initialized = OFF;
 static int mc_log_atexit_registered = OFF;
 
+/**
+ * @brief Vacía y cierra el fichero global `MC.log` si estaba abierto.
+ */
 static void CloseLogFile(void) {
   if(mc_log_file != NULL) {
     fflush(mc_log_file);
@@ -29,6 +35,12 @@ static void CloseLogFile(void) {
   }
 }
 
+/**
+ * @brief Construye la ruta del fichero de log (`MC.log` o `MC<id>.log` en MPI) sin desbordar @p path.
+ *
+ * @param[out] path Búfer de destino para la ruta.
+ * @param[in]  size Tamaño máximo de @p path en bytes.
+ */
 static void BuildLogPath(char *path, size_t size) {
 #ifndef MPI
   snprintf(path, size, "%sMC.log", OUTPATH);
@@ -37,6 +49,13 @@ static void BuildLogPath(char *path, size_t size) {
 #endif
 }
 
+/**
+ * @brief Escribe una línea en `MC.log` manteniendo el descriptor abierto hasta el cierre del programa.
+ *
+ * @param[in] prefix            Prefijo opcional (por ejemplo `"WARNING: "`), o NULL si no lleva.
+ * @param[in] text              Texto ya formateado que se añade al log.
+ * @param[in] truncate_on_first Si vale ON y es la primera apertura de la sesión, trunca el log anterior.
+ */
 static void WriteToLogFile(const char *prefix, const char *text, int truncate_on_first) {
   if(mc_log_file == NULL) {
     char log_path[256];
@@ -57,7 +76,11 @@ static void WriteToLogFile(const char *prefix, const char *text, int truncate_on
   }
 }
 
-/************************************ Error ********************************/
+/**
+ * @brief Imprime un error fatal en `stderr` y en `MC.log` (acotado con `vsnprintf`) y detiene el programa.
+ *
+ * @param[in] format Cadena de formato estilo `printf` seguida de sus argumentos variables.
+ */
 void Error(const char * format, ...) {
   va_list arg;
   char text[2048];
@@ -83,7 +106,11 @@ void Error(const char * format, ...) {
   exit(0);
 }
 
-/************************************** Warning ****************************/
+/**
+ * @brief Muestra un aviso en consola/pantalla y lo registra en `MC.log` de forma segura bajo OpenMP.
+ *
+ * @param[in] format Cadena de formato estilo `printf` seguida de sus argumentos variables.
+ */
 void Warning(const char *format, ...) {
   va_list arg;
   static int CR = ON, x=20;
@@ -123,7 +150,14 @@ void Warning(const char *format, ...) {
   }
 }
 
-/************************************** Message ****************************/
+/**
+ * @brief Imprime un mensaje informativo en salida estándar y lo guarda en `MC.log`.
+ *
+ * Usa `vsnprintf` sobre un búfer de 2048 bytes y sección crítica OpenMP para no
+ * mezclar salidas entre hilos ni desbordar la pila.
+ *
+ * @param[in] format Cadena de formato estilo `printf` seguida de sus argumentos variables.
+ */
 void Message(const char * format, ...) {
   va_list arg;
   static int CR = ON, x=20;
@@ -163,7 +197,12 @@ void Message(const char * format, ...) {
   }
 }
 
-/*************************************** Exit *******************************/
+/**
+ * @brief Registra un mensaje final de salida y termina el proceso con el código @p status.
+ *
+ * @param[in] status Código de retorno que se pasa a `exit()`.
+ * @param[in] format Cadena de formato estilo `printf` seguida de sus argumentos variables.
+ */
 void Exit(int status, const char * format, ...) {
   va_list arg;
   char text[2048];

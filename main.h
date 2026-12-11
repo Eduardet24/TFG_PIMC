@@ -1,3 +1,8 @@
+/**
+ * @file main.h
+ * @brief Macros base de configuración en compilación, estructuras globales y estado compartido del simulador.
+ */
+
 #ifndef __MAIN_H_
 #define __MAIN_H_
 
@@ -274,7 +279,7 @@
 //#define FIRST_PARTICLE_IS_NOT_MOVED // pin position of 1st particlr
 //#define PAIR_DISTRBUTION_EMPTINESS_FORMATION_PROBABILITY_1D // calculate probability of a gap of size x between in particles in 1D
 
-// select dimensionality
+/* Selección de dimensión: se puede fijar desde el Makefile con -DTRIAL_1D/2D/3D (por defecto 2D). */
 #if !defined(TRIAL_1D) && !defined(TRIAL_2D) && !defined(TRIAL_3D)
 #  define TRIAL_2D
 #endif
@@ -282,11 +287,11 @@
 #  error "Define exactly one of TRIAL_1D, TRIAL_2D, or TRIAL_3D"
 #endif
 
-/* define ONLY ONE of following boundary conditions */
+/* Condiciones de contorno: por defecto espacio abierto (BC_ABSENT) si no se pasa otra macro al compilar. */
 #if !defined(BC_ABSENT) && !defined(BC_1DPBC_Z) && !defined(BC_1DPBC_X) && \
     !defined(BC_2DPBC_SQUARE) && !defined(BC_2DPBC_HEXAGON) && !defined(BC_2DPBC_NON_ORTHOGONAL) && \
     !defined(BC_3DPBC_CUBE) && !defined(BC_3DPBC_TRUNCATED_OCTAHEDRON) && !defined(BC_SPHERE)
-#  define BC_ABSENT /* free boundary condition */
+#  define BC_ABSENT /**< Sin condiciones periódicas (trampa abierta). */
 #endif
 //#define  BC_1DPBC_Z   /* boundary condition in Z direction */
 //#define  BC_1DPBC_X   /* boundary condition in X direction */
@@ -297,7 +302,7 @@
 //#define  BC_3DPBC_TRUNCATED_OCTAHEDRON /* overlap between cube and |x-L/2|+|y-L/2|+|z-L/2| < 3L/4 */
 //#define  BC_SPHERE   /* sphere of size Rsphere */
 
-/* define if trap potential is present */
+/* Trampa armónica externa: activa por defecto salvo que se compile con -DNO_TRAP_POTENTIAL. */
 #if defined(TRAP_POTENTIAL) && defined(NO_TRAP_POTENTIAL)
 #  error "TRAP_POTENTIAL and NO_TRAP_POTENTIAL cannot both be defined"
 #endif
@@ -1308,6 +1313,7 @@ extern DOUBLE Rnow;
 extern DOUBLE sum_of_two_wavefunctions_parameter1, sum_of_two_wavefunctions_parameter2, sum_of_two_wavefunctions_alpha;
 extern DOUBLE numeric_derivative_dr;
 
-void Measure(int, int);
+/** @brief Ejecuta las medidas de energía y observables físicos del paso actual. */
+void Measure(int block, int iter);
 
 #endif

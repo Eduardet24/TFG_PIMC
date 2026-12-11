@@ -1,0 +1,1527 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia de la estructura Walker</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('structWalker.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-attribs">Campos de datos</a>  </div>
+  <div class="headertitle"><div class="title">Referencia de la estructura Walker</div></div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Campos de datos</h2></td></tr>
+<tr class="memitem:a46f2f73b006af28f7c35d6c79036daad" id="r_a46f2f73b006af28f7c35d6c79036daad"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a46f2f73b006af28f7c35d6c79036daad">x</a></td></tr>
+<tr class="separator:a46f2f73b006af28f7c35d6c79036daad"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8a46d2f45b503afac4c2950e5f432b92" id="r_a8a46d2f45b503afac4c2950e5f432b92"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a8a46d2f45b503afac4c2950e5f432b92">y</a></td></tr>
+<tr class="separator:a8a46d2f45b503afac4c2950e5f432b92"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6545245fb03e1a47a43824ee44f388a8" id="r_a6545245fb03e1a47a43824ee44f388a8"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a6545245fb03e1a47a43824ee44f388a8">z</a></td></tr>
+<tr class="separator:a6545245fb03e1a47a43824ee44f388a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a139f4ecb9b6ae62e79c0ab538adc813a" id="r_a139f4ecb9b6ae62e79c0ab538adc813a"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a139f4ecb9b6ae62e79c0ab538adc813a">spin</a></td></tr>
+<tr class="separator:a139f4ecb9b6ae62e79c0ab538adc813a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5831003a2c40f3f500230496eb344dc0" id="r_a5831003a2c40f3f500230496eb344dc0"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a5831003a2c40f3f500230496eb344dc0">E</a></td></tr>
+<tr class="separator:a5831003a2c40f3f500230496eb344dc0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae25cf76b2ed229e3c368e724374de6f0" id="r_ae25cf76b2ed229e3c368e724374de6f0"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ae25cf76b2ed229e3c368e724374de6f0">EFF</a></td></tr>
+<tr class="separator:ae25cf76b2ed229e3c368e724374de6f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb71ffe43ad9c17a854eae859441928e" id="r_acb71ffe43ad9c17a854eae859441928e"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#acb71ffe43ad9c17a854eae859441928e">Ekin</a></td></tr>
+<tr class="separator:acb71ffe43ad9c17a854eae859441928e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4d0b108cb6689b310e8c37f90ba37108" id="r_a4d0b108cb6689b310e8c37f90ba37108"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a4d0b108cb6689b310e8c37f90ba37108">Epot</a></td></tr>
+<tr class="separator:a4d0b108cb6689b310e8c37f90ba37108"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abb654e9412e67ebfddca470a87a565f8" id="r_abb654e9412e67ebfddca470a87a565f8"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#abb654e9412e67ebfddca470a87a565f8">Edamping</a></td></tr>
+<tr class="separator:abb654e9412e67ebfddca470a87a565f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c11e3a52e771a4262baef0183240447" id="r_a1c11e3a52e771a4262baef0183240447"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a1c11e3a52e771a4262baef0183240447">Eint</a></td></tr>
+<tr class="separator:a1c11e3a52e771a4262baef0183240447"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a61206e56e3ca3fb8b9d441fc97e8f3a4" id="r_a61206e56e3ca3fb8b9d441fc97e8f3a4"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a61206e56e3ca3fb8b9d441fc97e8f3a4">Eext</a></td></tr>
+<tr class="separator:a61206e56e3ca3fb8b9d441fc97e8f3a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac9eef16bc0bda5273cad67e73c11ac20" id="r_ac9eef16bc0bda5273cad67e73c11ac20"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ac9eef16bc0bda5273cad67e73c11ac20">Eold</a></td></tr>
+<tr class="separator:ac9eef16bc0bda5273cad67e73c11ac20"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a376de877e1a19bc1f2b13b6ad34c33b4" id="r_a376de877e1a19bc1f2b13b6ad34c33b4"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a376de877e1a19bc1f2b13b6ad34c33b4">U</a></td></tr>
+<tr class="separator:a376de877e1a19bc1f2b13b6ad34c33b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a789b98899575f0f3245458de71371e51" id="r_a789b98899575f0f3245458de71371e51"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a789b98899575f0f3245458de71371e51">status</a></td></tr>
+<tr class="separator:a789b98899575f0f3245458de71371e51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab7110607bf68568f5ba7f6d6636dae47" id="r_ab7110607bf68568f5ba7f6d6636dae47"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ab7110607bf68568f5ba7f6d6636dae47">status_end_of_step_initialized</a></td></tr>
+<tr class="separator:ab7110607bf68568f5ba7f6d6636dae47"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd3757cbcbad7b760feea4a092fd0d72" id="r_acd3757cbcbad7b760feea4a092fd0d72"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#acd3757cbcbad7b760feea4a092fd0d72">status_sum_of_two_walkers_U</a></td></tr>
+<tr class="separator:acd3757cbcbad7b760feea4a092fd0d72"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4981dcfc59bec878af9a668f130f9331" id="r_a4981dcfc59bec878af9a668f130f9331"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a4981dcfc59bec878af9a668f130f9331">status_sum_of_two_walkers_E</a></td></tr>
+<tr class="separator:a4981dcfc59bec878af9a668f130f9331"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aabf715a1d4000bf19a0a283945bac372" id="r_aabf715a1d4000bf19a0a283945bac372"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#aabf715a1d4000bf19a0a283945bac372">weight</a></td></tr>
+<tr class="separator:aabf715a1d4000bf19a0a283945bac372"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1b6e8ae532674b1cfce50d07c88d9f4e" id="r_a1b6e8ae532674b1cfce50d07c88d9f4e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a1b6e8ae532674b1cfce50d07c88d9f4e">w</a></td></tr>
+<tr class="separator:a1b6e8ae532674b1cfce50d07c88d9f4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac9ba5bd334ba81eea9b560566f564acc" id="r_ac9ba5bd334ba81eea9b560566f564acc"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ac9ba5bd334ba81eea9b560566f564acc">r2</a></td></tr>
+<tr class="separator:ac9ba5bd334ba81eea9b560566f564acc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a04de5c0b7ad72764df2ba9d07b2fc91e" id="r_a04de5c0b7ad72764df2ba9d07b2fc91e"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a04de5c0b7ad72764df2ba9d07b2fc91e">z2</a></td></tr>
+<tr class="separator:a04de5c0b7ad72764df2ba9d07b2fc91e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d0663344dbf192303593ac6d5b4b545" id="r_a3d0663344dbf192303593ac6d5b4b545"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a3d0663344dbf192303593ac6d5b4b545">r4</a></td></tr>
+<tr class="separator:a3d0663344dbf192303593ac6d5b4b545"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad32576128a61f8312f764f9daf889c77" id="r_ad32576128a61f8312f764f9daf889c77"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ad32576128a61f8312f764f9daf889c77">z4</a></td></tr>
+<tr class="separator:ad32576128a61f8312f764f9daf889c77"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a74ede5231032cc1d2238c7873066bf75" id="r_a74ede5231032cc1d2238c7873066bf75"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a74ede5231032cc1d2238c7873066bf75">r2pd</a></td></tr>
+<tr class="separator:a74ede5231032cc1d2238c7873066bf75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8adf6e0c766090ff0bb6f2de57df88c3" id="r_a8adf6e0c766090ff0bb6f2de57df88c3"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a8adf6e0c766090ff0bb6f2de57df88c3">r2old</a></td></tr>
+<tr class="separator:a8adf6e0c766090ff0bb6f2de57df88c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a789af9f68ea14ac91b428f1c14cfa4f3" id="r_a789af9f68ea14ac91b428f1c14cfa4f3"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a789af9f68ea14ac91b428f1c14cfa4f3">z2old</a></td></tr>
+<tr class="separator:a789af9f68ea14ac91b428f1c14cfa4f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad996051504ff95bafcd6376d2df8effa" id="r_ad996051504ff95bafcd6376d2df8effa"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ad996051504ff95bafcd6376d2df8effa">times_measured</a></td></tr>
+<tr class="separator:ad996051504ff95bafcd6376d2df8effa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b21ea49846edb1229baab3e74559846" id="r_a5b21ea49846edb1229baab3e74559846"><td class="memItemLeft" align="right" valign="top">int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a5b21ea49846edb1229baab3e74559846">PD</a></td></tr>
+<tr class="separator:a5b21ea49846edb1229baab3e74559846"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4c629605cdbfc7e5d3577749f74d0861" id="r_a4c629605cdbfc7e5d3577749f74d0861"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a4c629605cdbfc7e5d3577749f74d0861">rhoRe</a></td></tr>
+<tr class="separator:a4c629605cdbfc7e5d3577749f74d0861"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1ad1a7ff3f3aebf634702e50de9940bd" id="r_a1ad1a7ff3f3aebf634702e50de9940bd"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a1ad1a7ff3f3aebf634702e50de9940bd">rhoIm</a></td></tr>
+<tr class="separator:a1ad1a7ff3f3aebf634702e50de9940bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08a8ab16ec550909e9cdc0e6b1cdf92d" id="r_a08a8ab16ec550909e9cdc0e6b1cdf92d"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a08a8ab16ec550909e9cdc0e6b1cdf92d">psi</a></td></tr>
+<tr class="separator:a08a8ab16ec550909e9cdc0e6b1cdf92d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5d0a72f456b30ad38bad948711f672a9" id="r_a5d0a72f456b30ad38bad948711f672a9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a5d0a72f456b30ad38bad948711f672a9">PD_position</a></td></tr>
+<tr class="separator:a5d0a72f456b30ad38bad948711f672a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2087a1e9192ed51d96768f47e038b236" id="r_a2087a1e9192ed51d96768f47e038b236"><td class="memItemLeft" align="right" valign="top">int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a2087a1e9192ed51d96768f47e038b236">RD</a></td></tr>
+<tr class="separator:a2087a1e9192ed51d96768f47e038b236"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0743b5008d076d7e713f213dae3ba7be" id="r_a0743b5008d076d7e713f213dae3ba7be"><td class="memItemLeft" align="right" valign="top">int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a0743b5008d076d7e713f213dae3ba7be">RDz</a></td></tr>
+<tr class="separator:a0743b5008d076d7e713f213dae3ba7be"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e29e4e8fc5a589f5b53ea6d51af75e8" id="r_a2e29e4e8fc5a589f5b53ea6d51af75e8"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a2e29e4e8fc5a589f5b53ea6d51af75e8">HR</a></td></tr>
+<tr class="separator:a2e29e4e8fc5a589f5b53ea6d51af75e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa2b5959910fc119f8510a23333ab7f1" id="r_aaa2b5959910fc119f8510a23333ab7f1"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#aaa2b5959910fc119f8510a23333ab7f1">R2pure</a></td></tr>
+<tr class="separator:aaa2b5959910fc119f8510a23333ab7f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a438c74f94ccb3d2efb6f6be8adc30cf2" id="r_a438c74f94ccb3d2efb6f6be8adc30cf2"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a438c74f94ccb3d2efb6f6be8adc30cf2">Z2pure</a></td></tr>
+<tr class="separator:a438c74f94ccb3d2efb6f6be8adc30cf2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a291e524a78b1a2f0e0710c363f849ced" id="r_a291e524a78b1a2f0e0710c363f849ced"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a291e524a78b1a2f0e0710c363f849ced">PD_R2pure</a></td></tr>
+<tr class="separator:a291e524a78b1a2f0e0710c363f849ced"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5990a762218b961efde66bc0c6f21a27" id="r_a5990a762218b961efde66bc0c6f21a27"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a5990a762218b961efde66bc0c6f21a27">RD_wait</a></td></tr>
+<tr class="separator:a5990a762218b961efde66bc0c6f21a27"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a57994752fface72d4aa1d88b08bb8185" id="r_a57994752fface72d4aa1d88b08bb8185"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a57994752fface72d4aa1d88b08bb8185">RD_position</a></td></tr>
+<tr class="separator:a57994752fface72d4aa1d88b08bb8185"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0742e4e2c39971d16d58087b97a3060d" id="r_a0742e4e2c39971d16d58087b97a3060d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a0742e4e2c39971d16d58087b97a3060d">HR_position</a></td></tr>
+<tr class="separator:a0742e4e2c39971d16d58087b97a3060d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa939af030b779f8515028456cff6582" id="r_aaa939af030b779f8515028456cff6582"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#aaa939af030b779f8515028456cff6582">g3_store</a></td></tr>
+<tr class="separator:aaa939af030b779f8515028456cff6582"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a457d2d79f45f01e8fb1e306b01a10fb3" id="r_a457d2d79f45f01e8fb1e306b01a10fb3"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a457d2d79f45f01e8fb1e306b01a10fb3">Sk</a></td></tr>
+<tr class="separator:a457d2d79f45f01e8fb1e306b01a10fb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a61edc37b8b89550d12848d4824ed366d" id="r_a61edc37b8b89550d12848d4824ed366d"><td class="memItemLeft" align="right" valign="top">unsigned long int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a61edc37b8b89550d12848d4824ed366d">Sk_N</a></td></tr>
+<tr class="separator:a61edc37b8b89550d12848d4824ed366d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a678dc5b978f42b20182c1ab21924cb" id="r_a6a678dc5b978f42b20182c1ab21924cb"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a6a678dc5b978f42b20182c1ab21924cb">Skx</a></td></tr>
+<tr class="separator:a6a678dc5b978f42b20182c1ab21924cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae47f288995066e1431e65d678fbdbfee" id="r_ae47f288995066e1431e65d678fbdbfee"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ae47f288995066e1431e65d678fbdbfee">Sky</a></td></tr>
+<tr class="separator:ae47f288995066e1431e65d678fbdbfee"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3e9dc347361882a3cb7d71094b5436ff" id="r_a3e9dc347361882a3cb7d71094b5436ff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a3e9dc347361882a3cb7d71094b5436ff">Sk_position</a></td></tr>
+<tr class="separator:a3e9dc347361882a3cb7d71094b5436ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a833fb1eb893b36c58b6647aec9e10a1c" id="r_a833fb1eb893b36c58b6647aec9e10a1c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a833fb1eb893b36c58b6647aec9e10a1c">Sk_tau_position</a></td></tr>
+<tr class="separator:a833fb1eb893b36c58b6647aec9e10a1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3cc10763fe053cd608b0966c430180d0" id="r_a3cc10763fe053cd608b0966c430180d0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a3cc10763fe053cd608b0966c430180d0">Sk_count</a></td></tr>
+<tr class="separator:a3cc10763fe053cd608b0966c430180d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41a8b1fff90e50d94b0eb0a20ee52111" id="r_a41a8b1fff90e50d94b0eb0a20ee52111"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a41a8b1fff90e50d94b0eb0a20ee52111">Skxy_count</a></td></tr>
+<tr class="separator:a41a8b1fff90e50d94b0eb0a20ee52111"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a358174e6b55375e95ecdec2d66bd6746" id="r_a358174e6b55375e95ecdec2d66bd6746"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a358174e6b55375e95ecdec2d66bd6746">LindF</a></td></tr>
+<tr class="separator:a358174e6b55375e95ecdec2d66bd6746"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa70dd9a78a18300883b6dc15c0739445" id="r_aa70dd9a78a18300883b6dc15c0739445"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#aa70dd9a78a18300883b6dc15c0739445">LindN</a></td></tr>
+<tr class="separator:aa70dd9a78a18300883b6dc15c0739445"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b0665ea7a452e6a66a9b7d7fb302f5e" id="r_a6b0665ea7a452e6a66a9b7d7fb302f5e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a6b0665ea7a452e6a66a9b7d7fb302f5e">Lind_position</a></td></tr>
+<tr class="separator:a6b0665ea7a452e6a66a9b7d7fb302f5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a225aa138f5905d9f597de9b563224839" id="r_a225aa138f5905d9f597de9b563224839"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a225aa138f5905d9f597de9b563224839">CM</a></td></tr>
+<tr class="separator:a225aa138f5905d9f597de9b563224839"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3ef8375648abd6c505358a59f07c770c" id="r_a3ef8375648abd6c505358a59f07c770c"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a3ef8375648abd6c505358a59f07c770c">rreal</a></td></tr>
+<tr class="separator:a3ef8375648abd6c505358a59f07c770c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad4854577a301d7f1873080431abb6016" id="r_ad4854577a301d7f1873080431abb6016"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ad4854577a301d7f1873080431abb6016">Epot_pure</a></td></tr>
+<tr class="separator:ad4854577a301d7f1873080431abb6016"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a337a82c555c02d059748a00d56a82547" id="r_a337a82c555c02d059748a00d56a82547"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a337a82c555c02d059748a00d56a82547">x_pure</a></td></tr>
+<tr class="separator:a337a82c555c02d059748a00d56a82547"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5638906bd46589671c1b98ce6641cd80" id="r_a5638906bd46589671c1b98ce6641cd80"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a5638906bd46589671c1b98ce6641cd80">y_pure</a></td></tr>
+<tr class="separator:a5638906bd46589671c1b98ce6641cd80"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a96c96a25506f97c787b28eae8bc119c1" id="r_a96c96a25506f97c787b28eae8bc119c1"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a96c96a25506f97c787b28eae8bc119c1">z_pure</a></td></tr>
+<tr class="separator:a96c96a25506f97c787b28eae8bc119c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a611761ae389ef988b2779f9f4b5b5d2a" id="r_a611761ae389ef988b2779f9f4b5b5d2a"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a611761ae389ef988b2779f9f4b5b5d2a">c_Nlocal</a></td></tr>
+<tr class="separator:a611761ae389ef988b2779f9f4b5b5d2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7ff47d51fc3fad873811e0116a6354e4" id="r_a7ff47d51fc3fad873811e0116a6354e4"><td class="memItemLeft" align="right" valign="top">int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a7ff47d51fc3fad873811e0116a6354e4">c_index_local</a></td></tr>
+<tr class="separator:a7ff47d51fc3fad873811e0116a6354e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af4655ad46130df1f8274fb0d4f10045e" id="r_af4655ad46130df1f8274fb0d4f10045e"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#af4655ad46130df1f8274fb0d4f10045e">c_Nall</a></td></tr>
+<tr class="separator:af4655ad46130df1f8274fb0d4f10045e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23a0e59f218f9f651fbff0107b1f4f59" id="r_a23a0e59f218f9f651fbff0107b1f4f59"><td class="memItemLeft" align="right" valign="top">int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a23a0e59f218f9f651fbff0107b1f4f59">c_index_all</a></td></tr>
+<tr class="separator:a23a0e59f218f9f651fbff0107b1f4f59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af0efa6da0120dbe53713ab65f0bb24f8" id="r_af0efa6da0120dbe53713ab65f0bb24f8"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#af0efa6da0120dbe53713ab65f0bb24f8">c_Npositive</a></td></tr>
+<tr class="separator:af0efa6da0120dbe53713ab65f0bb24f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab3b65149f3729439e4e0de66d4bcc426" id="r_ab3b65149f3729439e4e0de66d4bcc426"><td class="memItemLeft" align="right" valign="top">int **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ab3b65149f3729439e4e0de66d4bcc426">c_index_positive</a></td></tr>
+<tr class="separator:ab3b65149f3729439e4e0de66d4bcc426"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7ec76ee383e7bef60fff68e6bb2a7b21" id="r_a7ec76ee383e7bef60fff68e6bb2a7b21"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a7ec76ee383e7bef60fff68e6bb2a7b21">F</a></td></tr>
+<tr class="separator:a7ec76ee383e7bef60fff68e6bb2a7b21"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c74f7291743ea9ac0c4ed50a9ca74fb" id="r_a1c74f7291743ea9ac0c4ed50a9ca74fb"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a1c74f7291743ea9ac0c4ed50a9ca74fb">Fp</a></td></tr>
+<tr class="separator:a1c74f7291743ea9ac0c4ed50a9ca74fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab111879343c63422a320ca156185e668" id="r_ab111879343c63422a320ca156185e668"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ab111879343c63422a320ca156185e668">Fpp</a></td></tr>
+<tr class="separator:ab111879343c63422a320ca156185e668"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad4d74bbe5cdb26edfc19969003a0cb00" id="r_ad4d74bbe5cdb26edfc19969003a0cb00"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ad4d74bbe5cdb26edfc19969003a0cb00">R</a></td></tr>
+<tr class="separator:ad4d74bbe5cdb26edfc19969003a0cb00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae1fee9563fa09103183155970e54dda2" id="r_ae1fee9563fa09103183155970e54dda2"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ae1fee9563fa09103183155970e54dda2">Rp</a></td></tr>
+<tr class="separator:ae1fee9563fa09103183155970e54dda2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ed0da65fc9d07093e23d7b4ec583600" id="r_a4ed0da65fc9d07093e23d7b4ec583600"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a4ed0da65fc9d07093e23d7b4ec583600">Rpp</a></td></tr>
+<tr class="separator:a4ed0da65fc9d07093e23d7b4ec583600"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab65ca6708381bde838a8099bb62715cb" id="r_ab65ca6708381bde838a8099bb62715cb"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#ab65ca6708381bde838a8099bb62715cb">Rppp</a></td></tr>
+<tr class="separator:ab65ca6708381bde838a8099bb62715cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32b2b8a276ccc8b6b4d4a60a4e09b366" id="r_a32b2b8a276ccc8b6b4d4a60a4e09b366"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a32b2b8a276ccc8b6b4d4a60a4e09b366">R_dmc_end_of_step</a></td></tr>
+<tr class="separator:a32b2b8a276ccc8b6b4d4a60a4e09b366"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a45e4aee631e09a48ca394977ba7f7899" id="r_a45e4aee631e09a48ca394977ba7f7899"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a45e4aee631e09a48ca394977ba7f7899">dR_drift</a></td></tr>
+<tr class="separator:a45e4aee631e09a48ca394977ba7f7899"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a20d40d1908d59e9effe5793bff5277ed" id="r_a20d40d1908d59e9effe5793bff5277ed"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#a20d40d1908d59e9effe5793bff5277ed">dR_drift_old</a></td></tr>
+<tr class="separator:a20d40d1908d59e9effe5793bff5277ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afe104b72ef00a8b03dfd02cde62d21a1" id="r_afe104b72ef00a8b03dfd02cde62d21a1"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#afe104b72ef00a8b03dfd02cde62d21a1">dR</a></td></tr>
+<tr class="separator:afe104b72ef00a8b03dfd02cde62d21a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af9b009b19cda9b1a013d5c657d8ff301" id="r_af9b009b19cda9b1a013d5c657d8ff301"><td class="memItemLeft" align="right" valign="top">DOUBLE **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWalker.html#af9b009b19cda9b1a013d5c657d8ff301">dR_gauss</a></td></tr>
+<tr class="separator:af9b009b19cda9b1a013d5c657d8ff301"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock">
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01012">1012</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+</div><h2 class="groupheader">Documentación de campos</h2>
+<a id="a23a0e59f218f9f651fbff0107b1f4f59" name="a23a0e59f218f9f651fbff0107b1f4f59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23a0e59f218f9f651fbff0107b1f4f59">&#9670;&#160;</a></span>c_index_all</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int** Walker::c_index_all</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01111">1111</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a7ff47d51fc3fad873811e0116a6354e4" name="a7ff47d51fc3fad873811e0116a6354e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ff47d51fc3fad873811e0116a6354e4">&#9670;&#160;</a></span>c_index_local</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int** Walker::c_index_local</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01109">1109</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ab3b65149f3729439e4e0de66d4bcc426" name="ab3b65149f3729439e4e0de66d4bcc426"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3b65149f3729439e4e0de66d4bcc426">&#9670;&#160;</a></span>c_index_positive</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int** Walker::c_index_positive</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01113">1113</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="af4655ad46130df1f8274fb0d4f10045e" name="af4655ad46130df1f8274fb0d4f10045e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4655ad46130df1f8274fb0d4f10045e">&#9670;&#160;</a></span>c_Nall</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int* Walker::c_Nall</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01110">1110</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a611761ae389ef988b2779f9f4b5b5d2a" name="a611761ae389ef988b2779f9f4b5b5d2a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a611761ae389ef988b2779f9f4b5b5d2a">&#9670;&#160;</a></span>c_Nlocal</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int* Walker::c_Nlocal</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01108">1108</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="af0efa6da0120dbe53713ab65f0bb24f8" name="af0efa6da0120dbe53713ab65f0bb24f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af0efa6da0120dbe53713ab65f0bb24f8">&#9670;&#160;</a></span>c_Npositive</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int* Walker::c_Npositive</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01112">1112</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a225aa138f5905d9f597de9b563224839" name="a225aa138f5905d9f597de9b563224839"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a225aa138f5905d9f597de9b563224839">&#9670;&#160;</a></span>CM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::CM</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01099">1099</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="afe104b72ef00a8b03dfd02cde62d21a1" name="afe104b72ef00a8b03dfd02cde62d21a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe104b72ef00a8b03dfd02cde62d21a1">&#9670;&#160;</a></span>dR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::dR</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01119">1119</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a45e4aee631e09a48ca394977ba7f7899" name="a45e4aee631e09a48ca394977ba7f7899"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45e4aee631e09a48ca394977ba7f7899">&#9670;&#160;</a></span>dR_drift</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::dR_drift</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01119">1119</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a20d40d1908d59e9effe5793bff5277ed" name="a20d40d1908d59e9effe5793bff5277ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20d40d1908d59e9effe5793bff5277ed">&#9670;&#160;</a></span>dR_drift_old</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::dR_drift_old</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01119">1119</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="af9b009b19cda9b1a013d5c657d8ff301" name="af9b009b19cda9b1a013d5c657d8ff301"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9b009b19cda9b1a013d5c657d8ff301">&#9670;&#160;</a></span>dR_gauss</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::dR_gauss</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01119">1119</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a5831003a2c40f3f500230496eb344dc0" name="a5831003a2c40f3f500230496eb344dc0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5831003a2c40f3f500230496eb344dc0">&#9670;&#160;</a></span>E</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::E</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01031">1031</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="abb654e9412e67ebfddca470a87a565f8" name="abb654e9412e67ebfddca470a87a565f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb654e9412e67ebfddca470a87a565f8">&#9670;&#160;</a></span>Edamping</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::Edamping</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01035">1035</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a61206e56e3ca3fb8b9d441fc97e8f3a4" name="a61206e56e3ca3fb8b9d441fc97e8f3a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61206e56e3ca3fb8b9d441fc97e8f3a4">&#9670;&#160;</a></span>Eext</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::Eext</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01037">1037</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ae25cf76b2ed229e3c368e724374de6f0" name="ae25cf76b2ed229e3c368e724374de6f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae25cf76b2ed229e3c368e724374de6f0">&#9670;&#160;</a></span>EFF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::EFF</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01032">1032</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a1c11e3a52e771a4262baef0183240447" name="a1c11e3a52e771a4262baef0183240447"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c11e3a52e771a4262baef0183240447">&#9670;&#160;</a></span>Eint</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::Eint</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01036">1036</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="acb71ffe43ad9c17a854eae859441928e" name="acb71ffe43ad9c17a854eae859441928e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb71ffe43ad9c17a854eae859441928e">&#9670;&#160;</a></span>Ekin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::Ekin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01033">1033</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ac9eef16bc0bda5273cad67e73c11ac20" name="ac9eef16bc0bda5273cad67e73c11ac20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9eef16bc0bda5273cad67e73c11ac20">&#9670;&#160;</a></span>Eold</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::Eold</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01053">1053</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a4d0b108cb6689b310e8c37f90ba37108" name="a4d0b108cb6689b310e8c37f90ba37108"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d0b108cb6689b310e8c37f90ba37108">&#9670;&#160;</a></span>Epot</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::Epot</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01034">1034</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ad4854577a301d7f1873080431abb6016" name="ad4854577a301d7f1873080431abb6016"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4854577a301d7f1873080431abb6016">&#9670;&#160;</a></span>Epot_pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::Epot_pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01102">1102</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a7ec76ee383e7bef60fff68e6bb2a7b21" name="a7ec76ee383e7bef60fff68e6bb2a7b21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ec76ee383e7bef60fff68e6bb2a7b21">&#9670;&#160;</a></span>F</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::F</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01116">1116</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a1c74f7291743ea9ac0c4ed50a9ca74fb" name="a1c74f7291743ea9ac0c4ed50a9ca74fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c74f7291743ea9ac0c4ed50a9ca74fb">&#9670;&#160;</a></span>Fp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::Fp</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01116">1116</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ab111879343c63422a320ca156185e668" name="ab111879343c63422a320ca156185e668"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab111879343c63422a320ca156185e668">&#9670;&#160;</a></span>Fpp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::Fpp</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01116">1116</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="aaa939af030b779f8515028456cff6582" name="aaa939af030b779f8515028456cff6582"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa939af030b779f8515028456cff6582">&#9670;&#160;</a></span>g3_store</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::g3_store</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01084">1084</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a2e29e4e8fc5a589f5b53ea6d51af75e8" name="a2e29e4e8fc5a589f5b53ea6d51af75e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e29e4e8fc5a589f5b53ea6d51af75e8">&#9670;&#160;</a></span>HR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::HR</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01077">1077</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a0742e4e2c39971d16d58087b97a3060d" name="a0742e4e2c39971d16d58087b97a3060d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0742e4e2c39971d16d58087b97a3060d">&#9670;&#160;</a></span>HR_position</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::HR_position</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01083">1083</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a6b0665ea7a452e6a66a9b7d7fb302f5e" name="a6b0665ea7a452e6a66a9b7d7fb302f5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b0665ea7a452e6a66a9b7d7fb302f5e">&#9670;&#160;</a></span>Lind_position</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::Lind_position</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01096">1096</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a358174e6b55375e95ecdec2d66bd6746" name="a358174e6b55375e95ecdec2d66bd6746"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a358174e6b55375e95ecdec2d66bd6746">&#9670;&#160;</a></span>LindF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::LindF</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01094">1094</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="aa70dd9a78a18300883b6dc15c0739445" name="aa70dd9a78a18300883b6dc15c0739445"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa70dd9a78a18300883b6dc15c0739445">&#9670;&#160;</a></span>LindN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int* Walker::LindN</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01095">1095</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a5b21ea49846edb1229baab3e74559846" name="a5b21ea49846edb1229baab3e74559846"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b21ea49846edb1229baab3e74559846">&#9670;&#160;</a></span>PD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int** Walker::PD</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01069">1069</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a5d0a72f456b30ad38bad948711f672a9" name="a5d0a72f456b30ad38bad948711f672a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d0a72f456b30ad38bad948711f672a9">&#9670;&#160;</a></span>PD_position</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::PD_position</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01073">1073</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a291e524a78b1a2f0e0710c363f849ced" name="a291e524a78b1a2f0e0710c363f849ced"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a291e524a78b1a2f0e0710c363f849ced">&#9670;&#160;</a></span>PD_R2pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::PD_R2pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01080">1080</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a08a8ab16ec550909e9cdc0e6b1cdf92d" name="a08a8ab16ec550909e9cdc0e6b1cdf92d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08a8ab16ec550909e9cdc0e6b1cdf92d">&#9670;&#160;</a></span>psi</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::psi</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01072">1072</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ad4d74bbe5cdb26edfc19969003a0cb00" name="ad4d74bbe5cdb26edfc19969003a0cb00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad4d74bbe5cdb26edfc19969003a0cb00">&#9670;&#160;</a></span>R</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::R</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01117">1117</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ac9ba5bd334ba81eea9b560566f564acc" name="ac9ba5bd334ba81eea9b560566f564acc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9ba5bd334ba81eea9b560566f564acc">&#9670;&#160;</a></span>r2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::r2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01064">1064</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a8adf6e0c766090ff0bb6f2de57df88c3" name="a8adf6e0c766090ff0bb6f2de57df88c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8adf6e0c766090ff0bb6f2de57df88c3">&#9670;&#160;</a></span>r2old</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::r2old</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01065">1065</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a74ede5231032cc1d2238c7873066bf75" name="a74ede5231032cc1d2238c7873066bf75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74ede5231032cc1d2238c7873066bf75">&#9670;&#160;</a></span>r2pd</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::r2pd</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01064">1064</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="aaa2b5959910fc119f8510a23333ab7f1" name="aaa2b5959910fc119f8510a23333ab7f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa2b5959910fc119f8510a23333ab7f1">&#9670;&#160;</a></span>R2pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::R2pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01078">1078</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a3d0663344dbf192303593ac6d5b4b545" name="a3d0663344dbf192303593ac6d5b4b545"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d0663344dbf192303593ac6d5b4b545">&#9670;&#160;</a></span>r4</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::r4</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01064">1064</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a32b2b8a276ccc8b6b4d4a60a4e09b366" name="a32b2b8a276ccc8b6b4d4a60a4e09b366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32b2b8a276ccc8b6b4d4a60a4e09b366">&#9670;&#160;</a></span>R_dmc_end_of_step</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::R_dmc_end_of_step</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01117">1117</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a2087a1e9192ed51d96768f47e038b236" name="a2087a1e9192ed51d96768f47e038b236"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2087a1e9192ed51d96768f47e038b236">&#9670;&#160;</a></span>RD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int** Walker::RD</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01075">1075</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a57994752fface72d4aa1d88b08bb8185" name="a57994752fface72d4aa1d88b08bb8185"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57994752fface72d4aa1d88b08bb8185">&#9670;&#160;</a></span>RD_position</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::RD_position</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01082">1082</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a5990a762218b961efde66bc0c6f21a27" name="a5990a762218b961efde66bc0c6f21a27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5990a762218b961efde66bc0c6f21a27">&#9670;&#160;</a></span>RD_wait</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::RD_wait</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01081">1081</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a0743b5008d076d7e713f213dae3ba7be" name="a0743b5008d076d7e713f213dae3ba7be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0743b5008d076d7e713f213dae3ba7be">&#9670;&#160;</a></span>RDz</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int** Walker::RDz</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01076">1076</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a1ad1a7ff3f3aebf634702e50de9940bd" name="a1ad1a7ff3f3aebf634702e50de9940bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ad1a7ff3f3aebf634702e50de9940bd">&#9670;&#160;</a></span>rhoIm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::rhoIm</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01071">1071</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a4c629605cdbfc7e5d3577749f74d0861" name="a4c629605cdbfc7e5d3577749f74d0861"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c629605cdbfc7e5d3577749f74d0861">&#9670;&#160;</a></span>rhoRe</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::rhoRe</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01070">1070</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ae1fee9563fa09103183155970e54dda2" name="ae1fee9563fa09103183155970e54dda2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1fee9563fa09103183155970e54dda2">&#9670;&#160;</a></span>Rp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::Rp</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01117">1117</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a4ed0da65fc9d07093e23d7b4ec583600" name="a4ed0da65fc9d07093e23d7b4ec583600"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ed0da65fc9d07093e23d7b4ec583600">&#9670;&#160;</a></span>Rpp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::Rpp</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01117">1117</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ab65ca6708381bde838a8099bb62715cb" name="ab65ca6708381bde838a8099bb62715cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab65ca6708381bde838a8099bb62715cb">&#9670;&#160;</a></span>Rppp</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ** Walker::Rppp</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01117">1117</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a3ef8375648abd6c505358a59f07c770c" name="a3ef8375648abd6c505358a59f07c770c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ef8375648abd6c505358a59f07c770c">&#9670;&#160;</a></span>rreal</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::rreal</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01100">1100</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a457d2d79f45f01e8fb1e306b01a10fb3" name="a457d2d79f45f01e8fb1e306b01a10fb3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a457d2d79f45f01e8fb1e306b01a10fb3">&#9670;&#160;</a></span>Sk</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE** Walker::Sk</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01086">1086</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a3cc10763fe053cd608b0966c430180d0" name="a3cc10763fe053cd608b0966c430180d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cc10763fe053cd608b0966c430180d0">&#9670;&#160;</a></span>Sk_count</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::Sk_count</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01091">1091</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a61edc37b8b89550d12848d4824ed366d" name="a61edc37b8b89550d12848d4824ed366d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61edc37b8b89550d12848d4824ed366d">&#9670;&#160;</a></span>Sk_N</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long int** Walker::Sk_N</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01087">1087</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a3e9dc347361882a3cb7d71094b5436ff" name="a3e9dc347361882a3cb7d71094b5436ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e9dc347361882a3cb7d71094b5436ff">&#9670;&#160;</a></span>Sk_position</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::Sk_position</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01089">1089</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a833fb1eb893b36c58b6647aec9e10a1c" name="a833fb1eb893b36c58b6647aec9e10a1c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a833fb1eb893b36c58b6647aec9e10a1c">&#9670;&#160;</a></span>Sk_tau_position</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::Sk_tau_position</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01090">1090</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a6a678dc5b978f42b20182c1ab21924cb" name="a6a678dc5b978f42b20182c1ab21924cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a678dc5b978f42b20182c1ab21924cb">&#9670;&#160;</a></span>Skx</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::Skx</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01088">1088</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a41a8b1fff90e50d94b0eb0a20ee52111" name="a41a8b1fff90e50d94b0eb0a20ee52111"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a41a8b1fff90e50d94b0eb0a20ee52111">&#9670;&#160;</a></span>Skxy_count</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::Skxy_count</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01092">1092</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ae47f288995066e1431e65d678fbdbfee" name="ae47f288995066e1431e65d678fbdbfee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae47f288995066e1431e65d678fbdbfee">&#9670;&#160;</a></span>Sky</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE * Walker::Sky</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01088">1088</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a139f4ecb9b6ae62e79c0ab538adc813a" name="a139f4ecb9b6ae62e79c0ab538adc813a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a139f4ecb9b6ae62e79c0ab538adc813a">&#9670;&#160;</a></span>spin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int* Walker::spin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01026">1026</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a789b98899575f0f3245458de71371e51" name="a789b98899575f0f3245458de71371e51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a789b98899575f0f3245458de71371e51">&#9670;&#160;</a></span>status</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::status</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01055">1055</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ab7110607bf68568f5ba7f6d6636dae47" name="ab7110607bf68568f5ba7f6d6636dae47"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7110607bf68568f5ba7f6d6636dae47">&#9670;&#160;</a></span>status_end_of_step_initialized</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::status_end_of_step_initialized</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01057">1057</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a4981dcfc59bec878af9a668f130f9331" name="a4981dcfc59bec878af9a668f130f9331"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4981dcfc59bec878af9a668f130f9331">&#9670;&#160;</a></span>status_sum_of_two_walkers_E</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::status_sum_of_two_walkers_E</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01060">1060</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="acd3757cbcbad7b760feea4a092fd0d72" name="acd3757cbcbad7b760feea4a092fd0d72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd3757cbcbad7b760feea4a092fd0d72">&#9670;&#160;</a></span>status_sum_of_two_walkers_U</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::status_sum_of_two_walkers_U</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01059">1059</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ad996051504ff95bafcd6376d2df8effa" name="ad996051504ff95bafcd6376d2df8effa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad996051504ff95bafcd6376d2df8effa">&#9670;&#160;</a></span>times_measured</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::times_measured</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01067">1067</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a376de877e1a19bc1f2b13b6ad34c33b4" name="a376de877e1a19bc1f2b13b6ad34c33b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a376de877e1a19bc1f2b13b6ad34c33b4">&#9670;&#160;</a></span>U</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::U</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01054">1054</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a1b6e8ae532674b1cfce50d07c88d9f4e" name="a1b6e8ae532674b1cfce50d07c88d9f4e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b6e8ae532674b1cfce50d07c88d9f4e">&#9670;&#160;</a></span>w</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Walker::w</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01062">1062</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="aabf715a1d4000bf19a0a283945bac372" name="aabf715a1d4000bf19a0a283945bac372"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabf715a1d4000bf19a0a283945bac372">&#9670;&#160;</a></span>weight</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::weight</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01061">1061</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a46f2f73b006af28f7c35d6c79036daad" name="a46f2f73b006af28f7c35d6c79036daad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46f2f73b006af28f7c35d6c79036daad">&#9670;&#160;</a></span>x</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::x</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01023">1023</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a337a82c555c02d059748a00d56a82547" name="a337a82c555c02d059748a00d56a82547"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a337a82c555c02d059748a00d56a82547">&#9670;&#160;</a></span>x_pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::x_pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01103">1103</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a8a46d2f45b503afac4c2950e5f432b92" name="a8a46d2f45b503afac4c2950e5f432b92"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a46d2f45b503afac4c2950e5f432b92">&#9670;&#160;</a></span>y</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::y</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01024">1024</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a5638906bd46589671c1b98ce6641cd80" name="a5638906bd46589671c1b98ce6641cd80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5638906bd46589671c1b98ce6641cd80">&#9670;&#160;</a></span>y_pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::y_pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01104">1104</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a6545245fb03e1a47a43824ee44f388a8" name="a6545245fb03e1a47a43824ee44f388a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6545245fb03e1a47a43824ee44f388a8">&#9670;&#160;</a></span>z</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::z</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01025">1025</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a04de5c0b7ad72764df2ba9d07b2fc91e" name="a04de5c0b7ad72764df2ba9d07b2fc91e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04de5c0b7ad72764df2ba9d07b2fc91e">&#9670;&#160;</a></span>z2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::z2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01064">1064</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a789af9f68ea14ac91b428f1c14cfa4f3" name="a789af9f68ea14ac91b428f1c14cfa4f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a789af9f68ea14ac91b428f1c14cfa4f3">&#9670;&#160;</a></span>z2old</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::z2old</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01065">1065</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a438c74f94ccb3d2efb6f6be8adc30cf2" name="a438c74f94ccb3d2efb6f6be8adc30cf2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a438c74f94ccb3d2efb6f6be8adc30cf2">&#9670;&#160;</a></span>Z2pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::Z2pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01079">1079</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="ad32576128a61f8312f764f9daf889c77" name="ad32576128a61f8312f764f9daf889c77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad32576128a61f8312f764f9daf889c77">&#9670;&#160;</a></span>z4</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Walker::z4</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01064">1064</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<a id="a96c96a25506f97c787b28eae8bc119c1" name="a96c96a25506f97c787b28eae8bc119c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96c96a25506f97c787b28eae8bc119c1">&#9670;&#160;</a></span>z_pure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* Walker::z_pure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="main_8h_source.html#l01105">1105</a> del archivo <a class="el" href="main_8h_source.html">main.h</a>.</p>
+
+</div>
+</div>
+<hr/>La documentación de esta estructura está generada del siguiente archivo:<ul>
+<li><a class="el" href="main_8h_source.html">main.h</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="structWalker.html">Walker</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

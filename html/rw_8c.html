@@ -1,0 +1,351 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia del archivo rw.c</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('rw_8c.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#define-members">defines</a> &#124;
+<a href="#func-members">Funciones</a>  </div>
+  <div class="headertitle"><div class="title">Referencia del archivo rw.c</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Lectura de parámetros (<code>MC.cfg</code>), carga de coordenadas y escritura con búfer en disco.  
+<a href="#details">Más...</a></p>
+<div class="textblock"><code>#include &lt;stdio.h&gt;</code><br />
+<code>#include &lt;stdlib.h&gt;</code><br />
+<code>#include &lt;string.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="rw_8h_source.html">rw.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="main_8h_source.html">main.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="memory_8h_source.html">memory.h</a>&quot;</code><br />
+<code>#include &quot;utils.h&quot;</code><br />
+<code>#include &quot;vmc.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="quantities_8h_source.html">quantities.h</a>&quot;</code><br />
+<code>#include &quot;trial.h&quot;</code><br />
+<code>#include &quot;spline.h&quot;</code><br />
+<code>#include &quot;speckles.h&quot;</code><br />
+<code>#include &quot;crystal.h&quot;</code><br />
+<code>#include &quot;compatab.h&quot;</code><br />
+<code>#include &quot;dmc.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="pimc_8h_source.html">pimc.h</a>&quot;</code><br />
+</div>
+<p><a href="rw_8c_source.html">Ir al código fuente de este archivo.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+defines</h2></td></tr>
+<tr class="memitem:ab8c3afa56d02435a649f7741512634cf" id="r_ab8c3afa56d02435a649f7741512634cf"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8c.html#ab8c3afa56d02435a649f7741512634cf">CHECK</a>(text,  type,  address)&#160;&#160;&#160;{ if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { <a class="el" href="utils_8c.html#a913c6c59be89b84101cfa7021ffa26ed">Message</a>(&quot;\n  %s&quot; type, text, *address); } continue; } }</td></tr>
+<tr class="separator:ab8c3afa56d02435a649f7741512634cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae63fbb5681eca24a31767ad22964c1b8" id="r_ae63fbb5681eca24a31767ad22964c1b8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8c.html#ae63fbb5681eca24a31767ad22964c1b8">CHECKs</a>(text,  type,  address)&#160;&#160;&#160;{ if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { <a class="el" href="utils_8c.html#a913c6c59be89b84101cfa7021ffa26ed">Message</a>(&quot;\n  %s%s&quot;, text, address); } continue; } }</td></tr>
+<tr class="separator:ae63fbb5681eca24a31767ad22964c1b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Funciones</h2></td></tr>
+<tr class="memitem:ad7f3b279d9c9d7c52137228bcf7dbb1c" id="r_ad7f3b279d9c9d7c52137228bcf7dbb1c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8c.html#ad7f3b279d9c9d7c52137228bcf7dbb1c">LoadParameters</a> (void)</td></tr>
+<tr class="memdesc:ad7f3b279d9c9d7c52137228bcf7dbb1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lee <code>MC.cfg</code> clave por clave (sin espacio antes de <code>=</code>) y delega las claves PIMC/Worm en <a class="el" href="pimc_8c.html#a2e7795d3e4bf2ad895edc03b666c08d1" title="Lee desde MC.cfg los parámetros específicos de PIMC y del algoritmo Worm.">PIMCLoadParameter()</a>.  <br /></td></tr>
+<tr class="separator:ad7f3b279d9c9d7c52137228bcf7dbb1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0a0f7d83ef99c05bd3ee7a87c733124f" id="r_a0a0f7d83ef99c05bd3ee7a87c733124f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8c.html#a0a0f7d83ef99c05bd3ee7a87c733124f">LoadParticleCoordinates</a> (void)</td></tr>
+<tr class="memdesc:a0a0f7d83ef99c05bd3ee7a87c733124f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carga desde <code>file_particles</code> las posiciones iniciales de los walkers/beads.  <br /></td></tr>
+<tr class="separator:a0a0f7d83ef99c05bd3ee7a87c733124f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab8758de45ba900682343fb2f0605dea8" id="r_ab8758de45ba900682343fb2f0605dea8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8c.html#ab8758de45ba900682343fb2f0605dea8">SaveCoordinates</a> (char *file_particles)</td></tr>
+<tr class="separator:ab8758de45ba900682343fb2f0605dea8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a67d051c1c8e4e164e6e71b757aaa39" id="r_a3a67d051c1c8e4e164e6e71b757aaa39"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8c.html#a3a67d051c1c8e4e164e6e71b757aaa39">SaveEnergyVMC</a> (DOUBLE E, DOUBLE EFF)</td></tr>
+<tr class="separator:a3a67d051c1c8e4e164e6e71b757aaa39"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Lectura de parámetros (<code>MC.cfg</code>), carga de coordenadas y escritura con búfer en disco. </p>
+
+<p class="definition">Definición en el archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+</div><h2 class="groupheader">Documentación de «define»</h2>
+<a id="ab8c3afa56d02435a649f7741512634cf" name="ab8c3afa56d02435a649f7741512634cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8c3afa56d02435a649f7741512634cf">&#9670;&#160;</a></span>CHECK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define CHECK</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">text, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">address&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;{ if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { <a class="el" href="utils_8c.html#a913c6c59be89b84101cfa7021ffa26ed">Message</a>(&quot;\n  %s&quot; type, text, *address); } continue; } }</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00027">27</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="ae63fbb5681eca24a31767ad22964c1b8" name="ae63fbb5681eca24a31767ad22964c1b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae63fbb5681eca24a31767ad22964c1b8">&#9670;&#160;</a></span>CHECKs</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define CHECKs</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">text, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">address&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;{ if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { <a class="el" href="utils_8c.html#a913c6c59be89b84101cfa7021ffa26ed">Message</a>(&quot;\n  %s%s&quot;, text, address); } continue; } }</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00028">28</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de funciones</h2>
+<a id="ad7f3b279d9c9d7c52137228bcf7dbb1c" name="ad7f3b279d9c9d7c52137228bcf7dbb1c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7f3b279d9c9d7c52137228bcf7dbb1c">&#9670;&#160;</a></span>LoadParameters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int LoadParameters </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Lee <code>MC.cfg</code> clave por clave (sin espacio antes de <code>=</code>) y delega las claves PIMC/Worm en <a class="el" href="pimc_8c.html#a2e7795d3e4bf2ad895edc03b666c08d1" title="Lee desde MC.cfg los parámetros específicos de PIMC y del algoritmo Worm.">PIMCLoadParameter()</a>. </p>
+<p>Lee <code>MC.cfg</code> del directorio de trabajo y rellena los parámetros globales (con hook a <code>PIMCLoadParameter</code>).</p>
+<p>El búfer de lectura <code>ch</code> tiene tamaño 512 con formato <code>"%511s"</code> y las rutas se acotan con <code>"%24s"</code> para evitar desbordamientos de pila bajo AddressSanitizer.</p>
+<dl class="section return"><dt>Devuelve</dt><dd>0 al terminar de cargar la configuración. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00038">38</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="a0a0f7d83ef99c05bd3ee7a87c733124f" name="a0a0f7d83ef99c05bd3ee7a87c733124f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a0f7d83ef99c05bd3ee7a87c733124f">&#9670;&#160;</a></span>LoadParticleCoordinates()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int LoadParticleCoordinates </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Carga desde <code>file_particles</code> las posiciones iniciales de los walkers/beads. </p>
+<p>Carga las coordenadas iniciales de todos los walkers desde <code>file_particles</code>.</p>
+<p>Si la ruta es absoluta o empieza por <code>"./"</code> la abre tal cual; si no, antepone <code>INPATH</code> con <code>snprintf</code>. Comprueba los retornos de <code>fscanf</code> para detectar ficheros truncados antes de seguir con datos basura.</p>
+<dl class="section return"><dt>Devuelve</dt><dd>0 si todas las coordenadas se cargaron correctamente. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00693">693</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="ab8758de45ba900682343fb2f0605dea8" name="ab8758de45ba900682343fb2f0605dea8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8758de45ba900682343fb2f0605dea8">&#9670;&#160;</a></span>SaveCoordinates()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int SaveCoordinates </td>
+          <td>(</td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>file_particles</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00841">841</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="a3a67d051c1c8e4e164e6e71b757aaa39" name="a3a67d051c1c8e4e164e6e71b757aaa39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a67d051c1c8e4e164e6e71b757aaa39">&#9670;&#160;</a></span>SaveEnergyVMC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int SaveEnergyVMC </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>E</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>EFF</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00920">920</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="rw_8c.html">rw.c</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

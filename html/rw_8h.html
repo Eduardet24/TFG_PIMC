@@ -1,0 +1,446 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia del archivo rw.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('rw_8h.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#define-members">defines</a> &#124;
+<a href="#func-members">Funciones</a>  </div>
+  <div class="headertitle"><div class="title">Referencia del archivo rw.h</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Declaraciones de lectura de configuración (<code>MC.cfg</code>) y escritura de resultados en disco.  
+<a href="#details">Más...</a></p>
+<div class="textblock"><code>#include &quot;<a class="el" href="main_8h_source.html">main.h</a>&quot;</code><br />
+</div>
+<p><a href="rw_8h_source.html">Ir al código fuente de este archivo.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+defines</h2></td></tr>
+<tr class="memitem:a04d9b4dc4357baed6898bdadae490c0d" id="r_a04d9b4dc4357baed6898bdadae490c0d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8h.html#a04d9b4dc4357baed6898bdadae490c0d">Fopen</a>(out,  fname,  mode,  text)</td></tr>
+<tr class="separator:a04d9b4dc4357baed6898bdadae490c0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Funciones</h2></td></tr>
+<tr class="memitem:ad7f3b279d9c9d7c52137228bcf7dbb1c" id="r_ad7f3b279d9c9d7c52137228bcf7dbb1c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8h.html#ad7f3b279d9c9d7c52137228bcf7dbb1c">LoadParameters</a> (void)</td></tr>
+<tr class="memdesc:ad7f3b279d9c9d7c52137228bcf7dbb1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lee <code>MC.cfg</code> del directorio de trabajo y rellena los parámetros globales (con hook a <code>PIMCLoadParameter</code>).  <br /></td></tr>
+<tr class="separator:ad7f3b279d9c9d7c52137228bcf7dbb1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0a0f7d83ef99c05bd3ee7a87c733124f" id="r_a0a0f7d83ef99c05bd3ee7a87c733124f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8h.html#a0a0f7d83ef99c05bd3ee7a87c733124f">LoadParticleCoordinates</a> (void)</td></tr>
+<tr class="memdesc:a0a0f7d83ef99c05bd3ee7a87c733124f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Carga las coordenadas iniciales de todos los walkers desde <code>file_particles</code>.  <br /></td></tr>
+<tr class="separator:a0a0f7d83ef99c05bd3ee7a87c733124f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0cc78b21436d37899e97fd10673d91b" id="r_ab0cc78b21436d37899e97fd10673d91b"><td class="memItemLeft" align="right" valign="top"><a id="ab0cc78b21436d37899e97fd10673d91b" name="ab0cc78b21436d37899e97fd10673d91b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>LoadParametersSk</b> (void)</td></tr>
+<tr class="separator:ab0cc78b21436d37899e97fd10673d91b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a55451cbed1a6ee1cc7d56e9e039c376f" id="r_a55451cbed1a6ee1cc7d56e9e039c376f"><td class="memItemLeft" align="right" valign="top"><a id="a55451cbed1a6ee1cc7d56e9e039c376f" name="a55451cbed1a6ee1cc7d56e9e039c376f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveWaveFunction</b> (struct <a class="el" href="structGrid.html">Grid</a> *G, char *file_name, DOUBLE min, DOUBLE max)</td></tr>
+<tr class="separator:a55451cbed1a6ee1cc7d56e9e039c376f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae38feebee2fc6cc7519bc64125b4024f" id="r_ae38feebee2fc6cc7519bc64125b4024f"><td class="memItemLeft" align="right" valign="top"><a id="ae38feebee2fc6cc7519bc64125b4024f" name="ae38feebee2fc6cc7519bc64125b4024f"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveImpurityWaveFunction</b> (void)</td></tr>
+<tr class="separator:ae38feebee2fc6cc7519bc64125b4024f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab8758de45ba900682343fb2f0605dea8" id="r_ab8758de45ba900682343fb2f0605dea8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8h.html#ab8758de45ba900682343fb2f0605dea8">SaveCoordinates</a> (char *file_particles)</td></tr>
+<tr class="separator:ab8758de45ba900682343fb2f0605dea8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a67d051c1c8e4e164e6e71b757aaa39" id="r_a3a67d051c1c8e4e164e6e71b757aaa39"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="rw_8h.html#a3a67d051c1c8e4e164e6e71b757aaa39">SaveEnergyVMC</a> (DOUBLE E, DOUBLE EFF)</td></tr>
+<tr class="separator:a3a67d051c1c8e4e164e6e71b757aaa39"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85ffa9be7dd51244d59d952b463cf0df" id="r_a85ffa9be7dd51244d59d952b463cf0df"><td class="memItemLeft" align="right" valign="top"><a id="a85ffa9be7dd51244d59d952b463cf0df" name="a85ffa9be7dd51244d59d952b463cf0df"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveEnergyDMC</b> (DOUBLE E)</td></tr>
+<tr class="separator:a85ffa9be7dd51244d59d952b463cf0df"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a68af0598e224325554d46ddc608d0a0c" id="r_a68af0598e224325554d46ddc608d0a0c"><td class="memItemLeft" align="right" valign="top"><a id="a68af0598e224325554d46ddc608d0a0c" name="a68af0598e224325554d46ddc608d0a0c"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveEnergyCls</b> (DOUBLE E)</td></tr>
+<tr class="separator:a68af0598e224325554d46ddc608d0a0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ffe52138f5c93e928ed2289489cb9d9" id="r_a4ffe52138f5c93e928ed2289489cb9d9"><td class="memItemLeft" align="right" valign="top"><a id="a4ffe52138f5c93e928ed2289489cb9d9" name="a4ffe52138f5c93e928ed2289489cb9d9"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveOBDM</b> (void)</td></tr>
+<tr class="separator:a4ffe52138f5c93e928ed2289489cb9d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad33297ab5a1325b9a80acac6efad0858" id="r_ad33297ab5a1325b9a80acac6efad0858"><td class="memItemLeft" align="right" valign="top"><a id="ad33297ab5a1325b9a80acac6efad0858" name="ad33297ab5a1325b9a80acac6efad0858"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveOBDMpure</b> (void)</td></tr>
+<tr class="separator:ad33297ab5a1325b9a80acac6efad0858"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac9a31a50a613d442b020286d46d50f57" id="r_ac9a31a50a613d442b020286d46d50f57"><td class="memItemLeft" align="right" valign="top"><a id="ac9a31a50a613d442b020286d46d50f57" name="ac9a31a50a613d442b020286d46d50f57"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveTBDM</b> (void)</td></tr>
+<tr class="separator:ac9a31a50a613d442b020286d46d50f57"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b72c7eeb95f4e628364f21346bc09e9" id="r_a5b72c7eeb95f4e628364f21346bc09e9"><td class="memItemLeft" align="right" valign="top"><a id="a5b72c7eeb95f4e628364f21346bc09e9" name="a5b72c7eeb95f4e628364f21346bc09e9"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveOBDMMatrix</b> (void)</td></tr>
+<tr class="separator:a5b72c7eeb95f4e628364f21346bc09e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1120d6c629c9faeaebcf1b3b06da5a1a" id="r_a1120d6c629c9faeaebcf1b3b06da5a1a"><td class="memItemLeft" align="right" valign="top"><a id="a1120d6c629c9faeaebcf1b3b06da5a1a" name="a1120d6c629c9faeaebcf1b3b06da5a1a"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveTBDMMatrix</b> (void)</td></tr>
+<tr class="separator:a1120d6c629c9faeaebcf1b3b06da5a1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2b7a4f25252656c671ada83ca92ee4c4" id="r_a2b7a4f25252656c671ada83ca92ee4c4"><td class="memItemLeft" align="right" valign="top"><a id="a2b7a4f25252656c671ada83ca92ee4c4" name="a2b7a4f25252656c671ada83ca92ee4c4"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SavePairDistribution</b> (void)</td></tr>
+<tr class="separator:a2b7a4f25252656c671ada83ca92ee4c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0dbe65ff5554fa0c2fa0a5cdb2717b85" id="r_a0dbe65ff5554fa0c2fa0a5cdb2717b85"><td class="memItemLeft" align="right" valign="top"><a id="a0dbe65ff5554fa0c2fa0a5cdb2717b85" name="a0dbe65ff5554fa0c2fa0a5cdb2717b85"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveRadialDistribution</b> (void)</td></tr>
+<tr class="memdesc:a0dbe65ff5554fa0c2fa0a5cdb2717b85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escribe en disco la distribución radial <code>RD</code> (y <code>RD_pure</code> en DMC) acumulada en el bloque. <br /></td></tr>
+<tr class="separator:a0dbe65ff5554fa0c2fa0a5cdb2717b85"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a83301809d35dd5e36955a20c67cdc39b" id="r_a83301809d35dd5e36955a20c67cdc39b"><td class="memItemLeft" align="right" valign="top"><a id="a83301809d35dd5e36955a20c67cdc39b" name="a83301809d35dd5e36955a20c67cdc39b"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>CloseRadialDistribution</b> (void)</td></tr>
+<tr class="memdesc:a83301809d35dd5e36955a20c67cdc39b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cierra los descriptores persistentes de salida de la distribución radial. <br /></td></tr>
+<tr class="separator:a83301809d35dd5e36955a20c67cdc39b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae9b7d48609c7dda2d58de59544845ac0" id="r_ae9b7d48609c7dda2d58de59544845ac0"><td class="memItemLeft" align="right" valign="top"><a id="ae9b7d48609c7dda2d58de59544845ac0" name="ae9b7d48609c7dda2d58de59544845ac0"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveRadialZDistribution</b> (void)</td></tr>
+<tr class="separator:ae9b7d48609c7dda2d58de59544845ac0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a903e7ade19ee0b1242b1cb05fb8610f4" id="r_a903e7ade19ee0b1242b1cb05fb8610f4"><td class="memItemLeft" align="right" valign="top"><a id="a903e7ade19ee0b1242b1cb05fb8610f4" name="a903e7ade19ee0b1242b1cb05fb8610f4"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>LoadRadialZDistribution</b> (void)</td></tr>
+<tr class="separator:a903e7ade19ee0b1242b1cb05fb8610f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d1d4f96b6ad4367ff42a0023c931047" id="r_a7d1d4f96b6ad4367ff42a0023c931047"><td class="memItemLeft" align="right" valign="top"><a id="a7d1d4f96b6ad4367ff42a0023c931047" name="a7d1d4f96b6ad4367ff42a0023c931047"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveR2</b> (DOUBLE f1, DOUBLE f2)</td></tr>
+<tr class="separator:a7d1d4f96b6ad4367ff42a0023c931047"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a896327eb4464f1ad75be2bb653f7d2b9" id="r_a896327eb4464f1ad75be2bb653f7d2b9"><td class="memItemLeft" align="right" valign="top"><a id="a896327eb4464f1ad75be2bb653f7d2b9" name="a896327eb4464f1ad75be2bb653f7d2b9"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveZ2</b> (DOUBLE f1, DOUBLE f2)</td></tr>
+<tr class="separator:a896327eb4464f1ad75be2bb653f7d2b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afd67beb818342b59c0a061c687c2d4a3" id="r_afd67beb818342b59c0a061c687c2d4a3"><td class="memItemLeft" align="right" valign="top"><a id="afd67beb818342b59c0a061c687c2d4a3" name="afd67beb818342b59c0a061c687c2d4a3"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SavePureR2</b> (DOUBLE f)</td></tr>
+<tr class="separator:afd67beb818342b59c0a061c687c2d4a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abe7173f130a86e856d534f4cedd52733" id="r_abe7173f130a86e856d534f4cedd52733"><td class="memItemLeft" align="right" valign="top"><a id="abe7173f130a86e856d534f4cedd52733" name="abe7173f130a86e856d534f4cedd52733"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SavePureZ2</b> (DOUBLE f)</td></tr>
+<tr class="separator:abe7173f130a86e856d534f4cedd52733"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2116e23ff8c30935380994aef65b0f53" id="r_a2116e23ff8c30935380994aef65b0f53"><td class="memItemLeft" align="right" valign="top"><a id="a2116e23ff8c30935380994aef65b0f53" name="a2116e23ff8c30935380994aef65b0f53"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveSuperfluidDensity</b> (void)</td></tr>
+<tr class="separator:a2116e23ff8c30935380994aef65b0f53"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11cf759c5789edac2dffbb156d9c6956" id="r_a11cf759c5789edac2dffbb156d9c6956"><td class="memItemLeft" align="right" valign="top"><a id="a11cf759c5789edac2dffbb156d9c6956" name="a11cf759c5789edac2dffbb156d9c6956"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveBlockData</b> (int)</td></tr>
+<tr class="separator:a11cf759c5789edac2dffbb156d9c6956"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a79978da19ff27d8acd1a12b7b7e26ee8" id="r_a79978da19ff27d8acd1a12b7b7e26ee8"><td class="memItemLeft" align="right" valign="top"><a id="a79978da19ff27d8acd1a12b7b7e26ee8" name="a79978da19ff27d8acd1a12b7b7e26ee8"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveMeanR2</b> (void)</td></tr>
+<tr class="separator:a79978da19ff27d8acd1a12b7b7e26ee8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aff0030f16d33da67895ff901ef89c855" id="r_aff0030f16d33da67895ff901ef89c855"><td class="memItemLeft" align="right" valign="top"><a id="aff0030f16d33da67895ff901ef89c855" name="aff0030f16d33da67895ff901ef89c855"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveMeanR2DMC</b> (void)</td></tr>
+<tr class="separator:aff0030f16d33da67895ff901ef89c855"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7524ba2114799b6f49cbd2a9cdcb9b75" id="r_a7524ba2114799b6f49cbd2a9cdcb9b75"><td class="memItemLeft" align="right" valign="top"><a id="a7524ba2114799b6f49cbd2a9cdcb9b75" name="a7524ba2114799b6f49cbd2a9cdcb9b75"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveOrderParameter</b> (void)</td></tr>
+<tr class="separator:a7524ba2114799b6f49cbd2a9cdcb9b75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c88b604e30ed81e5a3a44659a2f9179" id="r_a8c88b604e30ed81e5a3a44659a2f9179"><td class="memItemLeft" align="right" valign="top"><a id="a8c88b604e30ed81e5a3a44659a2f9179" name="a8c88b604e30ed81e5a3a44659a2f9179"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>LoadSuperfluidDensityArray</b> (void)</td></tr>
+<tr class="separator:a8c88b604e30ed81e5a3a44659a2f9179"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a79bed3d520bef02c401784fddf4b332d" id="r_a79bed3d520bef02c401784fddf4b332d"><td class="memItemLeft" align="right" valign="top"><a id="a79bed3d520bef02c401784fddf4b332d" name="a79bed3d520bef02c401784fddf4b332d"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveSuperfluidDensity5Array</b> (void)</td></tr>
+<tr class="separator:a79bed3d520bef02c401784fddf4b332d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acf696c0afc70eb8c229cd290a5bf24d5" id="r_acf696c0afc70eb8c229cd290a5bf24d5"><td class="memItemLeft" align="right" valign="top"><a id="acf696c0afc70eb8c229cd290a5bf24d5" name="acf696c0afc70eb8c229cd290a5bf24d5"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveStaticStructureFactor</b> (void)</td></tr>
+<tr class="separator:acf696c0afc70eb8c229cd290a5bf24d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5f71a6a854c752b9dbf55e9b5eacfe93" id="r_a5f71a6a854c752b9dbf55e9b5eacfe93"><td class="memItemLeft" align="right" valign="top"><a id="a5f71a6a854c752b9dbf55e9b5eacfe93" name="a5f71a6a854c752b9dbf55e9b5eacfe93"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SavePairDistribtuionMatrix</b> (void)</td></tr>
+<tr class="separator:a5f71a6a854c752b9dbf55e9b5eacfe93"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa6fe71f1bfe96188fe9787bcdbcac6fa" id="r_aa6fe71f1bfe96188fe9787bcdbcac6fa"><td class="memItemLeft" align="right" valign="top"><a id="aa6fe71f1bfe96188fe9787bcdbcac6fa" name="aa6fe71f1bfe96188fe9787bcdbcac6fa"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveMomentumDistributionPure</b> (void)</td></tr>
+<tr class="separator:aa6fe71f1bfe96188fe9787bcdbcac6fa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a826fd66fd9952fb2f19d4422f6539f82" id="r_a826fd66fd9952fb2f19d4422f6539f82"><td class="memItemLeft" align="right" valign="top"><a id="a826fd66fd9952fb2f19d4422f6539f82" name="a826fd66fd9952fb2f19d4422f6539f82"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveRadialDistributionMatrix</b> (void)</td></tr>
+<tr class="separator:a826fd66fd9952fb2f19d4422f6539f82"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c26088e048ce497e0f635cef7958911" id="r_a7c26088e048ce497e0f635cef7958911"><td class="memItemLeft" align="right" valign="top"><a id="a7c26088e048ce497e0f635cef7958911" name="a7c26088e048ce497e0f635cef7958911"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>LoadCrystalCoordinates</b> (void)</td></tr>
+<tr class="separator:a7c26088e048ce497e0f635cef7958911"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49d1fa400315a3ea3f3bdb58701069f5" id="r_a49d1fa400315a3ea3f3bdb58701069f5"><td class="memItemLeft" align="right" valign="top"><a id="a49d1fa400315a3ea3f3bdb58701069f5" name="a49d1fa400315a3ea3f3bdb58701069f5"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveFormFactor</b> (void)</td></tr>
+<tr class="separator:a49d1fa400315a3ea3f3bdb58701069f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af7bed897216908dd816c676b0f6f17fb" id="r_af7bed897216908dd816c676b0f6f17fb"><td class="memItemLeft" align="right" valign="top"><a id="af7bed897216908dd816c676b0f6f17fb" name="af7bed897216908dd816c676b0f6f17fb"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveDefectBarrier</b> (void)</td></tr>
+<tr class="separator:af7bed897216908dd816c676b0f6f17fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adab8daf06096c7fa62b23256410d1683" id="r_adab8daf06096c7fa62b23256410d1683"><td class="memItemLeft" align="right" valign="top"><a id="adab8daf06096c7fa62b23256410d1683" name="adab8daf06096c7fa62b23256410d1683"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveMomentumDistributionMatrix</b> (void)</td></tr>
+<tr class="separator:adab8daf06096c7fa62b23256410d1683"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32b54233135998cf57f06041c2069465" id="r_a32b54233135998cf57f06041c2069465"><td class="memItemLeft" align="right" valign="top"><a id="a32b54233135998cf57f06041c2069465" name="a32b54233135998cf57f06041c2069465"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveLattice</b> (void)</td></tr>
+<tr class="separator:a32b54233135998cf57f06041c2069465"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6794b133e2e3eb8a0922eb76714743b9" id="r_a6794b133e2e3eb8a0922eb76714743b9"><td class="memItemLeft" align="right" valign="top"><a id="a6794b133e2e3eb8a0922eb76714743b9" name="a6794b133e2e3eb8a0922eb76714743b9"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveVext</b> (void)</td></tr>
+<tr class="separator:a6794b133e2e3eb8a0922eb76714743b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a435c422066a8729a0eecfd4be27500f1" id="r_a435c422066a8729a0eecfd4be27500f1"><td class="memItemLeft" align="right" valign="top"><a id="a435c422066a8729a0eecfd4be27500f1" name="a435c422066a8729a0eecfd4be27500f1"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveOneBodyWaveFunction</b> (void)</td></tr>
+<tr class="separator:a435c422066a8729a0eecfd4be27500f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a75c1805a96b65079d6ea3ef2dfcf3e51" id="r_a75c1805a96b65079d6ea3ef2dfcf3e51"><td class="memItemLeft" align="right" valign="top"><a id="a75c1805a96b65079d6ea3ef2dfcf3e51" name="a75c1805a96b65079d6ea3ef2dfcf3e51"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveThreeBodyWaveFunction</b> (void)</td></tr>
+<tr class="separator:a75c1805a96b65079d6ea3ef2dfcf3e51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb653977aeaf6c1074016b42a04790e1" id="r_adb653977aeaf6c1074016b42a04790e1"><td class="memItemLeft" align="right" valign="top"><a id="adb653977aeaf6c1074016b42a04790e1" name="adb653977aeaf6c1074016b42a04790e1"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>SaveSpinPolarization</b> (void)</td></tr>
+<tr class="separator:adb653977aeaf6c1074016b42a04790e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7fcc485aac959830423cfc3903f336e3" id="r_a7fcc485aac959830423cfc3903f336e3"><td class="memItemLeft" align="right" valign="top"><a id="a7fcc485aac959830423cfc3903f336e3" name="a7fcc485aac959830423cfc3903f336e3"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveHyperRadius</b> (void)</td></tr>
+<tr class="separator:a7fcc485aac959830423cfc3903f336e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a48444fd76ed457eb8f6b61aedb373018" id="r_a48444fd76ed457eb8f6b61aedb373018"><td class="memItemLeft" align="right" valign="top"><a id="a48444fd76ed457eb8f6b61aedb373018" name="a48444fd76ed457eb8f6b61aedb373018"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveEffectivePotential</b> (void)</td></tr>
+<tr class="separator:a48444fd76ed457eb8f6b61aedb373018"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7bc25a1f46445b7e8ebb53d3506858c" id="r_ac7bc25a1f46445b7e8ebb53d3506858c"><td class="memItemLeft" align="right" valign="top"><a id="ac7bc25a1f46445b7e8ebb53d3506858c" name="ac7bc25a1f46445b7e8ebb53d3506858c"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>CopyPureCoordinates</b> (void)</td></tr>
+<tr class="separator:ac7bc25a1f46445b7e8ebb53d3506858c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a74b4b98ce7df5a0b68e7e7969a3f6a0b" id="r_a74b4b98ce7df5a0b68e7e7969a3f6a0b"><td class="memItemLeft" align="right" valign="top"><a id="a74b4b98ce7df5a0b68e7e7969a3f6a0b" name="a74b4b98ce7df5a0b68e7e7969a3f6a0b"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SavePureCoordinates</b> (void)</td></tr>
+<tr class="separator:a74b4b98ce7df5a0b68e7e7969a3f6a0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11475aebdc18c8408080be0816e1caa4" id="r_a11475aebdc18c8408080be0816e1caa4"><td class="memItemLeft" align="right" valign="top"><a id="a11475aebdc18c8408080be0816e1caa4" name="a11475aebdc18c8408080be0816e1caa4"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SaveEpotPure</b> (void)</td></tr>
+<tr class="separator:a11475aebdc18c8408080be0816e1caa4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af86627afee927ac3882dc9f6be8f9376" id="r_af86627afee927ac3882dc9f6be8f9376"><td class="memItemLeft" align="right" valign="top"><a id="af86627afee927ac3882dc9f6be8f9376" name="af86627afee927ac3882dc9f6be8f9376"></a>
+int&#160;</td><td class="memItemRight" valign="bottom"><b>SavePairDistribtuionR2</b> (void)</td></tr>
+<tr class="separator:af86627afee927ac3882dc9f6be8f9376"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Declaraciones de lectura de configuración (<code>MC.cfg</code>) y escritura de resultados en disco. </p>
+
+<p class="definition">Definición en el archivo <a class="el" href="rw_8h_source.html">rw.h</a>.</p>
+</div><h2 class="groupheader">Documentación de «define»</h2>
+<a id="a04d9b4dc4357baed6898bdadae490c0d" name="a04d9b4dc4357baed6898bdadae490c0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04d9b4dc4357baed6898bdadae490c0d">&#9670;&#160;</a></span>Fopen</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define Fopen</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">out, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">fname, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">mode, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">text&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Valor:</b><div class="fragment"><div class="line">  out = fopen(fname, mode);\</div>
+<div class="line">  if(out == NULL) {        \</div>
+<div class="line">    perror(<span class="stringliteral">&quot;\nError:&quot;</span>);    \</div>
+<div class="line">    Warning(<span class="stringliteral">&quot;Can&#39;t load/save %s from/to file %s\n&quot;</span>, text, fname);\</div>
+<div class="line">  }</div>
+</div><!-- fragment -->
+<p class="definition">Definición en la línea <a class="el" href="rw_8h_source.html#l00071">71</a> del archivo <a class="el" href="rw_8h_source.html">rw.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de funciones</h2>
+<a id="ad7f3b279d9c9d7c52137228bcf7dbb1c" name="ad7f3b279d9c9d7c52137228bcf7dbb1c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7f3b279d9c9d7c52137228bcf7dbb1c">&#9670;&#160;</a></span>LoadParameters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int LoadParameters </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Lee <code>MC.cfg</code> del directorio de trabajo y rellena los parámetros globales (con hook a <code>PIMCLoadParameter</code>). </p>
+<p>Lee <code>MC.cfg</code> del directorio de trabajo y rellena los parámetros globales (con hook a <code>PIMCLoadParameter</code>).</p>
+<p>El búfer de lectura <code>ch</code> tiene tamaño 512 con formato <code>"%511s"</code> y las rutas se acotan con <code>"%24s"</code> para evitar desbordamientos de pila bajo AddressSanitizer.</p>
+<dl class="section return"><dt>Devuelve</dt><dd>0 al terminar de cargar la configuración. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00038">38</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="a0a0f7d83ef99c05bd3ee7a87c733124f" name="a0a0f7d83ef99c05bd3ee7a87c733124f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a0f7d83ef99c05bd3ee7a87c733124f">&#9670;&#160;</a></span>LoadParticleCoordinates()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int LoadParticleCoordinates </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Carga las coordenadas iniciales de todos los walkers desde <code>file_particles</code>. </p>
+<p>Carga las coordenadas iniciales de todos los walkers desde <code>file_particles</code>.</p>
+<p>Si la ruta es absoluta o empieza por <code>"./"</code> la abre tal cual; si no, antepone <code>INPATH</code> con <code>snprintf</code>. Comprueba los retornos de <code>fscanf</code> para detectar ficheros truncados antes de seguir con datos basura.</p>
+<dl class="section return"><dt>Devuelve</dt><dd>0 si todas las coordenadas se cargaron correctamente. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00693">693</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="ab8758de45ba900682343fb2f0605dea8" name="ab8758de45ba900682343fb2f0605dea8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8758de45ba900682343fb2f0605dea8">&#9670;&#160;</a></span>SaveCoordinates()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int SaveCoordinates </td>
+          <td>(</td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>file_particles</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00841">841</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+<a id="a3a67d051c1c8e4e164e6e71b757aaa39" name="a3a67d051c1c8e4e164e6e71b757aaa39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a67d051c1c8e4e164e6e71b757aaa39">&#9670;&#160;</a></span>SaveEnergyVMC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int SaveEnergyVMC </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>E</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>EFF</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="rw_8c_source.html#l00920">920</a> del archivo <a class="el" href="rw_8c_source.html">rw.c</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="rw_8h.html">rw.h</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

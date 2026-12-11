@@ -1,0 +1,447 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia de la estructura spline</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('structspline.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-attribs">Campos de datos</a>  </div>
+  <div class="headertitle"><div class="title">Referencia de la estructura spline</div></div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Campos de datos</h2></td></tr>
+<tr class="memitem:aa5d93a1e40fae5a7b84b056b64dcfd76" id="r_aa5d93a1e40fae5a7b84b056b64dcfd76"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#aa5d93a1e40fae5a7b84b056b64dcfd76">m</a></td></tr>
+<tr class="separator:aa5d93a1e40fae5a7b84b056b64dcfd76"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49464cab40ad9e3be76f258481f3fdc7" id="r_a49464cab40ad9e3be76f258481f3fdc7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a49464cab40ad9e3be76f258481f3fdc7">j0</a></td></tr>
+<tr class="separator:a49464cab40ad9e3be76f258481f3fdc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5afa53e79d7b3902ab519ff6221fce06" id="r_a5afa53e79d7b3902ab519ff6221fce06"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a5afa53e79d7b3902ab519ff6221fce06">step</a></td></tr>
+<tr class="separator:a5afa53e79d7b3902ab519ff6221fce06"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a893d7a2b2acbfd3d5b8aff3d4df1f3f9" id="r_a893d7a2b2acbfd3d5b8aff3d4df1f3f9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a893d7a2b2acbfd3d5b8aff3d4df1f3f9">stma</a></td></tr>
+<tr class="separator:a893d7a2b2acbfd3d5b8aff3d4df1f3f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b7b7e24b34a5770fc0f5eafbb928558" id="r_a3b7b7e24b34a5770fc0f5eafbb928558"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a3b7b7e24b34a5770fc0f5eafbb928558">j0st</a></td></tr>
+<tr class="separator:a3b7b7e24b34a5770fc0f5eafbb928558"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7f08b84a8da7116c04baeb504ee30b39" id="r_a7f08b84a8da7116c04baeb504ee30b39"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a7f08b84a8da7116c04baeb504ee30b39">jmax</a></td></tr>
+<tr class="separator:a7f08b84a8da7116c04baeb504ee30b39"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af7fbd24cefb25a41c08543f83b30b700" id="r_af7fbd24cefb25a41c08543f83b30b700"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#af7fbd24cefb25a41c08543f83b30b700">jm</a></td></tr>
+<tr class="separator:af7fbd24cefb25a41c08543f83b30b700"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae8e2829b619296f222dba589eb0b24b7" id="r_ae8e2829b619296f222dba589eb0b24b7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#ae8e2829b619296f222dba589eb0b24b7">Jm</a></td></tr>
+<tr class="separator:ae8e2829b619296f222dba589eb0b24b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2ad19d6ca190d29a07b5dce31ff22d8c" id="r_a2ad19d6ca190d29a07b5dce31ff22d8c"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a2ad19d6ca190d29a07b5dce31ff22d8c">a</a></td></tr>
+<tr class="separator:a2ad19d6ca190d29a07b5dce31ff22d8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aea5ee1f1be09c47c42c06f03fcd3f01b" id="r_aea5ee1f1be09c47c42c06f03fcd3f01b"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#aea5ee1f1be09c47c42c06f03fcd3f01b">b</a></td></tr>
+<tr class="separator:aea5ee1f1be09c47c42c06f03fcd3f01b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac9c8b2ce25b8a1d15949c340a946fcf3" id="r_ac9c8b2ce25b8a1d15949c340a946fcf3"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#ac9c8b2ce25b8a1d15949c340a946fcf3">dx</a></td></tr>
+<tr class="separator:ac9c8b2ce25b8a1d15949c340a946fcf3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a617391b27d8fe33777e7e58b43fed77a" id="r_a617391b27d8fe33777e7e58b43fed77a"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a617391b27d8fe33777e7e58b43fed77a">_dx</a></td></tr>
+<tr class="separator:a617391b27d8fe33777e7e58b43fed77a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac4f8d2b1cf0729f2d41bbf599ed6e054" id="r_ac4f8d2b1cf0729f2d41bbf599ed6e054"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#ac4f8d2b1cf0729f2d41bbf599ed6e054">x0</a></td></tr>
+<tr class="separator:ac4f8d2b1cf0729f2d41bbf599ed6e054"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aac731fd2e7fec7e91ba107d3c0546ba5" id="r_aac731fd2e7fec7e91ba107d3c0546ba5"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#aac731fd2e7fec7e91ba107d3c0546ba5">y</a></td></tr>
+<tr class="separator:aac731fd2e7fec7e91ba107d3c0546ba5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a88f4fcc9fdc09240c48968c0f9d7efab" id="r_a88f4fcc9fdc09240c48968c0f9d7efab"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a88f4fcc9fdc09240c48968c0f9d7efab">yd</a></td></tr>
+<tr class="separator:a88f4fcc9fdc09240c48968c0f9d7efab"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ecc1e2d7f2aedf7475f980102d24c8d" id="r_a4ecc1e2d7f2aedf7475f980102d24c8d"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a4ecc1e2d7f2aedf7475f980102d24c8d">er</a></td></tr>
+<tr class="separator:a4ecc1e2d7f2aedf7475f980102d24c8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8726558cf4450697d823051e325ab275" id="r_a8726558cf4450697d823051e325ab275"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspline.html#a8726558cf4450697d823051e325ab275">y1</a></td></tr>
+<tr class="separator:a8726558cf4450697d823051e325ab275"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock">
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00050">50</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+</div><h2 class="groupheader">Documentación de campos</h2>
+<a id="a617391b27d8fe33777e7e58b43fed77a" name="a617391b27d8fe33777e7e58b43fed77a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a617391b27d8fe33777e7e58b43fed77a">&#9670;&#160;</a></span>_dx</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE spline::_dx</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00059">59</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a2ad19d6ca190d29a07b5dce31ff22d8c" name="a2ad19d6ca190d29a07b5dce31ff22d8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ad19d6ca190d29a07b5dce31ff22d8c">&#9670;&#160;</a></span>a</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE spline::a</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00058">58</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="aea5ee1f1be09c47c42c06f03fcd3f01b" name="aea5ee1f1be09c47c42c06f03fcd3f01b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea5ee1f1be09c47c42c06f03fcd3f01b">&#9670;&#160;</a></span>b</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE spline::b</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00058">58</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="ac9c8b2ce25b8a1d15949c340a946fcf3" name="ac9c8b2ce25b8a1d15949c340a946fcf3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9c8b2ce25b8a1d15949c340a946fcf3">&#9670;&#160;</a></span>dx</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE spline::dx</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00059">59</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a4ecc1e2d7f2aedf7475f980102d24c8d" name="a4ecc1e2d7f2aedf7475f980102d24c8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ecc1e2d7f2aedf7475f980102d24c8d">&#9670;&#160;</a></span>er</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* spline::er</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00063">63</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a49464cab40ad9e3be76f258481f3fdc7" name="a49464cab40ad9e3be76f258481f3fdc7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49464cab40ad9e3be76f258481f3fdc7">&#9670;&#160;</a></span>j0</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::j0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00051">51</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a3b7b7e24b34a5770fc0f5eafbb928558" name="a3b7b7e24b34a5770fc0f5eafbb928558"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b7b7e24b34a5770fc0f5eafbb928558">&#9670;&#160;</a></span>j0st</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::j0st</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00054">54</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="af7fbd24cefb25a41c08543f83b30b700" name="af7fbd24cefb25a41c08543f83b30b700"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7fbd24cefb25a41c08543f83b30b700">&#9670;&#160;</a></span>jm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::jm</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00056">56</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="ae8e2829b619296f222dba589eb0b24b7" name="ae8e2829b619296f222dba589eb0b24b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8e2829b619296f222dba589eb0b24b7">&#9670;&#160;</a></span>Jm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::Jm</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00057">57</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a7f08b84a8da7116c04baeb504ee30b39" name="a7f08b84a8da7116c04baeb504ee30b39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f08b84a8da7116c04baeb504ee30b39">&#9670;&#160;</a></span>jmax</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::jmax</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00055">55</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="aa5d93a1e40fae5a7b84b056b64dcfd76" name="aa5d93a1e40fae5a7b84b056b64dcfd76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5d93a1e40fae5a7b84b056b64dcfd76">&#9670;&#160;</a></span>m</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::m</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00051">51</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a5afa53e79d7b3902ab519ff6221fce06" name="a5afa53e79d7b3902ab519ff6221fce06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5afa53e79d7b3902ab519ff6221fce06">&#9670;&#160;</a></span>step</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::step</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00052">52</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a893d7a2b2acbfd3d5b8aff3d4df1f3f9" name="a893d7a2b2acbfd3d5b8aff3d4df1f3f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a893d7a2b2acbfd3d5b8aff3d4df1f3f9">&#9670;&#160;</a></span>stma</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int spline::stma</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00053">53</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="ac4f8d2b1cf0729f2d41bbf599ed6e054" name="ac4f8d2b1cf0729f2d41bbf599ed6e054"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4f8d2b1cf0729f2d41bbf599ed6e054">&#9670;&#160;</a></span>x0</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE spline::x0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00060">60</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="aac731fd2e7fec7e91ba107d3c0546ba5" name="aac731fd2e7fec7e91ba107d3c0546ba5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac731fd2e7fec7e91ba107d3c0546ba5">&#9670;&#160;</a></span>y</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* spline::y</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00061">61</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a8726558cf4450697d823051e325ab275" name="a8726558cf4450697d823051e325ab275"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8726558cf4450697d823051e325ab275">&#9670;&#160;</a></span>y1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* spline::y1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00064">64</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<a id="a88f4fcc9fdc09240c48968c0f9d7efab" name="a88f4fcc9fdc09240c48968c0f9d7efab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88f4fcc9fdc09240c48968c0f9d7efab">&#9670;&#160;</a></span>yd</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* spline::yd</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="libigor_8h_source.html#l00062">62</a> del archivo <a class="el" href="libigor_8h_source.html">libigor.h</a>.</p>
+
+</div>
+</div>
+<hr/>La documentación de esta estructura está generada del siguiente archivo:<ul>
+<li><a class="el" href="libigor_8h_source.html">libigor.h</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="structspline.html">spline</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,4 +1,7 @@
-/*rw.c*/
+/**
+ * @file rw.c
+ * @brief Lectura de parámetros (`MC.cfg`), carga de coordenadas y escritura con búfer en disco.
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,10 +27,17 @@
 #define CHECK(text, type, address) { if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { Message("\n  %s" type, text, *address); } continue; } }
 #define CHECKs(text, type, address) { if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { Message("\n  %s%s", text, address); } continue; } }
 
-/******************************** Load Config ******************************/
+/**
+ * @brief Lee `MC.cfg` clave por clave (sin espacio antes de `=`) y delega las claves PIMC/Worm en PIMCLoadParameter().
+ *
+ * El búfer de lectura `ch` tiene tamaño 512 con formato `"%511s"` y las rutas se
+ * acotan con `"%24s"` para evitar desbordamientos de pila bajo AddressSanitizer.
+ *
+ * @return 0 al terminar de cargar la configuración.
+ */
 int LoadParameters(void) {
   FILE *in;
-  char ch[512]; //cambio de 100 a 512 por core dumped al compilar con --> gcc -g -fsanitize=address -fopenmp *.c -o MC -lm
+  char ch[512]; /* Tamaño ampliado (antes 100) + límite %511s para evitar desbordamientos bajo ASan. */
 
   Message("Loading parameters ... ");
   in = fopen(INPATH "MC.cfg", "r");
@@ -671,7 +681,15 @@ int LoadParameters(void) {
   return 0;
 }
 
-/************************* Load Particle Coordinates *************************/
+/**
+ * @brief Carga desde `file_particles` las posiciones iniciales de los walkers/beads.
+ *
+ * Si la ruta es absoluta o empieza por `"./"` la abre tal cual; si no, antepone
+ * `INPATH` con `snprintf`. Comprueba los retornos de `fscanf` para detectar ficheros
+ * truncados antes de seguir con datos basura.
+ *
+ * @return 0 si todas las coordenadas se cargaron correctamente.
+ */
 int LoadParticleCoordinates(void) {
   FILE *in;
   int w, i;
@@ -1307,6 +1325,9 @@ static FILE *rd_out = NULL;
 static FILE *rd_out_pure = NULL;
 static int rd_atexit_registered = OFF;
 
+/**
+ * @brief Cierra los descriptores persistentes usados al guardar la distribución radial.
+ */
 void CloseRadialDistribution(void) {
   if(rd_out != NULL) {
     fclose(rd_out);
@@ -1318,6 +1339,14 @@ void CloseRadialDistribution(void) {
   }
 }
 
+/**
+ * @brief Normaliza y guarda en disco el perfil radial `RD` acumulado (y `RD_pure` en DMC).
+ *
+ * Mantiene abierto el fichero con búfer de 64 KB y hace `fflush` al final de cada
+ * bloque para reducir el coste de E/S en campañas largas.
+ *
+ * @return 0 si escribió el bloque correctamente, 1 si no había medidas o falló la apertura.
+ */
 int SaveRadialDistribution(void) {
   int i;
   DOUBLE r;

@@ -1,0 +1,1026 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia del archivo randnorm.c</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('randnorm_8c.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Estructuras de datos</a> &#124;
+<a href="#define-members">defines</a> &#124;
+<a href="#func-members">Funciones</a> &#124;
+<a href="#var-members">Variables</a>  </div>
+  <div class="headertitle"><div class="title">Referencia del archivo randnorm.c</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Generadores de números aleatorios uniformes (<code>ran2</code> / <code>ran2parallel</code>) y gaussianos.  
+<a href="#details">Más...</a></p>
+<div class="textblock"><code>#include &lt;stdlib.h&gt;</code><br />
+<code>#include &lt;time.h&gt;</code><br />
+<code>#include &lt;math.h&gt;</code><br />
+<code>#include &quot;randnorm.h&quot;</code><br />
+<code>#include &quot;compatab.h&quot;</code><br />
+<code>#include &quot;utils.h&quot;</code><br />
+<code>#include &lt;stdio.h&gt;</code><br />
+</div>
+<p><a href="randnorm_8c_source.html">Ir al código fuente de este archivo.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Estructuras de datos</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structRan2ThreadStateCore.html">Ran2ThreadStateCore</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estado interno del generador <code>ran2</code> privado para cada hilo OpenMP.  <a href="structRan2ThreadStateCore.html#details">Más...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structRan2ThreadState.html">Ran2ThreadState</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Contenedor alineado a múltiplo de 64 bytes para evitar false sharing entre hilos.  <a href="structRan2ThreadState.html#details">Más...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+defines</h2></td></tr>
+<tr class="memitem:a4977cbedb6af7810c8f6249ebe1c7732" id="r_a4977cbedb6af7810c8f6249ebe1c7732"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a4977cbedb6af7810c8f6249ebe1c7732">randN</a>&#160;&#160;&#160;624</td></tr>
+<tr class="separator:a4977cbedb6af7810c8f6249ebe1c7732"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac67838477caefecad4fb27a073ff4651" id="r_ac67838477caefecad4fb27a073ff4651"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#ac67838477caefecad4fb27a073ff4651">randM</a>&#160;&#160;&#160;397</td></tr>
+<tr class="separator:ac67838477caefecad4fb27a073ff4651"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a376c3581bae3c2367fc9ce694e5a8949" id="r_a376c3581bae3c2367fc9ce694e5a8949"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a376c3581bae3c2367fc9ce694e5a8949">MATRIX_A</a>&#160;&#160;&#160;0x9908b0df   /* constant vector a */</td></tr>
+<tr class="separator:a376c3581bae3c2367fc9ce694e5a8949"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a39bc458849360f8f371b54c4365d397f" id="r_a39bc458849360f8f371b54c4365d397f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a39bc458849360f8f371b54c4365d397f">UPPER_MASK</a>&#160;&#160;&#160;0x80000000 /* most significant w-r bits */</td></tr>
+<tr class="separator:a39bc458849360f8f371b54c4365d397f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4ddd8cab3564b7a86a4b0e52ba08f70e" id="r_a4ddd8cab3564b7a86a4b0e52ba08f70e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a4ddd8cab3564b7a86a4b0e52ba08f70e">LOWER_MASK</a>&#160;&#160;&#160;0x7fffffff /* least significant r bits */</td></tr>
+<tr class="separator:a4ddd8cab3564b7a86a4b0e52ba08f70e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad823db99ec38ec810124406bd3dfeeae" id="r_ad823db99ec38ec810124406bd3dfeeae"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#ad823db99ec38ec810124406bd3dfeeae">TEMPERING_MASK_B</a>&#160;&#160;&#160;0x9d2c5680</td></tr>
+<tr class="separator:ad823db99ec38ec810124406bd3dfeeae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae1c7a72f80707458249c99a6f37e7d3e" id="r_ae1c7a72f80707458249c99a6f37e7d3e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#ae1c7a72f80707458249c99a6f37e7d3e">TEMPERING_MASK_C</a>&#160;&#160;&#160;0xefc60000</td></tr>
+<tr class="separator:ae1c7a72f80707458249c99a6f37e7d3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a238852cd6380d77bd700e95d0a7d90c9" id="r_a238852cd6380d77bd700e95d0a7d90c9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a238852cd6380d77bd700e95d0a7d90c9">TEMPERING_SHIFT_U</a>(y)&#160;&#160;&#160;(y &gt;&gt; 11)</td></tr>
+<tr class="separator:a238852cd6380d77bd700e95d0a7d90c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adce59eadb4013bb06a059dedf69c282d" id="r_adce59eadb4013bb06a059dedf69c282d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#adce59eadb4013bb06a059dedf69c282d">TEMPERING_SHIFT_S</a>(y)&#160;&#160;&#160;(y &lt;&lt; 7)</td></tr>
+<tr class="separator:adce59eadb4013bb06a059dedf69c282d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3" id="r_a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3">TEMPERING_SHIFT_T</a>(y)&#160;&#160;&#160;(y &lt;&lt; 15)</td></tr>
+<tr class="separator:a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a15f821dd6f1a65b3ecf672718aa6273c" id="r_a15f821dd6f1a65b3ecf672718aa6273c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a15f821dd6f1a65b3ecf672718aa6273c">TEMPERING_SHIFT_L</a>(y)&#160;&#160;&#160;(y &gt;&gt; 18)</td></tr>
+<tr class="separator:a15f821dd6f1a65b3ecf672718aa6273c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a78325bdf48423acef7c012567628b391" id="r_a78325bdf48423acef7c012567628b391"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a78325bdf48423acef7c012567628b391">IM1</a>&#160;&#160;&#160;2147483563</td></tr>
+<tr class="separator:a78325bdf48423acef7c012567628b391"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad8c519de7e5de4ae35344ddcf21fd062" id="r_ad8c519de7e5de4ae35344ddcf21fd062"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#ad8c519de7e5de4ae35344ddcf21fd062">IM2</a>&#160;&#160;&#160;2147483399</td></tr>
+<tr class="separator:ad8c519de7e5de4ae35344ddcf21fd062"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad301e6a88b1c01108f4867f2ea6f683c" id="r_ad301e6a88b1c01108f4867f2ea6f683c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#ad301e6a88b1c01108f4867f2ea6f683c">AM</a>&#160;&#160;&#160;(1.0/IM1)</td></tr>
+<tr class="separator:ad301e6a88b1c01108f4867f2ea6f683c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87a6e0054f9d827c979c43aa0d5e621a" id="r_a87a6e0054f9d827c979c43aa0d5e621a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a87a6e0054f9d827c979c43aa0d5e621a">IMM1</a>&#160;&#160;&#160;(IM1-1)</td></tr>
+<tr class="separator:a87a6e0054f9d827c979c43aa0d5e621a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ef2749dca39c605c3d033f788afe6e3" id="r_a6ef2749dca39c605c3d033f788afe6e3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a6ef2749dca39c605c3d033f788afe6e3">IA1</a>&#160;&#160;&#160;40014</td></tr>
+<tr class="separator:a6ef2749dca39c605c3d033f788afe6e3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a372a58d7e9e25912fd79e7afaa06cc7a" id="r_a372a58d7e9e25912fd79e7afaa06cc7a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a372a58d7e9e25912fd79e7afaa06cc7a">IA2</a>&#160;&#160;&#160;40692</td></tr>
+<tr class="separator:a372a58d7e9e25912fd79e7afaa06cc7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9afa86ff22da69bda72fe271ae71ad46" id="r_a9afa86ff22da69bda72fe271ae71ad46"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a9afa86ff22da69bda72fe271ae71ad46">IQ1</a>&#160;&#160;&#160;53668</td></tr>
+<tr class="separator:a9afa86ff22da69bda72fe271ae71ad46"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abae040385946a6acdf5e10d2efd86f3d" id="r_abae040385946a6acdf5e10d2efd86f3d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#abae040385946a6acdf5e10d2efd86f3d">IQ2</a>&#160;&#160;&#160;52774</td></tr>
+<tr class="separator:abae040385946a6acdf5e10d2efd86f3d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7b2b32709f9770a283701ffcf3723497" id="r_a7b2b32709f9770a283701ffcf3723497"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a7b2b32709f9770a283701ffcf3723497">IR1</a>&#160;&#160;&#160;12211</td></tr>
+<tr class="separator:a7b2b32709f9770a283701ffcf3723497"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5a08e4f5cb3582e623cc14a6c92d48de" id="r_a5a08e4f5cb3582e623cc14a6c92d48de"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a5a08e4f5cb3582e623cc14a6c92d48de">IR2</a>&#160;&#160;&#160;3791</td></tr>
+<tr class="separator:a5a08e4f5cb3582e623cc14a6c92d48de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0e93cfb2d62849853fd34957ba6e6fdc" id="r_a0e93cfb2d62849853fd34957ba6e6fdc"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a0e93cfb2d62849853fd34957ba6e6fdc">NTAB</a>&#160;&#160;&#160;32</td></tr>
+<tr class="separator:a0e93cfb2d62849853fd34957ba6e6fdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62339d74dd5d9d00480e1a288cf88fe8" id="r_a62339d74dd5d9d00480e1a288cf88fe8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a62339d74dd5d9d00480e1a288cf88fe8">NDIV</a>&#160;&#160;&#160;(1+IMM1/NTAB)</td></tr>
+<tr class="separator:a62339d74dd5d9d00480e1a288cf88fe8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ebf6899d6c1c8b7b9d09be872c05aae" id="r_a6ebf6899d6c1c8b7b9d09be872c05aae"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a6ebf6899d6c1c8b7b9d09be872c05aae">EPS</a>&#160;&#160;&#160;1.2e-7</td></tr>
+<tr class="separator:a6ebf6899d6c1c8b7b9d09be872c05aae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa7436c9270ffb06f8c1eae8d2e605cec" id="r_aa7436c9270ffb06f8c1eae8d2e605cec"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#aa7436c9270ffb06f8c1eae8d2e605cec">RNMX</a>&#160;&#160;&#160;(1.0-EPS)</td></tr>
+<tr class="separator:aa7436c9270ffb06f8c1eae8d2e605cec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Funciones</h2></td></tr>
+<tr class="memitem:a7562e84310393a10fd640917ddecf2e6" id="r_a7562e84310393a10fd640917ddecf2e6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a7562e84310393a10fd640917ddecf2e6">sgenrand</a> (unsigned long seed)</td></tr>
+<tr class="separator:a7562e84310393a10fd640917ddecf2e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afa77e98f4c5583a2b18e0e0696025e00" id="r_afa77e98f4c5583a2b18e0e0696025e00"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#afa77e98f4c5583a2b18e0e0696025e00">genrand</a> (void)</td></tr>
+<tr class="separator:afa77e98f4c5583a2b18e0e0696025e00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d73ea75fbc10480e6df66f8c6ae1ed6" id="r_a3d73ea75fbc10480e6df66f8c6ae1ed6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a3d73ea75fbc10480e6df66f8c6ae1ed6">RandInit</a> (void)</td></tr>
+<tr class="memdesc:a3d73ea75fbc10480e6df66f8c6ae1ed6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inicializa el generador secuencial de números aleatorios (<code>ran2</code> o <code>rand</code>).  <br /></td></tr>
+<tr class="separator:a3d73ea75fbc10480e6df66f8c6ae1ed6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a22d29d47ac270248b3f9f92a857a73c2" id="r_a22d29d47ac270248b3f9f92a857a73c2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a22d29d47ac270248b3f9f92a857a73c2">RandomNormal</a> (DOUBLE *x1, DOUBLE *x2, const DOUBLE dummy, const DOUBLE sigma)</td></tr>
+<tr class="memdesc:a22d29d47ac270248b3f9f92a857a73c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Genera un par de variables aleatorias gaussianas independientes de media 0.  <br /></td></tr>
+<tr class="separator:a22d29d47ac270248b3f9f92a857a73c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a82247e6d797a1d9a04651cd962c950b1" id="r_a82247e6d797a1d9a04651cd962c950b1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a82247e6d797a1d9a04651cd962c950b1">RandomNormal3</a> (DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const DOUBLE sigma)</td></tr>
+<tr class="memdesc:a82247e6d797a1d9a04651cd962c950b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Genera dos variables gaussianas independientes en los ejes activos de 2D (<code>x1</code>, <code>x2</code>).  <br /></td></tr>
+<tr class="separator:a82247e6d797a1d9a04651cd962c950b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4a617162f92d1357f6b07be1999473e5" id="r_a4a617162f92d1357f6b07be1999473e5"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a4a617162f92d1357f6b07be1999473e5">ran2</a> (long *idum)</td></tr>
+<tr class="memdesc:a4a617162f92d1357f6b07be1999473e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generador secuencial uniforme <code>ran2</code> de L'Ecuyer en el intervalo (0, 1).  <br /></td></tr>
+<tr class="separator:a4a617162f92d1357f6b07be1999473e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f41fd834764308dbf46fe82ad1e9558" id="r_a9f41fd834764308dbf46fe82ad1e9558"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a9f41fd834764308dbf46fe82ad1e9558">ran2parallel</a> (long *idum)</td></tr>
+<tr class="memdesc:a9f41fd834764308dbf46fe82ad1e9558"><td class="mdescLeft">&#160;</td><td class="mdescRight">Versión segura en OpenMP de <code>ran2</code> con estado independiente por hilo.  <br /></td></tr>
+<tr class="separator:a9f41fd834764308dbf46fe82ad1e9558"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a449d7dbc21fd41fd84862044ec0fd709" id="r_a449d7dbc21fd41fd84862044ec0fd709"><td class="memItemLeft" align="right" valign="top">long int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a449d7dbc21fd41fd84862044ec0fd709">rand_seed</a> = -1023</td></tr>
+<tr class="separator:a449d7dbc21fd41fd84862044ec0fd709"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac74caf4c11c77d6d7c88741d7fc1aa99" id="r_ac74caf4c11c77d6d7c88741d7fc1aa99"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#ac74caf4c11c77d6d7c88741d7fc1aa99">rand_seed_parallel</a> []</td></tr>
+<tr class="separator:ac74caf4c11c77d6d7c88741d7fc1aa99"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a04444f832ce289df96899203f1e70aa5" id="r_a04444f832ce289df96899203f1e70aa5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a04444f832ce289df96899203f1e70aa5">rand_seed_parallel_length</a> = (int)(sizeof(rand_seed_parallel) / sizeof(rand_seed_parallel[0]))</td></tr>
+<tr class="separator:a04444f832ce289df96899203f1e70aa5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a297f4ce0020c778d30f62c694e06d3c4" id="r_a297f4ce0020c778d30f62c694e06d3c4"><td class="memItemLeft" align="right" valign="top">static unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a297f4ce0020c778d30f62c694e06d3c4">mt</a> [randN]</td></tr>
+<tr class="separator:a297f4ce0020c778d30f62c694e06d3c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0893639c022032e006e5b13378f7b4b2" id="r_a0893639c022032e006e5b13378f7b4b2"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a0893639c022032e006e5b13378f7b4b2">mti</a> =randN+1</td></tr>
+<tr class="separator:a0893639c022032e006e5b13378f7b4b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a495b0d25d09e7bae92aaaa7b13b34491" id="r_a495b0d25d09e7bae92aaaa7b13b34491"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structRan2ThreadState.html">Ran2ThreadState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="randnorm_8c.html#a495b0d25d09e7bae92aaaa7b13b34491">ran2_state_parallel</a> [OPENMP_MAX_NPROC]</td></tr>
+<tr class="separator:a495b0d25d09e7bae92aaaa7b13b34491"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Generadores de números aleatorios uniformes (<code>ran2</code> / <code>ran2parallel</code>) y gaussianos. </p>
+<p>Incluye la versión paralela para OpenMP con estado aislado por hilo y relleno a línea de caché (64 bytes) para evitar false sharing. </p>
+
+<p class="definition">Definición en el archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+</div><h2 class="groupheader">Documentación de «define»</h2>
+<a id="ad301e6a88b1c01108f4867f2ea6f683c" name="ad301e6a88b1c01108f4867f2ea6f683c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad301e6a88b1c01108f4867f2ea6f683c">&#9670;&#160;</a></span>AM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AM&#160;&#160;&#160;(1.0/IM1)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00361">361</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a6ebf6899d6c1c8b7b9d09be872c05aae" name="a6ebf6899d6c1c8b7b9d09be872c05aae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ebf6899d6c1c8b7b9d09be872c05aae">&#9670;&#160;</a></span>EPS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EPS&#160;&#160;&#160;1.2e-7</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00371">371</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a6ef2749dca39c605c3d033f788afe6e3" name="a6ef2749dca39c605c3d033f788afe6e3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ef2749dca39c605c3d033f788afe6e3">&#9670;&#160;</a></span>IA1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IA1&#160;&#160;&#160;40014</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00363">363</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a372a58d7e9e25912fd79e7afaa06cc7a" name="a372a58d7e9e25912fd79e7afaa06cc7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a372a58d7e9e25912fd79e7afaa06cc7a">&#9670;&#160;</a></span>IA2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IA2&#160;&#160;&#160;40692</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00364">364</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a78325bdf48423acef7c012567628b391" name="a78325bdf48423acef7c012567628b391"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78325bdf48423acef7c012567628b391">&#9670;&#160;</a></span>IM1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IM1&#160;&#160;&#160;2147483563</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00359">359</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="ad8c519de7e5de4ae35344ddcf21fd062" name="ad8c519de7e5de4ae35344ddcf21fd062"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8c519de7e5de4ae35344ddcf21fd062">&#9670;&#160;</a></span>IM2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IM2&#160;&#160;&#160;2147483399</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00360">360</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a87a6e0054f9d827c979c43aa0d5e621a" name="a87a6e0054f9d827c979c43aa0d5e621a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87a6e0054f9d827c979c43aa0d5e621a">&#9670;&#160;</a></span>IMM1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IMM1&#160;&#160;&#160;(IM1-1)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00362">362</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a9afa86ff22da69bda72fe271ae71ad46" name="a9afa86ff22da69bda72fe271ae71ad46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9afa86ff22da69bda72fe271ae71ad46">&#9670;&#160;</a></span>IQ1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IQ1&#160;&#160;&#160;53668</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00365">365</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="abae040385946a6acdf5e10d2efd86f3d" name="abae040385946a6acdf5e10d2efd86f3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abae040385946a6acdf5e10d2efd86f3d">&#9670;&#160;</a></span>IQ2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IQ2&#160;&#160;&#160;52774</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00366">366</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a7b2b32709f9770a283701ffcf3723497" name="a7b2b32709f9770a283701ffcf3723497"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b2b32709f9770a283701ffcf3723497">&#9670;&#160;</a></span>IR1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IR1&#160;&#160;&#160;12211</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00367">367</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a5a08e4f5cb3582e623cc14a6c92d48de" name="a5a08e4f5cb3582e623cc14a6c92d48de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a08e4f5cb3582e623cc14a6c92d48de">&#9670;&#160;</a></span>IR2</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IR2&#160;&#160;&#160;3791</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00368">368</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a4ddd8cab3564b7a86a4b0e52ba08f70e" name="a4ddd8cab3564b7a86a4b0e52ba08f70e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ddd8cab3564b7a86a4b0e52ba08f70e">&#9670;&#160;</a></span>LOWER_MASK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define LOWER_MASK&#160;&#160;&#160;0x7fffffff /* least significant r bits */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00134">134</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a376c3581bae3c2367fc9ce694e5a8949" name="a376c3581bae3c2367fc9ce694e5a8949"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a376c3581bae3c2367fc9ce694e5a8949">&#9670;&#160;</a></span>MATRIX_A</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MATRIX_A&#160;&#160;&#160;0x9908b0df   /* constant vector a */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00132">132</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a62339d74dd5d9d00480e1a288cf88fe8" name="a62339d74dd5d9d00480e1a288cf88fe8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62339d74dd5d9d00480e1a288cf88fe8">&#9670;&#160;</a></span>NDIV</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NDIV&#160;&#160;&#160;(1+IMM1/NTAB)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00370">370</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a0e93cfb2d62849853fd34957ba6e6fdc" name="a0e93cfb2d62849853fd34957ba6e6fdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e93cfb2d62849853fd34957ba6e6fdc">&#9670;&#160;</a></span>NTAB</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NTAB&#160;&#160;&#160;32</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00369">369</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="ac67838477caefecad4fb27a073ff4651" name="ac67838477caefecad4fb27a073ff4651"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac67838477caefecad4fb27a073ff4651">&#9670;&#160;</a></span>randM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define randM&#160;&#160;&#160;397</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00131">131</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a4977cbedb6af7810c8f6249ebe1c7732" name="a4977cbedb6af7810c8f6249ebe1c7732"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4977cbedb6af7810c8f6249ebe1c7732">&#9670;&#160;</a></span>randN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define randN&#160;&#160;&#160;624</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00130">130</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="aa7436c9270ffb06f8c1eae8d2e605cec" name="aa7436c9270ffb06f8c1eae8d2e605cec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7436c9270ffb06f8c1eae8d2e605cec">&#9670;&#160;</a></span>RNMX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define RNMX&#160;&#160;&#160;(1.0-EPS)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00372">372</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="ad823db99ec38ec810124406bd3dfeeae" name="ad823db99ec38ec810124406bd3dfeeae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad823db99ec38ec810124406bd3dfeeae">&#9670;&#160;</a></span>TEMPERING_MASK_B</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TEMPERING_MASK_B&#160;&#160;&#160;0x9d2c5680</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00137">137</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="ae1c7a72f80707458249c99a6f37e7d3e" name="ae1c7a72f80707458249c99a6f37e7d3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1c7a72f80707458249c99a6f37e7d3e">&#9670;&#160;</a></span>TEMPERING_MASK_C</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TEMPERING_MASK_C&#160;&#160;&#160;0xefc60000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00138">138</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a15f821dd6f1a65b3ecf672718aa6273c" name="a15f821dd6f1a65b3ecf672718aa6273c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15f821dd6f1a65b3ecf672718aa6273c">&#9670;&#160;</a></span>TEMPERING_SHIFT_L</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TEMPERING_SHIFT_L</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">y</td><td>)</td>
+          <td>&#160;&#160;&#160;(y &gt;&gt; 18)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00142">142</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="adce59eadb4013bb06a059dedf69c282d" name="adce59eadb4013bb06a059dedf69c282d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adce59eadb4013bb06a059dedf69c282d">&#9670;&#160;</a></span>TEMPERING_SHIFT_S</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TEMPERING_SHIFT_S</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">y</td><td>)</td>
+          <td>&#160;&#160;&#160;(y &lt;&lt; 7)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00140">140</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3" name="a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a2b0d0fa7a7c8ce1bbc52a67f26f8c3">&#9670;&#160;</a></span>TEMPERING_SHIFT_T</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TEMPERING_SHIFT_T</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">y</td><td>)</td>
+          <td>&#160;&#160;&#160;(y &lt;&lt; 15)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00141">141</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a238852cd6380d77bd700e95d0a7d90c9" name="a238852cd6380d77bd700e95d0a7d90c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a238852cd6380d77bd700e95d0a7d90c9">&#9670;&#160;</a></span>TEMPERING_SHIFT_U</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TEMPERING_SHIFT_U</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">y</td><td>)</td>
+          <td>&#160;&#160;&#160;(y &gt;&gt; 11)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00139">139</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a39bc458849360f8f371b54c4365d397f" name="a39bc458849360f8f371b54c4365d397f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39bc458849360f8f371b54c4365d397f">&#9670;&#160;</a></span>UPPER_MASK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define UPPER_MASK&#160;&#160;&#160;0x80000000 /* most significant w-r bits */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00133">133</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de funciones</h2>
+<a id="afa77e98f4c5583a2b18e0e0696025e00" name="afa77e98f4c5583a2b18e0e0696025e00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa77e98f4c5583a2b18e0e0696025e00">&#9670;&#160;</a></span>genrand()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double genrand </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00157">157</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a4a617162f92d1357f6b07be1999473e5" name="a4a617162f92d1357f6b07be1999473e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a617162f92d1357f6b07be1999473e5">&#9670;&#160;</a></span>ran2()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ran2 </td>
+          <td>(</td>
+          <td class="paramtype">long *&#160;</td>
+          <td class="paramname"><em>idum</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generador secuencial uniforme <code>ran2</code> de L'Ecuyer en el intervalo (0, 1). </p>
+<p>Se inicializa pasando un valor negativo o nulo en <code>idum</code> (o la primera vez que se llama).</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">idum</td><td>Puntero a la semilla/estado entero del generador. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>Número pseudoaleatorio uniforme en (0, RNMX]. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00382">382</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a9f41fd834764308dbf46fe82ad1e9558" name="a9f41fd834764308dbf46fe82ad1e9558"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f41fd834764308dbf46fe82ad1e9558">&#9670;&#160;</a></span>ran2parallel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ran2parallel </td>
+          <td>(</td>
+          <td class="paramtype">long *&#160;</td>
+          <td class="paramname"><em>idum</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Versión segura en OpenMP de <code>ran2</code> con estado independiente por hilo. </p>
+<p>Si <code>*idum &lt;= 0</code> o el hilo aún no se ha inicializado, siembra la tabla privada del hilo y limpia el marcador en <code>*idum</code> a 1 para evitar escrituras posteriores sobre el vector compartido <code>rand_seed_parallel[]</code>.</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">idum</td><td>Puntero a la semilla inicial del hilo actual. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>Número pseudoaleatorio uniforme en (0, RNMX]. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00470">470</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a3d73ea75fbc10480e6df66f8c6ae1ed6" name="a3d73ea75fbc10480e6df66f8c6ae1ed6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d73ea75fbc10480e6df66f8c6ae1ed6">&#9670;&#160;</a></span>RandInit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RandInit </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Inicializa el generador secuencial de números aleatorios (<code>ran2</code> o <code>rand</code>). </p>
+<p>Con <code>USE_RAN2_GENERATOR</code> convierte la semilla a negativa y hace una llamada inicial a <a class="el" href="randnorm_8c.html#a4a617162f92d1357f6b07be1999473e5" title="Generador secuencial uniforme ran2 de L&#39;Ecuyer en el intervalo (0, 1).">ran2()</a> para rellenar su tabla de barajado antes de empezar la simulación. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00198">198</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a22d29d47ac270248b3f9f92a857a73c2" name="a22d29d47ac270248b3f9f92a857a73c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22d29d47ac270248b3f9f92a857a73c2">&#9670;&#160;</a></span>RandomNormal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RandomNormal </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>x1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>x2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>dummy</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>sigma</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Genera un par de variables aleatorias gaussianas independientes de media 0. </p>
+<p>Utiliza el método polar de Marsaglia sobre el disco unidad \(S = V_1^2 + V_2^2 \in (0, 1)\).</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">x1</td><td>Primera variable normal. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">x2</td><td>Segunda variable normal. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dummy</td><td>Parámetro heredado sin uso (media fija en 0). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">sigma</td><td>Desviación estándar deseada. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00222">222</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a82247e6d797a1d9a04651cd962c950b1" name="a82247e6d797a1d9a04651cd962c950b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82247e6d797a1d9a04651cd962c950b1">&#9670;&#160;</a></span>RandomNormal3()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void RandomNormal3 </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>x1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>x2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>x3</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>dummy</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>sigma</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Genera dos variables gaussianas independientes en los ejes activos de 2D (<code>x1</code>, <code>x2</code>). </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">x1</td><td>Componente X. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">x2</td><td>Componente Y. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">x3</td><td>Sin modificar en 2D. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dummy</td><td>Parámetro heredado sin uso. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">sigma</td><td>Desviación estándar. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00308">308</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a7562e84310393a10fd640917ddecf2e6" name="a7562e84310393a10fd640917ddecf2e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7562e84310393a10fd640917ddecf2e6">&#9670;&#160;</a></span>sgenrand()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sgenrand </td>
+          <td>(</td>
+          <td class="paramtype">unsigned long&#160;</td>
+          <td class="paramname"><em>seed</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00148">148</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de variables</h2>
+<a id="a297f4ce0020c778d30f62c694e06d3c4" name="a297f4ce0020c778d30f62c694e06d3c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a297f4ce0020c778d30f62c694e06d3c4">&#9670;&#160;</a></span>mt</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long mt[randN]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00144">144</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a0893639c022032e006e5b13378f7b4b2" name="a0893639c022032e006e5b13378f7b4b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0893639c022032e006e5b13378f7b4b2">&#9670;&#160;</a></span>mti</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int mti =randN+1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00145">145</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a495b0d25d09e7bae92aaaa7b13b34491" name="a495b0d25d09e7bae92aaaa7b13b34491"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a495b0d25d09e7bae92aaaa7b13b34491">&#9670;&#160;</a></span>ran2_state_parallel</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structRan2ThreadState.html">Ran2ThreadState</a> ran2_state_parallel[OPENMP_MAX_NPROC]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00458">458</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a449d7dbc21fd41fd84862044ec0fd709" name="a449d7dbc21fd41fd84862044ec0fd709"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a449d7dbc21fd41fd84862044ec0fd709">&#9670;&#160;</a></span>rand_seed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long int rand_seed = -1023</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00020">20</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="ac74caf4c11c77d6d7c88741d7fc1aa99" name="ac74caf4c11c77d6d7c88741d7fc1aa99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac74caf4c11c77d6d7c88741d7fc1aa99">&#9670;&#160;</a></span>rand_seed_parallel</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long rand_seed_parallel[]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00025">25</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+<a id="a04444f832ce289df96899203f1e70aa5" name="a04444f832ce289df96899203f1e70aa5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a04444f832ce289df96899203f1e70aa5">&#9670;&#160;</a></span>rand_seed_parallel_length</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int rand_seed_parallel_length = (int)(sizeof(rand_seed_parallel) / sizeof(rand_seed_parallel[0]))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="randnorm_8c_source.html#l00090">90</a> del archivo <a class="el" href="randnorm_8c_source.html">randnorm.c</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="randnorm_8c.html">randnorm.c</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

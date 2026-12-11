@@ -1,0 +1,299 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia de la estructura Worm</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('structWorm.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-attribs">Campos de datos</a>  </div>
+  <div class="headertitle"><div class="title">Referencia de la estructura Worm</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Coordenadas e índices de los extremos del gusano (<em>Ira</em> y <em>Masha</em>), compartida con <code><a class="el" href="pigs_8c_source.html">pigs.c</a></code>.  
+ <a href="structWorm.html#details">Más...</a></p>
+
+<p><code>#include &lt;<a class="el" href="pimc_8h_source.html">pimc.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Campos de datos</h2></td></tr>
+<tr class="memitem:aa44d89f21021dd848bfa082c497126c0" id="r_aa44d89f21021dd848bfa082c497126c0"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#aa44d89f21021dd848bfa082c497126c0">x_ira</a></td></tr>
+<tr class="separator:aa44d89f21021dd848bfa082c497126c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3ec1e3e69ef24a2eddfd623dd5cf088e" id="r_a3ec1e3e69ef24a2eddfd623dd5cf088e"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#a3ec1e3e69ef24a2eddfd623dd5cf088e">y_ira</a></td></tr>
+<tr class="separator:a3ec1e3e69ef24a2eddfd623dd5cf088e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a830f5f62002ac8ae8097f3f433fb8036" id="r_a830f5f62002ac8ae8097f3f433fb8036"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#a830f5f62002ac8ae8097f3f433fb8036">z_ira</a></td></tr>
+<tr class="separator:a830f5f62002ac8ae8097f3f433fb8036"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a01af09df37aee8062f085e00f5de630f" id="r_a01af09df37aee8062f085e00f5de630f"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#a01af09df37aee8062f085e00f5de630f">x_masha</a></td></tr>
+<tr class="separator:a01af09df37aee8062f085e00f5de630f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb1083f2120fdf1d2257bc3226b8f19a" id="r_afb1083f2120fdf1d2257bc3226b8f19a"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#afb1083f2120fdf1d2257bc3226b8f19a">y_masha</a></td></tr>
+<tr class="separator:afb1083f2120fdf1d2257bc3226b8f19a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7de451425aef16f8fd6e189dce15dc30" id="r_a7de451425aef16f8fd6e189dce15dc30"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#a7de451425aef16f8fd6e189dce15dc30">z_masha</a></td></tr>
+<tr class="separator:a7de451425aef16f8fd6e189dce15dc30"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a723bbae0c122e7540199679062ea3129" id="r_a723bbae0c122e7540199679062ea3129"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#a723bbae0c122e7540199679062ea3129">w</a></td></tr>
+<tr class="separator:a723bbae0c122e7540199679062ea3129"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4e6c558e2abbbb25d8ab1db833b429d0" id="r_a4e6c558e2abbbb25d8ab1db833b429d0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html#a4e6c558e2abbbb25d8ab1db833b429d0">i</a></td></tr>
+<tr class="separator:a4e6c558e2abbbb25d8ab1db833b429d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Coordenadas e índices de los extremos del gusano (<em>Ira</em> y <em>Masha</em>), compartida con <code><a class="el" href="pigs_8c_source.html">pigs.c</a></code>. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00221">221</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+</div><h2 class="groupheader">Documentación de campos</h2>
+<a id="a4e6c558e2abbbb25d8ab1db833b429d0" name="a4e6c558e2abbbb25d8ab1db833b429d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e6c558e2abbbb25d8ab1db833b429d0">&#9670;&#160;</a></span>i</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Worm::i</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Índice de la partícula actual de Ira (<code>-1</code> en Sector Z). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00229">229</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="a723bbae0c122e7540199679062ea3129" name="a723bbae0c122e7540199679062ea3129"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a723bbae0c122e7540199679062ea3129">&#9670;&#160;</a></span>w</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Worm::w</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Índice de la rodaja temporal (<em>bead</em>) actual de Ira (<code>-1</code> en Sector Z). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00228">228</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="aa44d89f21021dd848bfa082c497126c0" name="aa44d89f21021dd848bfa082c497126c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa44d89f21021dd848bfa082c497126c0">&#9670;&#160;</a></span>x_ira</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Worm::x_ira</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Coordenada X de la cabeza abierta Ira. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00222">222</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="a01af09df37aee8062f085e00f5de630f" name="a01af09df37aee8062f085e00f5de630f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01af09df37aee8062f085e00f5de630f">&#9670;&#160;</a></span>x_masha</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Worm::x_masha</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Coordenada X de la cola abierta Masha. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00225">225</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="a3ec1e3e69ef24a2eddfd623dd5cf088e" name="a3ec1e3e69ef24a2eddfd623dd5cf088e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ec1e3e69ef24a2eddfd623dd5cf088e">&#9670;&#160;</a></span>y_ira</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Worm::y_ira</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Coordenada Y de la cabeza abierta Ira. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00223">223</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="afb1083f2120fdf1d2257bc3226b8f19a" name="afb1083f2120fdf1d2257bc3226b8f19a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb1083f2120fdf1d2257bc3226b8f19a">&#9670;&#160;</a></span>y_masha</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Worm::y_masha</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Coordenada Y de la cola abierta Masha. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00226">226</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="a830f5f62002ac8ae8097f3f433fb8036" name="a830f5f62002ac8ae8097f3f433fb8036"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a830f5f62002ac8ae8097f3f433fb8036">&#9670;&#160;</a></span>z_ira</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Worm::z_ira</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Coordenada Z de la cabeza abierta Ira. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00224">224</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="a7de451425aef16f8fd6e189dce15dc30" name="a7de451425aef16f8fd6e189dce15dc30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7de451425aef16f8fd6e189dce15dc30">&#9670;&#160;</a></span>z_masha</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE Worm::z_masha</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Coordenada Z de la cola abierta Masha. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00227">227</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<hr/>La documentación de esta estructura está generada del siguiente archivo:<ul>
+<li><a class="el" href="pimc_8h_source.html">pimc.h</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="structWorm.html">Worm</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

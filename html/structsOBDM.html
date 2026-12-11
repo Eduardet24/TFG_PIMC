@@ -1,0 +1,411 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia de la estructura sOBDM</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('structsOBDM.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#pub-attribs">Campos de datos</a>  </div>
+  <div class="headertitle"><div class="title">Referencia de la estructura sOBDM</div></div>
+</div><!--header-->
+<div class="contents">
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Campos de datos</h2></td></tr>
+<tr class="memitem:a799d13ceed77d273b82caa9301ca25ad" id="r_a799d13ceed77d273b82caa9301ca25ad"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a799d13ceed77d273b82caa9301ca25ad">size</a></td></tr>
+<tr class="separator:a799d13ceed77d273b82caa9301ca25ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a72ca955931289b12ef9150c378ea9ef6" id="r_a72ca955931289b12ef9150c378ea9ef6"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a72ca955931289b12ef9150c378ea9ef6">step</a></td></tr>
+<tr class="separator:a72ca955931289b12ef9150c378ea9ef6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7b32219a0c6f4c306255912cf9c160fc" id="r_a7b32219a0c6f4c306255912cf9c160fc"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a7b32219a0c6f4c306255912cf9c160fc">min</a></td></tr>
+<tr class="separator:a7b32219a0c6f4c306255912cf9c160fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0df9d30b635f6c0b3d1a7ae31188a5f" id="r_ab0df9d30b635f6c0b3d1a7ae31188a5f"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#ab0df9d30b635f6c0b3d1a7ae31188a5f">max</a></td></tr>
+<tr class="separator:ab0df9d30b635f6c0b3d1a7ae31188a5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac16e2d079ffb91e0282c2c1b0cf792e1" id="r_ac16e2d079ffb91e0282c2c1b0cf792e1"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#ac16e2d079ffb91e0282c2c1b0cf792e1">f</a></td></tr>
+<tr class="separator:ac16e2d079ffb91e0282c2c1b0cf792e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0946e83bbeb9afebd727db73b51e8640" id="r_a0946e83bbeb9afebd727db73b51e8640"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a0946e83bbeb9afebd727db73b51e8640">N</a></td></tr>
+<tr class="separator:a0946e83bbeb9afebd727db73b51e8640"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9d2fef4750130c90f25296c74300ae02" id="r_a9d2fef4750130c90f25296c74300ae02"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a9d2fef4750130c90f25296c74300ae02">Nksize</a></td></tr>
+<tr class="separator:a9d2fef4750130c90f25296c74300ae02"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adfdeb3566b92d8b952bd1ae2629180f6" id="r_adfdeb3566b92d8b952bd1ae2629180f6"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#adfdeb3566b92d8b952bd1ae2629180f6">kmin</a></td></tr>
+<tr class="separator:adfdeb3566b92d8b952bd1ae2629180f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7458562d53445fbb56c4035c80f393e8" id="r_a7458562d53445fbb56c4035c80f393e8"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a7458562d53445fbb56c4035c80f393e8">kmax</a></td></tr>
+<tr class="separator:a7458562d53445fbb56c4035c80f393e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1696403710f571e4be7d46636e5ba562" id="r_a1696403710f571e4be7d46636e5ba562"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a1696403710f571e4be7d46636e5ba562">k</a></td></tr>
+<tr class="separator:a1696403710f571e4be7d46636e5ba562"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a844794eca2e7326789dd508f13e1831b" id="r_a844794eca2e7326789dd508f13e1831b"><td class="memItemLeft" align="right" valign="top">DOUBLE *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a844794eca2e7326789dd508f13e1831b">Nk</a></td></tr>
+<tr class="separator:a844794eca2e7326789dd508f13e1831b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aba1b20c46ef560b3fab5ad99ff792bf7" id="r_aba1b20c46ef560b3fab5ad99ff792bf7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#aba1b20c46ef560b3fab5ad99ff792bf7">times_measured</a></td></tr>
+<tr class="separator:aba1b20c46ef560b3fab5ad99ff792bf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a57caa41d8b7835314a0b934d45fd04b9" id="r_a57caa41d8b7835314a0b934d45fd04b9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a57caa41d8b7835314a0b934d45fd04b9">Nktimes_measured</a></td></tr>
+<tr class="separator:a57caa41d8b7835314a0b934d45fd04b9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af832dc5df9b75b5ce68103a6aa7b1221" id="r_af832dc5df9b75b5ce68103a6aa7b1221"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#af832dc5df9b75b5ce68103a6aa7b1221">CF</a></td></tr>
+<tr class="separator:af832dc5df9b75b5ce68103a6aa7b1221"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a245600074d0445398be35d1064b0e6ba" id="r_a245600074d0445398be35d1064b0e6ba"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsOBDM.html#a245600074d0445398be35d1064b0e6ba">CFN</a></td></tr>
+<tr class="separator:a245600074d0445398be35d1064b0e6ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock">
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00085">85</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+</div><h2 class="groupheader">Documentación de campos</h2>
+<a id="af832dc5df9b75b5ce68103a6aa7b1221" name="af832dc5df9b75b5ce68103a6aa7b1221"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af832dc5df9b75b5ce68103a6aa7b1221">&#9670;&#160;</a></span>CF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE sOBDM::CF</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00099">99</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a245600074d0445398be35d1064b0e6ba" name="a245600074d0445398be35d1064b0e6ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a245600074d0445398be35d1064b0e6ba">&#9670;&#160;</a></span>CFN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sOBDM::CFN</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00100">100</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="ac16e2d079ffb91e0282c2c1b0cf792e1" name="ac16e2d079ffb91e0282c2c1b0cf792e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac16e2d079ffb91e0282c2c1b0cf792e1">&#9670;&#160;</a></span>f</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* sOBDM::f</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00090">90</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a1696403710f571e4be7d46636e5ba562" name="a1696403710f571e4be7d46636e5ba562"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1696403710f571e4be7d46636e5ba562">&#9670;&#160;</a></span>k</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* sOBDM::k</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00095">95</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a7458562d53445fbb56c4035c80f393e8" name="a7458562d53445fbb56c4035c80f393e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7458562d53445fbb56c4035c80f393e8">&#9670;&#160;</a></span>kmax</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE sOBDM::kmax</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00094">94</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="adfdeb3566b92d8b952bd1ae2629180f6" name="adfdeb3566b92d8b952bd1ae2629180f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfdeb3566b92d8b952bd1ae2629180f6">&#9670;&#160;</a></span>kmin</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE sOBDM::kmin</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00093">93</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="ab0df9d30b635f6c0b3d1a7ae31188a5f" name="ab0df9d30b635f6c0b3d1a7ae31188a5f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0df9d30b635f6c0b3d1a7ae31188a5f">&#9670;&#160;</a></span>max</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE sOBDM::max</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00089">89</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a7b32219a0c6f4c306255912cf9c160fc" name="a7b32219a0c6f4c306255912cf9c160fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b32219a0c6f4c306255912cf9c160fc">&#9670;&#160;</a></span>min</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE sOBDM::min</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00088">88</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a0946e83bbeb9afebd727db73b51e8640" name="a0946e83bbeb9afebd727db73b51e8640"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0946e83bbeb9afebd727db73b51e8640">&#9670;&#160;</a></span>N</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* sOBDM::N</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00091">91</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a844794eca2e7326789dd508f13e1831b" name="a844794eca2e7326789dd508f13e1831b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a844794eca2e7326789dd508f13e1831b">&#9670;&#160;</a></span>Nk</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE* sOBDM::Nk</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00096">96</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a9d2fef4750130c90f25296c74300ae02" name="a9d2fef4750130c90f25296c74300ae02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d2fef4750130c90f25296c74300ae02">&#9670;&#160;</a></span>Nksize</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sOBDM::Nksize</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00092">92</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a57caa41d8b7835314a0b934d45fd04b9" name="a57caa41d8b7835314a0b934d45fd04b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57caa41d8b7835314a0b934d45fd04b9">&#9670;&#160;</a></span>Nktimes_measured</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sOBDM::Nktimes_measured</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00098">98</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a799d13ceed77d273b82caa9301ca25ad" name="a799d13ceed77d273b82caa9301ca25ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a799d13ceed77d273b82caa9301ca25ad">&#9670;&#160;</a></span>size</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sOBDM::size</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00086">86</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="a72ca955931289b12ef9150c378ea9ef6" name="a72ca955931289b12ef9150c378ea9ef6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72ca955931289b12ef9150c378ea9ef6">&#9670;&#160;</a></span>step</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE sOBDM::step</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00087">87</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<a id="aba1b20c46ef560b3fab5ad99ff792bf7" name="aba1b20c46ef560b3fab5ad99ff792bf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba1b20c46ef560b3fab5ad99ff792bf7">&#9670;&#160;</a></span>times_measured</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sOBDM::times_measured</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="quantities_8h_source.html#l00097">97</a> del archivo <a class="el" href="quantities_8h_source.html">quantities.h</a>.</p>
+
+</div>
+</div>
+<hr/>La documentación de esta estructura está generada del siguiente archivo:<ul>
+<li><a class="el" href="quantities_8h_source.html">quantities.h</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="structsOBDM.html">sOBDM</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,1401 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia del archivo pimc.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('pimc_8h.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#nested-classes">Estructuras de datos</a> &#124;
+<a href="#var-members">Variables</a>  </div>
+  <div class="headertitle"><div class="title">Referencia del archivo pimc.h</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> bosónico (Prokof'ev-Svistunov).  
+<a href="#details">Más...</a></p>
+<div class="textblock"><code>#include &lt;stdio.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="main_8h_source.html">main.h</a>&quot;</code><br />
+</div>
+<p><a href="pimc_8h_source.html">Ir al código fuente de este archivo.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Estructuras de datos</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structWorm.html">Worm</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Coordenadas e índices de los extremos del gusano (<em>Ira</em> y <em>Masha</em>), compartida con <code><a class="el" href="pigs_8c_source.html">pigs.c</a></code>.  <a href="structWorm.html#details">Más...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+defines</h2></td></tr>
+<tr><td colspan="2"><div class="groupHeader">Macros de compilación condicional e invariantes físicas</div></td></tr>
+<tr><td colspan="2"><div class="groupText"><p>Controlan desde <code>Makefile</code> (sin editar cabeceras) si se compila el muestreo exacto en modos normales armónicos y/o el algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> bosónico. </p>
+</div></td></tr>
+<tr class="memitem:a39c4b4fc9f51280646cd48a53da83009" id="r_a39c4b4fc9f51280646cd48a53da83009"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a39c4b4fc9f51280646cd48a53da83009">PIMC_HARMONIC_NORMAL_MODES</a></td></tr>
+<tr class="memdesc:a39c4b4fc9f51280646cd48a53da83009"><td class="mdescLeft">&#160;</td><td class="mdescRight">Activa el muestreo exacto (aceptación 100%) en modos normales de Fourier para partículas no interactuantes en trampa armónica pura.  <br /></td></tr>
+<tr class="separator:a39c4b4fc9f51280646cd48a53da83009"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b77a2d47bff14dc0a5c844224cc2066" id="r_a3b77a2d47bff14dc0a5c844224cc2066"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a3b77a2d47bff14dc0a5c844224cc2066">WORM_ALGORITHM</a></td></tr>
+<tr class="memdesc:a3b77a2d47bff14dc0a5c844224cc2066"><td class="mdescLeft">&#160;</td><td class="mdescRight">Activa el algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (Prokof'ev-Svistunov) para estadística de Bose-Einstein (1D/2D/3D).  <br /></td></tr>
+<tr class="separator:a3b77a2d47bff14dc0a5c844224cc2066"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Funciones</h2></td></tr>
+<tr><td colspan="2"><div class="groupHeader">Hooks mínimos de integración con el motor base (main.c, rw.c, quantities.c)</div></td></tr>
+<tr><td colspan="2"><div class="groupText"><p>Permiten invocar toda la lógica PIMC/Worm desde el programa principal sin incluir directivas <code>#ifdef WORM_ALGORITHM</code> ni <code>#ifdef PIMC_HARMONIC_NORMAL_MODES</code> fuera de <code><a class="el" href="pimc_8c.html" title="Implementación autocontenida del motor PIMC, muestreo exacto en modos normales armónicos,...">pimc.c</a></code>. </p>
+</div></td></tr>
+<tr class="memitem:a2e7795d3e4bf2ad895edc03b666c08d1" id="r_a2e7795d3e4bf2ad895edc03b666c08d1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a2e7795d3e4bf2ad895edc03b666c08d1">PIMCLoadParameter</a> (const char *key, FILE *in)</td></tr>
+<tr class="memdesc:a2e7795d3e4bf2ad895edc03b666c08d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lee desde <code>MC.cfg</code> los parámetros específicos de PIMC y del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.  <br /></td></tr>
+<tr class="separator:a2e7795d3e4bf2ad895edc03b666c08d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae1c64ba3e5ebfaf4942321abd04017d9" id="r_ae1c64ba3e5ebfaf4942321abd04017d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ae1c64ba3e5ebfaf4942321abd04017d9">PIMCPrintConfig</a> (void)</td></tr>
+<tr class="memdesc:ae1c64ba3e5ebfaf4942321abd04017d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Imprime en <code>MC.log</code> el esquema de actualización PIMC activo (modos normales o Metropolis).  <br /></td></tr>
+<tr class="separator:ae1c64ba3e5ebfaf4942321abd04017d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb05263071a6c44752515068f81c69ca" id="r_afb05263071a6c44752515068f81c69ca"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#afb05263071a6c44752515068f81c69ca">PIMCInitRun</a> (void)</td></tr>
+<tr class="memdesc:afb05263071a6c44752515068f81c69ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inicializa ficheros de salida por bloque (<code>outworm_*_blocks.dat</code>) y estado de ejecución PIMC/Worm.  <br /></td></tr>
+<tr class="separator:afb05263071a6c44752515068f81c69ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6041e45500f526458682aac0212a78e6" id="r_a6041e45500f526458682aac0212a78e6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a6041e45500f526458682aac0212a78e6">PIMCStartBlock</a> (void)</td></tr>
+<tr class="memdesc:a6041e45500f526458682aac0212a78e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reinicia los acumuladores por bloque al comienzo de cada bloque Monte Carlo.  <br /></td></tr>
+<tr class="separator:a6041e45500f526458682aac0212a78e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a121c99282f7249e1829c20b19aef1672" id="r_a121c99282f7249e1829c20b19aef1672"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a121c99282f7249e1829c20b19aef1672">PIMCStep</a> (void)</td></tr>
+<tr class="memdesc:a121c99282f7249e1829c20b19aef1672"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta un paso completo de evolución PIMC (modos normales / Metropolis + subpasos <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>).  <br /></td></tr>
+<tr class="separator:a121c99282f7249e1829c20b19aef1672"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5bda259a6be01d98a7d95d73fc466421" id="r_a5bda259a6be01d98a7d95d73fc466421"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a5bda259a6be01d98a7d95d73fc466421">PIMCMeasureStep</a> (int block, int iter)</td></tr>
+<tr class="memdesc:a5bda259a6be01d98a7d95d73fc466421"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gestiona las medidas de una iteración PIMC separando Sector Z (canónico) y Sector G (OBDM).  <br /></td></tr>
+<tr class="separator:a5bda259a6be01d98a7d95d73fc466421"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a28edf4715a78a7b28d0495fdfe71ae0a" id="r_a28edf4715a78a7b28d0495fdfe71ae0a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a28edf4715a78a7b28d0495fdfe71ae0a">PIMCMeasureCanonical</a> (int iter)</td></tr>
+<tr class="memdesc:a28edf4715a78a7b28d0495fdfe71ae0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta las medidas canónicas en Sector Z invocadas desde <code><a class="el" href="main_8c.html#aefa4e869c1b89be3255f7a95b8c8b140" title="Mide y acumula energías y distribuciones en el paso de producción actual.">Measure()</a></code> en <code><a class="el" href="main_8c.html" title="Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y hooks mínimos hacia PIMC/Worm).">main.c</a></code>.  <br /></td></tr>
+<tr class="separator:a28edf4715a78a7b28d0495fdfe71ae0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab21125793d3bc72b6112aa3cd4ca7550" id="r_ab21125793d3bc72b6112aa3cd4ca7550"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ab21125793d3bc72b6112aa3cd4ca7550">PIMCUseWormBlockOutput</a> (void)</td></tr>
+<tr class="memdesc:ab21125793d3bc72b6112aa3cd4ca7550"><td class="mdescLeft">&#160;</td><td class="mdescRight">Indica si el volcado de bloques PIMC se gestiona desde <code><a class="el" href="pimc_8h.html#a8c75fbede40698b45a073c8ec3610307" title="Consolida y vuelca a disco las estadísticas del bloque finalizado (block &gt;= 0).">PIMCEndBlock()</a></code>.  <br /></td></tr>
+<tr class="separator:ab21125793d3bc72b6112aa3cd4ca7550"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c75fbede40698b45a073c8ec3610307" id="r_a8c75fbede40698b45a073c8ec3610307"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a8c75fbede40698b45a073c8ec3610307">PIMCEndBlock</a> (int block)</td></tr>
+<tr class="memdesc:a8c75fbede40698b45a073c8ec3610307"><td class="mdescLeft">&#160;</td><td class="mdescRight">Consolida y vuelca a disco las estadísticas del bloque finalizado (<code>block &gt;= 0</code>).  <br /></td></tr>
+<tr class="separator:a8c75fbede40698b45a073c8ec3610307"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae8af76c9e08d7d549c9b30e2d16b8e96" id="r_ae8af76c9e08d7d549c9b30e2d16b8e96"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ae8af76c9e08d7d549c9b30e2d16b8e96">PIMCEndBlockDiagnostic</a> (void)</td></tr>
+<tr class="memdesc:ae8af76c9e08d7d549c9b30e2d16b8e96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Imprime al final de cada bloque la línea de diagnóstico del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code><a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> F4</code>).  <br /></td></tr>
+<tr class="separator:ae8af76c9e08d7d549c9b30e2d16b8e96"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a71017231273dd624bf019efdf61e508b" id="r_a71017231273dd624bf019efdf61e508b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a71017231273dd624bf019efdf61e508b">PIMCFinalizeRun</a> (void)</td></tr>
+<tr class="memdesc:a71017231273dd624bf019efdf61e508b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cierra ficheros PIMC/Worm, guarda los histogramas finales y libera memoria temporal de bloques.  <br /></td></tr>
+<tr class="separator:a71017231273dd624bf019efdf61e508b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">Estimador unificado en Sector Z y salida de energía PIMC</div></td></tr>
+<tr class="memitem:a8afa020f3bb4dc3ae923b7092a007cf6" id="r_a8afa020f3bb4dc3ae923b7092a007cf6"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a8afa020f3bb4dc3ae923b7092a007cf6">MeasurePIMCSectorZ</a> (DOUBLE *Epot_out, DOUBLE *Ekin_out, DOUBLE *Eff_out, DOUBLE *Edamping_out, DOUBLE *Eint_out, DOUBLE *Eext_out, int do_rad, int do_worm_perm, int do_worm_sf)</td></tr>
+<tr class="memdesc:a8afa020f3bb4dc3ae923b7092a007cf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales.  <br /></td></tr>
+<tr class="separator:a8afa020f3bb4dc3ae923b7092a007cf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acec6970553d4d7f21d8de96a14dd58eb" id="r_acec6970553d4d7f21d8de96a14dd58eb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#acec6970553d4d7f21d8de96a14dd58eb">SaveEnergyPIMC</a> (DOUBLE E_val, DOUBLE Epot_val, DOUBLE Ekin_val, DOUBLE Ekin_prim_val)</td></tr>
+<tr class="memdesc:acec6970553d4d7f21d8de96a14dd58eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Añade una muestra de energía (<code>Etot Epot Ekin Ekin_prim</code>) al fichero <code>file_energy</code> (<code>oute.dat</code>).  <br /></td></tr>
+<tr class="separator:acec6970553d4d7f21d8de96a14dd58eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af6f7b68783f274a47c8119e7db50ee7e" id="r_af6f7b68783f274a47c8119e7db50ee7e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#af6f7b68783f274a47c8119e7db50ee7e">FlushEnergyPIMC</a> (void)</td></tr>
+<tr class="memdesc:af6f7b68783f274a47c8119e7db50ee7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Vacía el búfer de escritura de <code>oute.dat</code> hacia disco.  <br /></td></tr>
+<tr class="separator:af6f7b68783f274a47c8119e7db50ee7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8980d41bdae8643f17e1339b2a31ecf6" id="r_a8980d41bdae8643f17e1339b2a31ecf6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a8980d41bdae8643f17e1339b2a31ecf6">CloseEnergyPIMC</a> (void)</td></tr>
+<tr class="memdesc:a8980d41bdae8643f17e1339b2a31ecf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cierra de forma segura el descriptor de fichero de <code>oute.dat</code>.  <br /></td></tr>
+<tr class="separator:a8980d41bdae8643f17e1339b2a31ecf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">Movimientos PIMC (una componente)</div></td></tr>
+<tr class="memitem:a0063856d01eb2aa05c3f6a14b9baccc4" id="r_a0063856d01eb2aa05c3f6a14b9baccc4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a0063856d01eb2aa05c3f6a14b9baccc4">PIMCMoveOneByOne</a> (int w)</td></tr>
+<tr class="memdesc:a0063856d01eb2aa05c3f6a14b9baccc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta un barrido Metropolis de todas las partículas en una única rodaja temporal.  <br /></td></tr>
+<tr class="separator:a0063856d01eb2aa05c3f6a14b9baccc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a20f65e81dc8ca0ddb88da5718d67b00f" id="r_a20f65e81dc8ca0ddb88da5718d67b00f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a20f65e81dc8ca0ddb88da5718d67b00f">PIMCMoveOneByOneSweep</a> (void)</td></tr>
+<tr class="memdesc:a20f65e81dc8ca0ddb88da5718d67b00f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta un barrido Metropolis paralelo (OpenMP) libre de carreras sobre todas las rodajas.  <br /></td></tr>
+<tr class="separator:a20f65e81dc8ca0ddb88da5718d67b00f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af569e3b31f66fe66b872747280cbbc00" id="r_af569e3b31f66fe66b872747280cbbc00"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#af569e3b31f66fe66b872747280cbbc00">PIMCPseudopotentialMoveOneByOne</a> (int w)</td></tr>
+<tr class="memdesc:af569e3b31f66fe66b872747280cbbc00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta un movimiento Metropolis PIMC/PIGS 1D con propagador de pseudopotencial delta.  <br /></td></tr>
+<tr class="separator:af569e3b31f66fe66b872747280cbbc00"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac063d90d04e6c6894b4ef5846668a099" id="r_ac063d90d04e6c6894b4ef5846668a099"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ac063d90d04e6c6894b4ef5846668a099">PIMCMoveHarmonicNormalModes</a> (void)</td></tr>
+<tr class="memdesc:ac063d90d04e6c6894b4ef5846668a099"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remuestrea de forma exacta (aceptación 100%) todos los anillos cerrados en trampa armónica mediante transformación directa a modos normales de Fourier.  <br /></td></tr>
+<tr class="separator:ac063d90d04e6c6894b4ef5846668a099"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr><td colspan="2"><div class="groupHeader">Gestión de memoria, dinámica y observables del algoritmo Worm</div></td></tr>
+<tr class="memitem:a8b5032167f85547e34d388d9a9d89407" id="r_a8b5032167f85547e34d388d9a9d89407"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a8b5032167f85547e34d388d9a9d89407">InitWorm</a> (void)</td></tr>
+<tr class="memdesc:a8b5032167f85547e34d388d9a9d89407"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inicializa bajo demanda los enlaces (<code>worm_next</code>/<code>worm_prev</code>), variables de entorno (<code>WORM_DISABLE_SWAP</code>, <code>WORM_SAVE_SNAPSHOTS</code>) e histogramas del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.  <br /></td></tr>
+<tr class="separator:a8b5032167f85547e34d388d9a9d89407"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:accfd708c5f0c67ccc20b8e12e064b93a" id="r_accfd708c5f0c67ccc20b8e12e064b93a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#accfd708c5f0c67ccc20b8e12e064b93a">FreeWorm</a> (void)</td></tr>
+<tr class="memdesc:accfd708c5f0c67ccc20b8e12e064b93a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Libera toda la memoria dinámica y cierra ficheros pendientes del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.  <br /></td></tr>
+<tr class="separator:accfd708c5f0c67ccc20b8e12e064b93a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a3fc55fe2dccd894a4631d72ecdbf46" id="r_a3a3fc55fe2dccd894a4631d72ecdbf46"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a3a3fc55fe2dccd894a4631d72ecdbf46">PIMCMoveOpenWormChain</a> (void)</td></tr>
+<tr class="memdesc:a3a3fc55fe2dccd894a4631d72ecdbf46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta actualizaciones Metropolis bead a bead únicamente sobre la cadena abierta en Sector G.  <br /></td></tr>
+<tr class="separator:a3a3fc55fe2dccd894a4631d72ecdbf46"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae405f17e07a4f7bdab996fe39ed79f7b" id="r_ae405f17e07a4f7bdab996fe39ed79f7b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ae405f17e07a4f7bdab996fe39ed79f7b">PIMCWormMoves</a> (void)</td></tr>
+<tr class="memdesc:ae405f17e07a4f7bdab996fe39ed79f7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ejecuta 5 subiteraciones <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code>Open</code>/<code>Close</code>/<code>Advance</code>/<code>Recede</code>/<code>Swap</code>/<code>IraSpatialMove</code>).  <br /></td></tr>
+<tr class="separator:ae405f17e07a4f7bdab996fe39ed79f7b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a03fefafe5ee26e5f92441d90ff8948c1" id="r_a03fefafe5ee26e5f92441d90ff8948c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a03fefafe5ee26e5f92441d90ff8948c1">WormDiagnostic</a> (void)</td></tr>
+<tr class="memdesc:a03fefafe5ee26e5f92441d90ff8948c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Imprime el resumen diagnóstico por bloque del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (fracción G, tasas y \(\rho_s/\rho\)).  <br /></td></tr>
+<tr class="separator:a03fefafe5ee26e5f92441d90ff8948c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a235f55099e609ba20e88d7b17d52ad69" id="r_a235f55099e609ba20e88d7b17d52ad69"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a235f55099e609ba20e88d7b17d52ad69">SaveWormGapHistogram</a> (const char *filename)</td></tr>
+<tr class="memdesc:a235f55099e609ba20e88d7b17d52ad69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guarda en disco el histograma de separaciones temporales <em>gap</em> entre Ira y Masha.  <br /></td></tr>
+<tr class="separator:a235f55099e609ba20e88d7b17d52ad69"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acd78024b4024603f469d8fcb7ceca76e" id="r_acd78024b4024603f469d8fcb7ceca76e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#acd78024b4024603f469d8fcb7ceca76e">MeasureWormPermutations</a> (void)</td></tr>
+<tr class="memdesc:acd78024b4024603f469d8fcb7ceca76e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recorre los ciclos de permutación cerrados en Sector Z y acumula el histograma de longitudes <code>1..N</code>.  <br /></td></tr>
+<tr class="separator:acd78024b4024603f469d8fcb7ceca76e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a71dd68161219e7969a6462a3d45e6ce1" id="r_a71dd68161219e7969a6462a3d45e6ce1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a71dd68161219e7969a6462a3d45e6ce1">SaveWormPermutations</a> (const char *filename)</td></tr>
+<tr class="memdesc:a71dd68161219e7969a6462a3d45e6ce1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guarda la distribución normalizada de longitudes de ciclo de permutación bosónica.  <br /></td></tr>
+<tr class="separator:a71dd68161219e7969a6462a3d45e6ce1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a86d58e136c799eafde869b31e6b72296" id="r_a86d58e136c799eafde869b31e6b72296"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a86d58e136c799eafde869b31e6b72296">MeasureWormOBDM</a> (void)</td></tr>
+<tr class="memdesc:a86d58e136c799eafde869b31e6b72296"><td class="mdescLeft">&#160;</td><td class="mdescRight">Muestrea en Sector G la matriz densidad de un cuerpo \(\rho_1(r, r&#39;)\), la distribución de distancia \(p(s)\) y la distribución de momentos \(n(k)\).  <br /></td></tr>
+<tr class="separator:a86d58e136c799eafde869b31e6b72296"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4a0e1d9fc48929f6377750b896cf56a" id="r_ab4a0e1d9fc48929f6377750b896cf56a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ab4a0e1d9fc48929f6377750b896cf56a">MeasureWormDensityZ1D</a> (void)</td></tr>
+<tr class="memdesc:ab4a0e1d9fc48929f6377750b896cf56a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acumula en Sector Z la densidad espacial marginal 1D \(n_Z(x)\) sobre la misma malla que la OBDM.  <br /></td></tr>
+<tr class="separator:ab4a0e1d9fc48929f6377750b896cf56a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11c12d85c7b1fc012fad0361d4df2292" id="r_a11c12d85c7b1fc012fad0361d4df2292"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a11c12d85c7b1fc012fad0361d4df2292">FlushWormOBDMBlock</a> (void)</td></tr>
+<tr class="memdesc:a11c12d85c7b1fc012fad0361d4df2292"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cierra el bloque actual de OBDM, \(p(s)\), \(n_Z(x)\) y \(n(k)\), actualizando sus errores ponderados de Welford y reiniciando los acumuladores del bloque.  <br /></td></tr>
+<tr class="separator:a11c12d85c7b1fc012fad0361d4df2292"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1776580e0a255198fa8cc82711be1c6c" id="r_a1776580e0a255198fa8cc82711be1c6c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a1776580e0a255198fa8cc82711be1c6c">SaveWormOBDM</a> (const char *filename)</td></tr>
+<tr class="memdesc:a1776580e0a255198fa8cc82711be1c6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Vuelca a disco la OBDM 2D (<code>filename</code>) y los ficheros auxiliares <code>outworm_obdm_*.dat</code> y <code>outworm_nk.dat</code>.  <br /></td></tr>
+<tr class="separator:a1776580e0a255198fa8cc82711be1c6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af12e241cd907cf90f10b5a5706e92300" id="r_af12e241cd907cf90f10b5a5706e92300"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#af12e241cd907cf90f10b5a5706e92300">MeasureWormSuperfluid</a> (void)</td></tr>
+<tr class="memdesc:af12e241cd907cf90f10b5a5706e92300"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mide en sector Z el área encerrada por las trayectorias (trampa) o el winding number (PBC) para el estimador de fracción superfluida.  <br /></td></tr>
+<tr class="separator:af12e241cd907cf90f10b5a5706e92300"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a843490e413c462dd9b36551e35c4b7ca" id="r_a843490e413c462dd9b36551e35c4b7ca"><td class="memItemLeft" align="right" valign="top">DOUBLE&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a843490e413c462dd9b36551e35c4b7ca">ComputeWormSuperfluidFraction</a> (long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum)</td></tr>
+<tr class="memdesc:a843490e413c462dd9b36551e35c4b7ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evalúa la fracción superfluida \(\rho_s / \rho\) a partir de acumuladores de área o winding.  <br /></td></tr>
+<tr class="separator:a843490e413c462dd9b36551e35c4b7ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab41bdfeb7556761b018b27f25a3a02a7" id="r_ab41bdfeb7556761b018b27f25a3a02a7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#ab41bdfeb7556761b018b27f25a3a02a7">AccumulateWormSuperfluidBlock</a> (long long block_samples, DOUBLE rho_s_block)</td></tr>
+<tr class="memdesc:ab41bdfeb7556761b018b27f25a3a02a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Incorpora la estimación de un bloque a la media y varianza ponderadas de \(\rho_s / \rho\) (Welford).  <br /></td></tr>
+<tr class="separator:ab41bdfeb7556761b018b27f25a3a02a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a78ec8b6f16f93ffcaf4d29e642228072" id="r_a78ec8b6f16f93ffcaf4d29e642228072"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a78ec8b6f16f93ffcaf4d29e642228072">SaveWormSuperfluid</a> (const char *filename)</td></tr>
+<tr class="memdesc:a78ec8b6f16f93ffcaf4d29e642228072"><td class="mdescLeft">&#160;</td><td class="mdescRight">Guarda el resumen final de fracción superfluida (estimador global y media/error por bloques).  <br /></td></tr>
+<tr class="separator:a78ec8b6f16f93ffcaf4d29e642228072"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a307d9da5edecc74b7af89807b2ac7ac1" id="r_a307d9da5edecc74b7af89807b2ac7ac1"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structWorm.html">Worm</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pimc_8h.html#a307d9da5edecc74b7af89807b2ac7ac1">worm</a></td></tr>
+<tr class="memdesc:a307d9da5edecc74b7af89807b2ac7ac1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Instancia global (definida en <code><a class="el" href="pigs_8c_source.html">pigs.c</a></code>) con la posición e índices actuales de Ira y Masha.  <br /></td></tr>
+<tr class="separator:a307d9da5edecc74b7af89807b2ac7ac1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Interfaz pública autocontenida del motor PIMC, muestreo en modos normales armónicos y algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> bosónico (Prokof'ev-Svistunov). </p>
+<p>Este fichero centraliza:</p><ul>
+<li>Las macros de compilación condicional (<code>WORM_ALGORITHM</code>, <code>PIMC_HARMONIC_NORMAL_MODES</code>) y sus comprobaciones de invariantes físicas en tiempo de compilación.</li>
+<li>Los <em>hooks</em> mínimos de integración con el código base (<code><a class="el" href="main_8c.html" title="Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y hooks mínimos hacia PIMC/Worm).">main.c</a></code>, <code><a class="el" href="rw_8c.html" title="Lectura de parámetros (MC.cfg), carga de coordenadas y escritura con búfer en disco.">rw.c</a></code>, <code><a class="el" href="quantities_8c.html" title="Cálculo de energías y observables físicos en VMC, DMC y MC clásico (con hook PIMC hacia pimc....">quantities.c</a></code>).</li>
+<li>Los movimientos PIMC/Worm, el estimador unificado en Sector Z y los observables <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (permutaciones, matriz densidad de un cuerpo OBDM, distribución de momentos \(n(k)\) y fracción superfluida \(\rho_s/\rho\)).</li>
+</ul>
+<dl class="section note"><dt>Nota</dt><dd>Unidades reducidas del motor: \(\hbar = m = k_B = 1\), temperatura inversa \(\beta = 1/T\) y paso en tiempo imaginario \(\tau = \beta / M = 1/(T \cdot \text{Nwalkers})\). </dd></dl>
+
+<p class="definition">Definición en el archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+</div><h2 class="groupheader">Documentación de «define»</h2>
+<a id="a39c4b4fc9f51280646cd48a53da83009" name="a39c4b4fc9f51280646cd48a53da83009"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39c4b4fc9f51280646cd48a53da83009">&#9670;&#160;</a></span>PIMC_HARMONIC_NORMAL_MODES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define PIMC_HARMONIC_NORMAL_MODES</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Activa el muestreo exacto (aceptación 100%) en modos normales de Fourier para partículas no interactuantes en trampa armónica pura. </p>
+<p>Definir <code>NO_PIMC_HARMONIC_NORMAL_MODES</code> al compilar (o <code>NORMAL_MODES=0</code> en <code>Makefile</code>) para desactivarlo y usar barridos Metropolis bead a bead (<code>PIMCMoveOneByOneSweep</code>). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00042">42</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<a id="a3b77a2d47bff14dc0a5c844224cc2066" name="a3b77a2d47bff14dc0a5c844224cc2066"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b77a2d47bff14dc0a5c844224cc2066">&#9670;&#160;</a></span>WORM_ALGORITHM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WORM_ALGORITHM</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Activa el algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (Prokof'ev-Svistunov) para estadística de Bose-Einstein (1D/2D/3D). </p>
+<p>Requiere <code>INTERACTION_ABSENT</code> y condiciones de contorno abiertas (<code>BC_ABSENT</code>) o periódicas ortogonales. Definir <code>NO_WORM_ALGORITHM</code> (o <code>WORM=0</code> en <code>Makefile</code>) para desactivarlo. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8h_source.html#l00057">57</a> del archivo <a class="el" href="pimc_8h_source.html">pimc.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de funciones</h2>
+<a id="ab41bdfeb7556761b018b27f25a3a02a7" name="ab41bdfeb7556761b018b27f25a3a02a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab41bdfeb7556761b018b27f25a3a02a7">&#9670;&#160;</a></span>AccumulateWormSuperfluidBlock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AccumulateWormSuperfluidBlock </td>
+          <td>(</td>
+          <td class="paramtype">long long&#160;</td>
+          <td class="paramname"><em>block_samples</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>rho_s_block</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Incorpora la estimación de un bloque a la media y varianza ponderadas de \(\rho_s / \rho\) (Welford). </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">block_samples</td><td>Número de muestras en Sector Z dentro del bloque (peso del bloque). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">rho_s_block</td><td>Valor de \(\rho_s / \rho\) evaluado sobre el bloque. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02858">2858</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a8980d41bdae8643f17e1339b2a31ecf6" name="a8980d41bdae8643f17e1339b2a31ecf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8980d41bdae8643f17e1339b2a31ecf6">&#9670;&#160;</a></span>CloseEnergyPIMC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CloseEnergyPIMC </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Cierra de forma segura el descriptor de fichero de <code>oute.dat</code>. </p>
+<p>Cierra de forma segura el descriptor de fichero de <code>oute.dat</code>. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02982">2982</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a843490e413c462dd9b36551e35c4b7ca" name="a843490e413c462dd9b36551e35c4b7ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a843490e413c462dd9b36551e35c4b7ca">&#9670;&#160;</a></span>ComputeWormSuperfluidFraction()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE ComputeWormSuperfluidFraction </td>
+          <td>(</td>
+          <td class="paramtype">long long&#160;</td>
+          <td class="paramname"><em>samples</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>A_sum</em>[3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>A2_sum</em>[3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const DOUBLE&#160;</td>
+          <td class="paramname"><em>Icl_sum</em>[3], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>W2_sum</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Evalúa la fracción superfluida \(\rho_s / \rho\) a partir de acumuladores de área o winding. </p>
+<p>En condiciones abiertas (<code>BC_ABSENT</code>) aplica el estimador de área de Sindzingre-Klein-Ceperley \(\rho_s/\rho = 4 T \langle A^2 \rangle / \langle I_{\mathrm{cl}} \rangle\) (en 2D sobre el eje Z; en 3D promediado en X, Y, Z). En PBC aplica \(\rho_s/\rho = T \langle W^2 \rangle / (D N)\).</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">samples</td><td>Número de muestras acumuladas en sector Z. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">A_sum</td><td>Suma de las 3 componentes del área \(\mathbf{A}\) (diagnóstico de simetría). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">A2_sum</td><td>Suma de los cuadrados \(A_x^2, A_y^2, A_z^2\). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">Icl_sum</td><td>Suma de los momentos de inercia clásicos \(I_{\mathrm{cl},x}, I_{\mathrm{cl},y}, I_{\mathrm{cl},z}\). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">W2_sum</td><td>Suma del winding number al cuadrado \(W^2\) (usado en PBC). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>Fracción superfluida estimada \(\rho_s / \rho\) (0 si no hay muestras válidas o en 1D abierto). </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02729">2729</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="af6f7b68783f274a47c8119e7db50ee7e" name="af6f7b68783f274a47c8119e7db50ee7e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6f7b68783f274a47c8119e7db50ee7e">&#9670;&#160;</a></span>FlushEnergyPIMC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FlushEnergyPIMC </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Vacía el búfer de escritura de <code>oute.dat</code> hacia disco. </p>
+<p>Vacía el búfer de escritura de <code>oute.dat</code> hacia disco. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02975">2975</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a11c12d85c7b1fc012fad0361d4df2292" name="a11c12d85c7b1fc012fad0361d4df2292"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11c12d85c7b1fc012fad0361d4df2292">&#9670;&#160;</a></span>FlushWormOBDMBlock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FlushWormOBDMBlock </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Cierra el bloque actual de OBDM, \(p(s)\), \(n_Z(x)\) y \(n(k)\), actualizando sus errores ponderados de Welford y reiniciando los acumuladores del bloque. </p>
+<p>Cierra el bloque actual de OBDM, \(p(s)\), \(n_Z(x)\) y \(n(k)\), actualizando sus errores ponderados de Welford y reiniciando los acumuladores del bloque. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02430">2430</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="accfd708c5f0c67ccc20b8e12e064b93a" name="accfd708c5f0c67ccc20b8e12e064b93a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#accfd708c5f0c67ccc20b8e12e064b93a">&#9670;&#160;</a></span>FreeWorm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FreeWorm </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Libera toda la memoria dinámica y cierra ficheros pendientes del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>. </p>
+<p>Libera toda la memoria dinámica y cierra ficheros pendientes del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l01218">1218</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a8b5032167f85547e34d388d9a9d89407" name="a8b5032167f85547e34d388d9a9d89407"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b5032167f85547e34d388d9a9d89407">&#9670;&#160;</a></span>InitWorm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void InitWorm </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Inicializa bajo demanda los enlaces (<code>worm_next</code>/<code>worm_prev</code>), variables de entorno (<code>WORM_DISABLE_SWAP</code>, <code>WORM_SAVE_SNAPSHOTS</code>) e histogramas del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>. </p>
+<p>Inicializa bajo demanda los enlaces (<code>worm_next</code>/<code>worm_prev</code>), variables de entorno (<code>WORM_DISABLE_SWAP</code>, <code>WORM_SAVE_SNAPSHOTS</code>) e histogramas del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.</p>
+<p>Se llama automáticamente en el primer paso PIMC. Lee <code>WORM_DISABLE_SWAP</code> y <code>WORM_SAVE_SNAPSHOTS</code>, arranca con todas las partículas en ciclos cerrados individuales (<code>worm_next[w][i] = i</code>) y reserva las mallas de gap, ciclos, OBDM y superfluidez. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l01378">1378</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a8afa020f3bb4dc3ae923b7092a007cf6" name="a8afa020f3bb4dc3ae923b7092a007cf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8afa020f3bb4dc3ae923b7092a007cf6">&#9670;&#160;</a></span>MeasurePIMCSectorZ()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">DOUBLE MeasurePIMCSectorZ </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Epot_out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Ekin_out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eff_out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Edamping_out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eint_out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>Eext_out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>do_rad</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>do_worm_perm</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>do_worm_sf</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Medida unificada en sector Z para PIMC en una única pasada sobre todas las rodajas temporales. </p>
+<p>Calcula energía potencial, energía cinética primitiva (Feynman-Barker) y virial armónica, y opcionalmente acumula densidad radial (<code>RD</code>/<code>RDz</code>/<code>RD_MATRIX</code>), histograma de ciclos de permutación y estimador de superfluidez (área en trampa o winding number en PBC).</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">Epot_out</td><td>Energía potencial total por partícula (<code>*Eext_out + *Eint_out</code>). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Ekin_out</td><td>Energía cinética por partícula (virial en trampa armónica pura; primitiva en otro caso). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Eff_out</td><td>Energía efectiva (siempre 0 en PIMC). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Edamping_out</td><td>Energía de amortiguamiento (siempre 0 en PIMC). </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Eint_out</td><td>Energía de interacción entre pares por partícula. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">Eext_out</td><td>Energía de potencial externo por partícula. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">do_rad</td><td>Distinto de 0 para acumular <code>RD</code>, <code>RDz</code>, <code>RD_MATRIX</code> y <code>R2</code> en la misma pasada. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">do_worm_perm</td><td>Distinto de 0 para acumular la estadística de ciclos de permutación <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">do_worm_sf</td><td>Distinto de 0 para acumular el estimador de fracción superfluida <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>Energía total por partícula (<code>*Epot_out + *Ekin_out</code>). </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03126">3126</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ab4a0e1d9fc48929f6377750b896cf56a" name="ab4a0e1d9fc48929f6377750b896cf56a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4a0e1d9fc48929f6377750b896cf56a">&#9670;&#160;</a></span>MeasureWormDensityZ1D()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureWormDensityZ1D </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Acumula en Sector Z la densidad espacial marginal 1D \(n_Z(x)\) sobre la misma malla que la OBDM. </p>
+<p>Acumula en Sector Z la densidad espacial marginal 1D \(n_Z(x)\) sobre la misma malla que la OBDM.</p>
+<p>Permite comprobar directamente la compatibilidad física rho_1(x, x) == n_Z(x) entre el Sector G (cadenas abiertas) y el Sector Z (cadenas cerradas) de la misma simulación. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02362">2362</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a86d58e136c799eafde869b31e6b72296" name="a86d58e136c799eafde869b31e6b72296"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86d58e136c799eafde869b31e6b72296">&#9670;&#160;</a></span>MeasureWormOBDM()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureWormOBDM </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Muestrea en Sector G la matriz densidad de un cuerpo \(\rho_1(r, r&#39;)\), la distribución de distancia \(p(s)\) y la distribución de momentos \(n(k)\). </p>
+<p>En <code>gap == 1</code> (separación temporal de un paso \(\tau\) entre Masha e Ira):</p><ul>
+<li>En 1D acumula la matriz densidad completa \(\rho_1(z, z&#39;)\) (o \(x\) bajo <code>BC_1DPBC_X</code>).</li>
+<li>En 2D/3D exige coincidencia de bin en los ejes transversales (<code>iy1 == iy2</code> en 2D) para muestrear la marginal estricta \(\rho_1^{(1\mathrm{D})}(x, x&#39;) = \int dy\,\rho_1(x, y; x&#39;, y)\) sin sesgo en los pesos de ciclo (aprovechando simetría \(x \leftrightarrow y\) cuando la trampa es isótropa).</li>
+<li>En todas las muestras <code>gap == 1</code> acumula además \(p(s)\) y el núcleo de Fourier de \(n_d(k)\): \(\cos(ks)\) en 1D, \(J_0(ks)\) en 2D y \(\sin(ks)/(ks)\) en 3D. </li>
+</ul>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02183">2183</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="acd78024b4024603f469d8fcb7ceca76e" name="acd78024b4024603f469d8fcb7ceca76e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd78024b4024603f469d8fcb7ceca76e">&#9670;&#160;</a></span>MeasureWormPermutations()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureWormPermutations </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Recorre los ciclos de permutación cerrados en Sector Z y acumula el histograma de longitudes <code>1..N</code>. </p>
+<p>Recorre los ciclos de permutación cerrados en Sector Z y acumula el histograma de longitudes <code>1..N</code>. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02075">2075</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="af12e241cd907cf90f10b5a5706e92300" name="af12e241cd907cf90f10b5a5706e92300"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af12e241cd907cf90f10b5a5706e92300">&#9670;&#160;</a></span>MeasureWormSuperfluid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void MeasureWormSuperfluid </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Mide en sector Z el área encerrada por las trayectorias (trampa) o el winding number (PBC) para el estimador de fracción superfluida. </p>
+<p>Mide en sector Z el área encerrada por las trayectorias (trampa) o el winding number (PBC) para el estimador de fracción superfluida. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02766">2766</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a8c75fbede40698b45a073c8ec3610307" name="a8c75fbede40698b45a073c8ec3610307"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c75fbede40698b45a073c8ec3610307">&#9670;&#160;</a></span>PIMCEndBlock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCEndBlock </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>block</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Consolida y vuelca a disco las estadísticas del bloque finalizado (<code>block &gt;= 0</code>). </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">block</td><td>Índice del bloque de producción que acaba de terminar (<code>0..blck-1</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03766">3766</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ae8af76c9e08d7d549c9b30e2d16b8e96" name="ae8af76c9e08d7d549c9b30e2d16b8e96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8af76c9e08d7d549c9b30e2d16b8e96">&#9670;&#160;</a></span>PIMCEndBlockDiagnostic()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCEndBlockDiagnostic </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Imprime al final de cada bloque la línea de diagnóstico del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code><a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> F4</code>). </p>
+<p>Imprime al final de cada bloque la línea de diagnóstico del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code><a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> F4</code>). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03838">3838</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a71017231273dd624bf019efdf61e508b" name="a71017231273dd624bf019efdf61e508b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71017231273dd624bf019efdf61e508b">&#9670;&#160;</a></span>PIMCFinalizeRun()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCFinalizeRun </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Cierra ficheros PIMC/Worm, guarda los histogramas finales y libera memoria temporal de bloques. </p>
+<p>Cierra ficheros PIMC/Worm, guarda los histogramas finales y libera memoria temporal de bloques. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03845">3845</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="afb05263071a6c44752515068f81c69ca" name="afb05263071a6c44752515068f81c69ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb05263071a6c44752515068f81c69ca">&#9670;&#160;</a></span>PIMCInitRun()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCInitRun </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Inicializa ficheros de salida por bloque (<code>outworm_*_blocks.dat</code>) y estado de ejecución PIMC/Worm. </p>
+<p>Inicializa ficheros de salida por bloque (<code>outworm_*_blocks.dat</code>) y estado de ejecución PIMC/Worm. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03622">3622</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a2e7795d3e4bf2ad895edc03b666c08d1" name="a2e7795d3e4bf2ad895edc03b666c08d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e7795d3e4bf2ad895edc03b666c08d1">&#9670;&#160;</a></span>PIMCLoadParameter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int PIMCLoadParameter </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>key</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">FILE *&#160;</td>
+          <td class="paramname"><em>in</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Lee desde <code>MC.cfg</code> los parámetros específicos de PIMC y del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>. </p>
+<p>Reconoce <code>save_energy_iter=</code> y, con <code>WORM_ALGORITHM</code>, <code>worm_C=</code>, <code>worm_swap=</code>, <code>worm_save_snapshots=</code>, <code>worm_obdm_max=</code>, <code>worm_obdm_grid=</code>, <code>worm_nk_max=</code> y <code>worm_nk_grid=</code>.</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">key</td><td>Token clave leído por <code><a class="el" href="rw_8c.html#ad7f3b279d9c9d7c52137228bcf7dbb1c" title="Lee MC.cfg clave por clave (sin espacio antes de =) y delega las claves PIMC/Worm en PIMCLoadParamete...">LoadParameters()</a></code> en <code><a class="el" href="rw_8c.html" title="Lectura de parámetros (MC.cfg), carga de coordenadas y escritura con búfer en disco.">rw.c</a></code> (p. ej. <code>"worm_C="</code>). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">in</td><td>Flujo de fichero <code>MC.cfg</code> posicionado justo tras el token clave. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>1 si la clave pertenecía a PIMC/Worm y fue procesada; 0 en caso contrario. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02939">2939</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a28edf4715a78a7b28d0495fdfe71ae0a" name="a28edf4715a78a7b28d0495fdfe71ae0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a28edf4715a78a7b28d0495fdfe71ae0a">&#9670;&#160;</a></span>PIMCMeasureCanonical()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int PIMCMeasureCanonical </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>iter</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta las medidas canónicas en Sector Z invocadas desde <code><a class="el" href="main_8c.html#aefa4e869c1b89be3255f7a95b8c8b140" title="Mide y acumula energías y distribuciones en el paso de producción actual.">Measure()</a></code> en <code><a class="el" href="main_8c.html" title="Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y hooks mínimos hacia PIMC/Worm).">main.c</a></code>. </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">iter</td><td>Índice de la iteración actual dentro del bloque (<code>1..Niter</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>1 si se midió energía en esta iteración (para acumular <code>Evar</code>, <code>Epotvar</code>, <code>Ekinvar</code> en <code><a class="el" href="main_8c.html" title="Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y hooks mínimos hacia PIMC/Worm).">main.c</a></code>); 0 en caso contrario. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03737">3737</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a5bda259a6be01d98a7d95d73fc466421" name="a5bda259a6be01d98a7d95d73fc466421"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bda259a6be01d98a7d95d73fc466421">&#9670;&#160;</a></span>PIMCMeasureStep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCMeasureStep </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>block</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>iter</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Gestiona las medidas de una iteración PIMC separando Sector Z (canónico) y Sector G (OBDM). </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">block</td><td>Índice del bloque actual (<code>block &gt;= 0</code> en producción). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">iter</td><td>Índice de la iteración dentro del bloque (<code>1..Niter</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03710">3710</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ac063d90d04e6c6894b4ef5846668a099" name="ac063d90d04e6c6894b4ef5846668a099"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac063d90d04e6c6894b4ef5846668a099">&#9670;&#160;</a></span>PIMCMoveHarmonicNormalModes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCMoveHarmonicNormalModes </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remuestrea de forma exacta (aceptación 100%) todos los anillos cerrados en trampa armónica mediante transformación directa a modos normales de Fourier. </p>
+<p>Remuestrea de forma exacta (aceptación 100%) todos los anillos cerrados en trampa armónica mediante transformación directa a modos normales de Fourier.</p>
+<p>Si <code>WORM_ALGORITHM</code> está activo (<code>worm_next</code> != NULL), recorre las permutaciones bosónicas formando macro-ciclos de longitud k * Nwalkers:</p><ul>
+<li>En Sector Z (worm_open == 0) se remuestrean todos los ciclos de las N partículas.</li>
+<li>En Sector G (worm_open != 0) se omiten los tramos abiertos y solo se actualizan los anillos cerrados espectadores (la cadena abierta se mueve aparte con PIMCMoveOpenWormChain). </li>
+</ul>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00432">432</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a0063856d01eb2aa05c3f6a14b9baccc4" name="a0063856d01eb2aa05c3f6a14b9baccc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0063856d01eb2aa05c3f6a14b9baccc4">&#9670;&#160;</a></span>PIMCMoveOneByOne()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCMoveOneByOne </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta un barrido Metropolis de todas las partículas en una única rodaja temporal. </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">w</td><td>Índice de la rodaja temporal (<em>bead</em>) a actualizar (<code>0..Nwalkers-1</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00775">775</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a20f65e81dc8ca0ddb88da5718d67b00f" name="a20f65e81dc8ca0ddb88da5718d67b00f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20f65e81dc8ca0ddb88da5718d67b00f">&#9670;&#160;</a></span>PIMCMoveOneByOneSweep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCMoveOneByOneSweep </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta un barrido Metropolis paralelo (OpenMP) libre de carreras sobre todas las rodajas. </p>
+<p>Utiliza coloreado <em>checkerboard</em> par/impar y aísla la rodaja <code>Nwalkers - 1</code> cuando <code>Nwalkers</code> es impar para evitar conflictos en las condiciones periódicas en tiempo imaginario.</p>
+<p>Ejecuta un barrido Metropolis paralelo (OpenMP) libre de carreras sobre todas las rodajas.</p>
+<p>Actualiza primero las rodajas pares y luego las impares en paralelo con OpenMP (los vecinos w-1 y w+1 quedan fijos durante cada fase). Si Nwalkers es impar, la última rodaja se ejecuta aparte al colindar con 0 y Nwalkers-2. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00793">793</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a3a3fc55fe2dccd894a4631d72ecdbf46" name="a3a3fc55fe2dccd894a4631d72ecdbf46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a3fc55fe2dccd894a4631d72ecdbf46">&#9670;&#160;</a></span>PIMCMoveOpenWormChain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCMoveOpenWormChain </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta actualizaciones Metropolis bead a bead únicamente sobre la cadena abierta en Sector G. </p>
+<p>Ejecuta actualizaciones Metropolis bead a bead únicamente sobre la cadena abierta en Sector G. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00737">737</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ae1c64ba3e5ebfaf4942321abd04017d9" name="ae1c64ba3e5ebfaf4942321abd04017d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1c64ba3e5ebfaf4942321abd04017d9">&#9670;&#160;</a></span>PIMCPrintConfig()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCPrintConfig </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Imprime en <code>MC.log</code> el esquema de actualización PIMC activo (modos normales o Metropolis). </p>
+<p>Imprime en <code>MC.log</code> el esquema de actualización PIMC activo (modos normales o Metropolis). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03613">3613</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="af569e3b31f66fe66b872747280cbbc00" name="af569e3b31f66fe66b872747280cbbc00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af569e3b31f66fe66b872747280cbbc00">&#9670;&#160;</a></span>PIMCPseudopotentialMoveOneByOne()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCPseudopotentialMoveOneByOne </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>w</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta un movimiento Metropolis PIMC/PIGS 1D con propagador de pseudopotencial delta. </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">w</td><td>Índice de la rodaja temporal (<em>bead</em>) a actualizar (<code>0..Nwalkers-1</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l00849">849</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a6041e45500f526458682aac0212a78e6" name="a6041e45500f526458682aac0212a78e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6041e45500f526458682aac0212a78e6">&#9670;&#160;</a></span>PIMCStartBlock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCStartBlock </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reinicia los acumuladores por bloque al comienzo de cada bloque Monte Carlo. </p>
+<p>Reinicia los acumuladores por bloque al comienzo de cada bloque Monte Carlo. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03661">3661</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a121c99282f7249e1829c20b19aef1672" name="a121c99282f7249e1829c20b19aef1672"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a121c99282f7249e1829c20b19aef1672">&#9670;&#160;</a></span>PIMCStep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCStep </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta un paso completo de evolución PIMC (modos normales / Metropolis + subpasos <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>). </p>
+<p>Ejecuta un paso completo de evolución PIMC (modos normales / Metropolis + subpasos <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03688">3688</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ab21125793d3bc72b6112aa3cd4ca7550" name="ab21125793d3bc72b6112aa3cd4ca7550"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab21125793d3bc72b6112aa3cd4ca7550">&#9670;&#160;</a></span>PIMCUseWormBlockOutput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int PIMCUseWormBlockOutput </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Indica si el volcado de bloques PIMC se gestiona desde <code><a class="el" href="pimc_8h.html#a8c75fbede40698b45a073c8ec3610307" title="Consolida y vuelca a disco las estadísticas del bloque finalizado (block &gt;= 0).">PIMCEndBlock()</a></code>. </p>
+<dl class="section return"><dt>Devuelve</dt><dd>1 cuando <code>WORM_ALGORITHM</code> está habilitado (evita duplicar volcados en <code>SaveBlockData()</code>); 0 en compilaciones sin <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a>.</dd></dl>
+<p>Indica si el volcado de bloques PIMC se gestiona desde <code><a class="el" href="pimc_8h.html#a8c75fbede40698b45a073c8ec3610307" title="Consolida y vuelca a disco las estadísticas del bloque finalizado (block &gt;= 0).">PIMCEndBlock()</a></code>.</p>
+<dl class="section return"><dt>Devuelve</dt><dd>1 cuando <code>WORM_ALGORITHM</code> está habilitado; 0 en caso contrario. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l03757">3757</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="ae405f17e07a4f7bdab996fe39ed79f7b" name="ae405f17e07a4f7bdab996fe39ed79f7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae405f17e07a4f7bdab996fe39ed79f7b">&#9670;&#160;</a></span>PIMCWormMoves()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PIMCWormMoves </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Ejecuta 5 subiteraciones <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code>Open</code>/<code>Close</code>/<code>Advance</code>/<code>Recede</code>/<code>Swap</code>/<code>IraSpatialMove</code>). </p>
+<p>Ejecuta 5 subiteraciones <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (<code>Open</code>/<code>Close</code>/<code>Advance</code>/<code>Recede</code>/<code>Swap</code>/<code>IraSpatialMove</code>). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02002">2002</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="acec6970553d4d7f21d8de96a14dd58eb" name="acec6970553d4d7f21d8de96a14dd58eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acec6970553d4d7f21d8de96a14dd58eb">&#9670;&#160;</a></span>SaveEnergyPIMC()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int SaveEnergyPIMC </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>E_val</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>Epot_val</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>Ekin_val</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>Ekin_prim_val</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Añade una muestra de energía (<code>Etot Epot Ekin Ekin_prim</code>) al fichero <code>file_energy</code> (<code>oute.dat</code>). </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">E_val</td><td>Energía total por partícula (en unidades internas). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">Epot_val</td><td>Energía potencial por partícula. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">Ekin_val</td><td>Energía cinética principal (virial o primitiva) por partícula. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">Ekin_prim_val</td><td>Estimador primitivo de energía cinética por partícula. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>0 en caso de éxito (o si <code>save_energy_iter == OFF</code>); 1 si hubo error de E/S. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02990">2990</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a235f55099e609ba20e88d7b17d52ad69" name="a235f55099e609ba20e88d7b17d52ad69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a235f55099e609ba20e88d7b17d52ad69">&#9670;&#160;</a></span>SaveWormGapHistogram()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SaveWormGapHistogram </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>filename</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Guarda en disco el histograma de separaciones temporales <em>gap</em> entre Ira y Masha. </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">filename</td><td>Ruta del fichero de salida (habitualmente <code>"outworm_gap.dat"</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02162">2162</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a1776580e0a255198fa8cc82711be1c6c" name="a1776580e0a255198fa8cc82711be1c6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1776580e0a255198fa8cc82711be1c6c">&#9670;&#160;</a></span>SaveWormOBDM()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SaveWormOBDM </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>filename</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Vuelca a disco la OBDM 2D (<code>filename</code>) y los ficheros auxiliares <code>outworm_obdm_*.dat</code> y <code>outworm_nk.dat</code>. </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">filename</td><td>Ruta del fichero principal de la matriz OBDM (habitualmente <code>"outworm_obdm.dat"</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02544">2544</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a71dd68161219e7969a6462a3d45e6ce1" name="a71dd68161219e7969a6462a3d45e6ce1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71dd68161219e7969a6462a3d45e6ce1">&#9670;&#160;</a></span>SaveWormPermutations()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SaveWormPermutations </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>filename</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Guarda la distribución normalizada de longitudes de ciclo de permutación bosónica. </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">filename</td><td>Ruta del fichero de salida (habitualmente <code>"outworm_perm.dat"</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02110">2110</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a78ec8b6f16f93ffcaf4d29e642228072" name="a78ec8b6f16f93ffcaf4d29e642228072"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78ec8b6f16f93ffcaf4d29e642228072">&#9670;&#160;</a></span>SaveWormSuperfluid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SaveWormSuperfluid </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>filename</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Guarda el resumen final de fracción superfluida (estimador global y media/error por bloques). </p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">filename</td><td>Ruta del fichero de salida (habitualmente <code>"outworm_superfluid.dat"</code>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02874">2874</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<a id="a03fefafe5ee26e5f92441d90ff8948c1" name="a03fefafe5ee26e5f92441d90ff8948c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03fefafe5ee26e5f92441d90ff8948c1">&#9670;&#160;</a></span>WormDiagnostic()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void WormDiagnostic </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Imprime el resumen diagnóstico por bloque del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (fracción G, tasas y \(\rho_s/\rho\)). </p>
+<p>Imprime el resumen diagnóstico por bloque del algoritmo <a class="el" href="structWorm.html" title="Coordenadas e índices de los extremos del gusano (Ira y Masha), compartida con pigs....">Worm</a> (fracción G, tasas y \(\rho_s/\rho\)). </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pimc_8c_source.html#l02130">2130</a> del archivo <a class="el" href="pimc_8c_source.html">pimc.c</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de variables</h2>
+<a id="a307d9da5edecc74b7af89807b2ac7ac1" name="a307d9da5edecc74b7af89807b2ac7ac1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a307d9da5edecc74b7af89807b2ac7ac1">&#9670;&#160;</a></span>worm</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structWorm.html">Worm</a> worm</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Instancia global (definida en <code><a class="el" href="pigs_8c_source.html">pigs.c</a></code>) con la posición e índices actuales de Ira y Masha. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="pigs_8c_source.html#l00018">18</a> del archivo <a class="el" href="pigs_8c_source.html">pigs.c</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="pimc_8h.html">pimc.h</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

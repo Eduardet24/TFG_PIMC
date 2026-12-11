@@ -83,7 +83,7 @@ static long long worm_sf_samples = 0;            /**< Muestras acumuladas en Sec
 static DOUBLE worm_sf_A_sum[3] = {0.0, 0.0, 0.0};   /**< Suma global de \f$A_x, A_y, A_z\f$ (debe promediar a 0 por simetría). */
 static DOUBLE worm_sf_A2_sum[3] = {0.0, 0.0, 0.0};  /**< Suma global de \f$A_x^2, A_y^2, A_z^2\f$ (estimador de área en trampa). */
 static DOUBLE worm_sf_Icl_sum[3] = {0.0, 0.0, 0.0}; /**< Suma global del momento de inercia clásico \f$I_{\mathrm{cl},x}, I_{\mathrm{cl},y}, I_{\mathrm{cl},z}\f$. */
-static DOUBLE worm_sf_W2_sum = 0.0;                 /**< Suma global del arrollamiento cuadrático \f$W^2\f$ (condiciones PBC). */
+static DOUBLE worm_sf_W2_sum = 0.0;                 /**< Suma global del winding number al cuadrado \f$W^2\f$ (condiciones PBC). */
 static long long worm_sf_block_samples = 0;            /**< Muestras superfluidas acumuladas en el bloque actual. */
 static DOUBLE worm_sf_block_A_sum[3] = {0.0, 0.0, 0.0};   /**< Suma por bloque de \f$A_x, A_y, A_z\f$. */
 static DOUBLE worm_sf_block_A2_sum[3] = {0.0, 0.0, 0.0};  /**< Suma por bloque de \f$A_x^2, A_y^2, A_z^2\f$. */
@@ -117,10 +117,10 @@ static int worm_ring_cap_total = 0;    /**< Capacidad reservada actualmente en l
 
 /** @} */
 
-/** @brief Garantiza capacidad suficiente en los búferes reutilizables de recorrido de ciclos Worm.
+/** @brief Amplía los búferes reutilizables para recorrer ciclos del Worm si hace falta.
  *  @param[in] n_particles Número máximo de partículas (`N`).
- *  @param[in] total_beads Número máximo de cuentas de un macro-anillo (`N * Nwalkers`, o `0` si solo se necesita `visited`).
- *  @return 1 si la memoria está disponible; 0 si falló alguna realojación.
+ *  @param[in] total_beads Longitud máxima de macro-anillo (`N * Nwalkers`, o `0` si solo se necesita `visited`).
+ *  @return 1 si la memoria está lista; 0 si falló algún `realloc`.
  */
 static int EnsureWormRingScratch(int n_particles, int total_beads) {
   if(n_particles > worm_ring_cap_n) {
@@ -327,6 +327,7 @@ static void SampleHarmonicNormalRing1D(DOUBLE *ring_out, int ring_beads, DOUBLE 
     q_cos *= amp;
     q_sin *= amp;
 
+    /* n = 0 tiene cos(0) = 1 y sin(0) = 0; en M par, n = M/2 tiene cos(pi*m) = (-1)^m. */
     ring_out[0] += q_cos;
     if(is_even) {
       ring_out[half_idx] += (mode & 1) ? q_cos : -q_cos;
@@ -339,9 +340,11 @@ static void SampleHarmonicNormalRing1D(DOUBLE *ring_out, int ring_beads, DOUBLE 
       ring_out[n] += c_term + s_term;
       ring_out[ring_beads - n] += c_term - s_term;
 
+      /* Rotación incremental del fasor (cos, sin) por el ángulo 2*pi*m/M. */
       angle = cosine * step_cosine - sine * step_sine;
       sine = sine * step_cosine + cosine * step_sine;
       cosine = angle;
+      /* Un paso de Newton-Raphson para 1/sqrt(c^2+s^2) frena la deriva numérica. */
       if((n & 31) == 0) {
         DOUBLE inv_r = 0.5 * (3.0 - (cosine * cosine + sine * sine));
         cosine *= inv_r;
@@ -594,7 +597,7 @@ static void PIMCMoveSingleBeadParticle(int w, int i, int w1, int w2,
 #ifdef WORM_ALGORITHM
   int prev_p = (worm_prev != NULL) ? worm_prev[w][i] : i;
   int next_p = (worm_next != NULL) ? worm_next[w][i] : i;
-  if(prev_p < 0 && next_p < 0) return; /* detached bead in open-chain sector */
+  if(prev_p < 0 && next_p < 0) return; /* bead desconectado en sector G */
 #else
   int prev_p = i;
   int next_p = i;
@@ -628,7 +631,9 @@ static void PIMCMoveSingleBeadParticle(int w, int i, int w1, int w2,
 
   du += tau * (Vext(x, y, z) - Vext(xp, yp, zp));
 
-  /* kinetic energy contribution (two links for interior beads, one link for Ira/Masha) */
+  /* Término cinético: si el bead es interior, completando cuadrados
+     ((r-r1)^2 + (r-r2)^2)/(2*tau) difiere en una constante de (r - (r1+r2)/2)^2 / tau.
+     Si es un extremo abierto (Ira o Masha), solo tiene un vecino con factor 1/(2*tau). */
   if(prev_p >= 0 && next_p >= 0) {
     DOUBLE r2_new, r2_old;
     xm = ym = zm = 0.;
@@ -1364,11 +1369,11 @@ void FreeWorm(void) {
   }
 }
 
-/** @brief Inicialización perezosa del algoritmo Worm (ejecutada en el primer paso PIMC).
+/** @brief Inicializa bajo demanda enlaces, variables de entorno e histogramas del algoritmo Worm.
  *
- *  Lee WORM_DISABLE_SWAP y WORM_SAVE_SNAPSHOTS del entorno, inicializa todos
- *  los enlaces como ciclos cerrados individuales (worm_next[w][i] = i) y
- *  reserva las mallas/histogramas de gap, ciclos, OBDM y superfluidez.
+ *  Se llama automáticamente en el primer paso PIMC. Lee `WORM_DISABLE_SWAP` y
+ *  `WORM_SAVE_SNAPSHOTS`, arranca con todas las partículas en ciclos cerrados
+ *  individuales (`worm_next[w][i] = i`) y reserva las mallas de gap, ciclos, OBDM y superfluidez.
  */
 void InitWorm(void) {
   int w, i;
@@ -1725,7 +1730,7 @@ static void WormAdvanceMove(void) {
 
   gap = (worm_bead_masha - worm_bead + Nwalkers) % Nwalkers;
 
-  /* Recede leaves one detached bead on the slice immediately after Ira. */
+  /* Recede deja exactamente un bead desconectado en la rodaja siguiente a Ira. */
   p_next = -1;
   candidate_count = 0;
   for(particle = 0; particle < N; particle++) {
@@ -2421,8 +2426,7 @@ void MeasureWormDensityZ1D(void) {
   }
 }
 
-/** @brief Consolida al final de cada bloque de producción la estadística Welford ponderada
- *         para la OBDM 2D, p(s), n_Z(x) y n_d(k), reiniciando los acumuladores del bloque. */
+/** @brief Cierra el bloque actual de OBDM, \f$p(s)\f$, \f$n_Z(x)\f$ y \f$n_d(k)\f$ actualizando sus errores Welford. */
 void FlushWormOBDMBlock(void) {
   int i, j, m;
   DOUBLE step_x, step_s;
@@ -2963,8 +2967,8 @@ int PIMCLoadParameter(const char *key, FILE *in) {
  * Escritura en disco de la serie temporal de energía PIMC (oute.dat)
  * ============================================================================ */
 
-static FILE *pimc_energy_out = NULL;            /**< Descriptor abierto de `file_energy` (`oute.dat`) con escritura tamponada. */
-static int pimc_energy_initialized = OFF;       /**< Bandera de inicialización perezosa de `pimc_energy_out`. */
+static FILE *pimc_energy_out = NULL;            /**< Descriptor abierto de `file_energy` (`oute.dat`) con escritura con búfer. */
+static int pimc_energy_initialized = OFF;       /**< Marca si ya se abrió `pimc_energy_out` bajo demanda. */
 static int pimc_energy_atexit_registered = OFF; /**< Bandera para registrar `CloseEnergyPIMC` una única vez en `atexit()`. */
 
 /** @brief Vacía el búfer de escritura de `oute.dat` al final de cada bloque. */
@@ -3079,7 +3083,7 @@ static void FreePIMCScratch(void) {
 #endif
 
 #ifdef WORM_ALGORITHM
-/** @brief Garantiza capacidad en el vector de partículas visitadas al descomponer ciclos.
+/** @brief Amplía el vector de partículas visitadas si hace falta al descomponer ciclos.
  *  @param[in] n_particles Número de partículas (`N`) requerido.
  *  @return 1 si el búfer está disponible; 0 si falló `realloc`.
  */
@@ -3099,7 +3103,7 @@ static int EnsurePIMCVisited(int n_particles) {
 #endif
 
 #ifdef PIMC_PURE_HARMONIC_TRAP
-/** @brief Garantiza capacidad en el búfer del estimador virial armónico (sin Worm).
+/** @brief Amplía el búfer del estimador virial armónico (sin Worm) si creció `N`.
  *  @param[in] n_particles Número de partículas (`N`) requerido.
  *  @return 1 si el búfer está disponible; 0 si falló `realloc`.
  */

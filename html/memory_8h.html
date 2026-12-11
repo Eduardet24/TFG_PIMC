@@ -1,0 +1,1022 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.9.8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>QMC / PIMC / Worm (TFG): Referencia del archivo memory.h</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+window.MathJax = {
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+/* Configuración de MathJax 3 para admitir tanto $...$ (Markdown) como \(...\) (Doxygen) */
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    ignoreHtmlClass: 'fragment'
+  }
+};
+</script>
+<script type="text/javascript" id="MathJax-script" async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen_custom.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectalign">
+   <div id="projectname">QMC / PIMC / Worm (TFG)
+   </div>
+   <div id="projectbrief">Motor Monte Carlo cuántico autocontenido en C99 + OpenMP</div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generado por Doxygen 1.9.8 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(function() {
+  initMenu('',true,false,'search.php','Buscar');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('memory_8h.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Cargando...</div>
+<div class="SRStatus" id="Searching">Buscando...</div>
+<div class="SRStatus" id="NoMatches">Nada coincide</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="summary">
+<a href="#define-members">defines</a> &#124;
+<a href="#func-members">Funciones</a>  </div>
+  <div class="headertitle"><div class="title">Referencia del archivo memory.h</div></div>
+</div><!--header-->
+<div class="contents">
+
+<p>Declaraciones y macros para reserva contigua y copia de walkers y mallas.  
+<a href="#details">Más...</a></p>
+<div class="textblock"><code>#include &lt;malloc.h&gt;</code><br />
+<code>#include &quot;trial.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="main_8h_source.html">main.h</a>&quot;</code><br />
+<code>#include &quot;utils.h&quot;</code><br />
+</div>
+<p><a href="memory_8h_source.html">Ir al código fuente de este archivo.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+defines</h2></td></tr>
+<tr class="memitem:adf37d5a222e3b61a1728b192892be4b1" id="r_adf37d5a222e3b61a1728b192892be4b1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#adf37d5a222e3b61a1728b192892be4b1">ArrayCalloc2D</a>(p2D,  name,  i,  dim1,  dim2,  type_static,  type_dynamic)&#160;&#160;&#160;   p2D = (type_static**) CallocContiguous2D(name, dim1, dim2, type_dynamic)</td></tr>
+<tr class="separator:adf37d5a222e3b61a1728b192892be4b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac8ffb2311d4aaeff4c690f3938768754" id="r_ac8ffb2311d4aaeff4c690f3938768754"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#ac8ffb2311d4aaeff4c690f3938768754">ArrayCalloc3D</a>(p3D,  name,  i,  dim1,  j,  dim2,  dim3,  type_static,  type_dynamic)&#160;&#160;&#160;   p3D = (type_static***) CallocContiguous3D(name, dim1, dim2, dim3, type_dynamic)</td></tr>
+<tr class="separator:ac8ffb2311d4aaeff4c690f3938768754"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a91ab7c664d16e8af730bfe7dd5241b6e" id="r_a91ab7c664d16e8af730bfe7dd5241b6e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a91ab7c664d16e8af730bfe7dd5241b6e">ArrayCopy1D</a>(pointer_out,  pointer_in,  i,  dim)&#160;&#160;&#160;  memcpy(pointer_out, pointer_in, sizeof(*pointer_in)*dim);</td></tr>
+<tr class="separator:a91ab7c664d16e8af730bfe7dd5241b6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2523742fdde7b23e3475aab7f59b7a68" id="r_a2523742fdde7b23e3475aab7f59b7a68"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a2523742fdde7b23e3475aab7f59b7a68">ArrayCopy2D</a>(pointer_out,  pointer_in,  i,  dim1,  j,  dim2)&#160;&#160;&#160;  memcpy(pointer_out[0], pointer_in[0], sizeof(**pointer_in)*dim1*dim2);</td></tr>
+<tr class="separator:a2523742fdde7b23e3475aab7f59b7a68"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a21799f955a0ebafd7cb39b11bb4e3559" id="r_a21799f955a0ebafd7cb39b11bb4e3559"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a21799f955a0ebafd7cb39b11bb4e3559">ArrayCopy3D</a>(pointer_out,  pointer_in,  i,  dim1,  j,  dim2,  k,  dim3)</td></tr>
+<tr class="separator:a21799f955a0ebafd7cb39b11bb4e3559"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa86ce692e2b6b9f9333cd91d8f54669e" id="r_aa86ce692e2b6b9f9333cd91d8f54669e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#aa86ce692e2b6b9f9333cd91d8f54669e">ArrayEmpty1D</a>(pointer_array,  i,  dim)&#160;&#160;&#160;  memset(pointer_array, 0, dim*sizeof(*pointer_array));</td></tr>
+<tr class="separator:aa86ce692e2b6b9f9333cd91d8f54669e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6a2e0433db5f4941b18340f5e3120a0b" id="r_a6a2e0433db5f4941b18340f5e3120a0b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a6a2e0433db5f4941b18340f5e3120a0b">ArrayEmpty2D</a>(pointer_array,  i,  dim1,  j,  dim2,  type_static)</td></tr>
+<tr class="separator:a6a2e0433db5f4941b18340f5e3120a0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
+Funciones</h2></td></tr>
+<tr class="memitem:a9463a4b04236cb368a144507b3bab414" id="r_a9463a4b04236cb368a144507b3bab414"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a9463a4b04236cb368a144507b3bab414">AllocateWFGrid</a> (struct <a class="el" href="structGrid.html">Grid</a> *G, unsigned long int size)</td></tr>
+<tr class="separator:a9463a4b04236cb368a144507b3bab414"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a685e202a4d773ad2ae5b1054a907cdb4" id="r_a685e202a4d773ad2ae5b1054a907cdb4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a685e202a4d773ad2ae5b1054a907cdb4">AllocateSingleWalker</a> (struct <a class="el" href="structWalker.html">Walker</a> *W)</td></tr>
+<tr class="memdesc:a685e202a4d773ad2ae5b1054a907cdb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserva los vectores de coordenadas y arreglos auxiliares de un walker.  <br /></td></tr>
+<tr class="separator:a685e202a4d773ad2ae5b1054a907cdb4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5ce14d920008e4a0d91abaaa9b50db4f" id="r_a5ce14d920008e4a0d91abaaa9b50db4f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a5ce14d920008e4a0d91abaaa9b50db4f">AllocateWalkers</a> (void)</td></tr>
+<tr class="separator:a5ce14d920008e4a0d91abaaa9b50db4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac4671bb6a174fd6cd2aa3184c46dcf20" id="r_ac4671bb6a174fd6cd2aa3184c46dcf20"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#ac4671bb6a174fd6cd2aa3184c46dcf20">AllocateGrids</a> (void)</td></tr>
+<tr class="separator:ac4671bb6a174fd6cd2aa3184c46dcf20"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8816685f82cce0b615b2d381fd2827a4" id="r_a8816685f82cce0b615b2d381fd2827a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a8816685f82cce0b615b2d381fd2827a4">CopyWalker</a> (struct <a class="el" href="structWalker.html">Walker</a> *out, const struct <a class="el" href="structWalker.html">Walker</a> *in)</td></tr>
+<tr class="memdesc:a8816685f82cce0b615b2d381fd2827a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copia por completo el estado y las coordenadas de <code>in</code> sobre <code>out</code>.  <br /></td></tr>
+<tr class="separator:a8816685f82cce0b615b2d381fd2827a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9f164ae1993bc380766fbca0359e4b78" id="r_a9f164ae1993bc380766fbca0359e4b78"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a9f164ae1993bc380766fbca0359e4b78">CopyWalkerCoord</a> (struct <a class="el" href="structWalker.html">Walker</a> *out, const struct <a class="el" href="structWalker.html">Walker</a> *in)</td></tr>
+<tr class="separator:a9f164ae1993bc380766fbca0359e4b78"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1999e94b4ae2968a4ac2a1b7ee1fb3b2" id="r_a1999e94b4ae2968a4ac2a1b7ee1fb3b2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a1999e94b4ae2968a4ac2a1b7ee1fb3b2">CopyRawVectorToWalkerDisplace_i_j</a> (DOUBLE *r, struct <a class="el" href="structWalker.html">Walker</a> *W, int index1, DOUBLE dx1, int index2, DOUBLE dx2)</td></tr>
+<tr class="separator:a1999e94b4ae2968a4ac2a1b7ee1fb3b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a186f4b5bd5b4844f830ab12d888d8d0a" id="r_a186f4b5bd5b4844f830ab12d888d8d0a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a186f4b5bd5b4844f830ab12d888d8d0a">WalkerCompare</a> (const struct <a class="el" href="structWalker.html">Walker</a> x, const struct <a class="el" href="structWalker.html">Walker</a> y)</td></tr>
+<tr class="separator:a186f4b5bd5b4844f830ab12d888d8d0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c3d3026e49fb11e2479a9758268d557" id="r_a1c3d3026e49fb11e2479a9758268d557"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a1c3d3026e49fb11e2479a9758268d557">VectorToWalkerCompare</a> (const DOUBLE **x, const struct <a class="el" href="structWalker.html">Walker</a> y)</td></tr>
+<tr class="separator:a1c3d3026e49fb11e2479a9758268d557"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab5792fe17209362f66c6100ecd3d831d" id="r_ab5792fe17209362f66c6100ecd3d831d"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#ab5792fe17209362f66c6100ecd3d831d">Calloc</a> (const char *name, unsigned length, size_t size)</td></tr>
+<tr class="separator:ab5792fe17209362f66c6100ecd3d831d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23c76e4b4322bd604644b689fa6c083a" id="r_a23c76e4b4322bd604644b689fa6c083a"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a23c76e4b4322bd604644b689fa6c083a">CallocContiguous2D</a> (const char *name, unsigned dim1, unsigned dim2, char *type)</td></tr>
+<tr class="memdesc:a23c76e4b4322bd604644b689fa6c083a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserva una matriz 2D <code>[dim1][dim2]</code> en un bloque contiguo de memoria.  <br /></td></tr>
+<tr class="separator:a23c76e4b4322bd604644b689fa6c083a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c177d3383127c7b20f53ad3a9d975b4" id="r_a9c177d3383127c7b20f53ad3a9d975b4"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="memory_8h.html#a9c177d3383127c7b20f53ad3a9d975b4">CallocContiguous3D</a> (const char *name, unsigned dim1, unsigned dim2, unsigned dim3, char *type)</td></tr>
+<tr class="separator:a9c177d3383127c7b20f53ad3a9d975b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Descripción detallada</h2>
+<div class="textblock"><p>Declaraciones y macros para reserva contigua y copia de walkers y mallas. </p>
+
+<p class="definition">Definición en el archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+</div><h2 class="groupheader">Documentación de «define»</h2>
+<a id="adf37d5a222e3b61a1728b192892be4b1" name="adf37d5a222e3b61a1728b192892be4b1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf37d5a222e3b61a1728b192892be4b1">&#9670;&#160;</a></span>ArrayCalloc2D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayCalloc2D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">p2D, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">name, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim1, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim2, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type_static, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type_dynamic&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;   p2D = (type_static**) CallocContiguous2D(name, dim1, dim2, type_dynamic)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00032">32</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<a id="ac8ffb2311d4aaeff4c690f3938768754" name="ac8ffb2311d4aaeff4c690f3938768754"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8ffb2311d4aaeff4c690f3938768754">&#9670;&#160;</a></span>ArrayCalloc3D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayCalloc3D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">p3D, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">name, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim1, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">j, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim2, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim3, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type_static, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type_dynamic&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;   p3D = (type_static***) CallocContiguous3D(name, dim1, dim2, dim3, type_dynamic)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00034">34</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<a id="a91ab7c664d16e8af730bfe7dd5241b6e" name="a91ab7c664d16e8af730bfe7dd5241b6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91ab7c664d16e8af730bfe7dd5241b6e">&#9670;&#160;</a></span>ArrayCopy1D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayCopy1D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_out, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_in, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;  memcpy(pointer_out, pointer_in, sizeof(*pointer_in)*dim);</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00053">53</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<a id="a2523742fdde7b23e3475aab7f59b7a68" name="a2523742fdde7b23e3475aab7f59b7a68"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2523742fdde7b23e3475aab7f59b7a68">&#9670;&#160;</a></span>ArrayCopy2D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayCopy2D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_out, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_in, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim1, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">j, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim2&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;  memcpy(pointer_out[0], pointer_in[0], sizeof(**pointer_in)*dim1*dim2);</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00061">61</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<a id="a21799f955a0ebafd7cb39b11bb4e3559" name="a21799f955a0ebafd7cb39b11bb4e3559"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21799f955a0ebafd7cb39b11bb4e3559">&#9670;&#160;</a></span>ArrayCopy3D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayCopy3D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_out, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_in, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim1, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">j, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim2, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">k, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim3&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Valor:</b><div class="fragment"><div class="line">  <span class="keywordflow">for</span>(i=0; i&lt;dim1 ; i++) { \</div>
+<div class="line">    for(j=0; j&lt;dim2; j++) { \</div>
+<div class="line">      for(k=0; k&lt;dim3; k++) { \</div>
+<div class="line">      pointer_out[i][j][k] = pointer_in[i][j][k]; \</div>
+<div class="line">    } \</div>
+<div class="line">   } \</div>
+<div class="line">  }</div>
+</div><!-- fragment -->
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00071">71</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<a id="aa86ce692e2b6b9f9333cd91d8f54669e" name="aa86ce692e2b6b9f9333cd91d8f54669e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa86ce692e2b6b9f9333cd91d8f54669e">&#9670;&#160;</a></span>ArrayEmpty1D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayEmpty1D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_array, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td>&#160;&#160;&#160;  memset(pointer_array, 0, dim*sizeof(*pointer_array));</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00081">81</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<a id="a6a2e0433db5f4941b18340f5e3120a0b" name="a6a2e0433db5f4941b18340f5e3120a0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a2e0433db5f4941b18340f5e3120a0b">&#9670;&#160;</a></span>ArrayEmpty2D</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ArrayEmpty2D</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">pointer_array, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">i, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim1, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">j, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">dim2, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">type_static&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Valor:</b><div class="fragment"><div class="line">  <span class="keywordflow">for</span>(i=0; i&lt;dim1; i++) { \</div>
+<div class="line">    for(j=0; j&lt;dim2; j++) { \</div>
+<div class="line">      pointer_array[i][j] = 0; \</div>
+<div class="line">    } \</div>
+<div class="line">  }</div>
+</div><!-- fragment -->
+<p class="definition">Definición en la línea <a class="el" href="memory_8h_source.html#l00094">94</a> del archivo <a class="el" href="memory_8h_source.html">memory.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Documentación de funciones</h2>
+<a id="ac4671bb6a174fd6cd2aa3184c46dcf20" name="ac4671bb6a174fd6cd2aa3184c46dcf20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4671bb6a174fd6cd2aa3184c46dcf20">&#9670;&#160;</a></span>AllocateGrids()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AllocateGrids </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00414">414</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a685e202a4d773ad2ae5b1054a907cdb4" name="a685e202a4d773ad2ae5b1054a907cdb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a685e202a4d773ad2ae5b1054a907cdb4">&#9670;&#160;</a></span>AllocateSingleWalker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AllocateSingleWalker </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>W</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reserva los vectores de coordenadas y arreglos auxiliares de un walker. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00038">38</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a5ce14d920008e4a0d91abaaa9b50db4f" name="a5ce14d920008e4a0d91abaaa9b50db4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ce14d920008e4a0d91abaaa9b50db4f">&#9670;&#160;</a></span>AllocateWalkers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AllocateWalkers </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00363">363</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a9463a4b04236cb368a144507b3bab414" name="a9463a4b04236cb368a144507b3bab414"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9463a4b04236cb368a144507b3bab414">&#9670;&#160;</a></span>AllocateWFGrid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void AllocateWFGrid </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structGrid.html">Grid</a> *&#160;</td>
+          <td class="paramname"><em>G</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned long int&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00017">17</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="ab5792fe17209362f66c6100ecd3d831d" name="ab5792fe17209362f66c6100ecd3d831d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5792fe17209362f66c6100ecd3d831d">&#9670;&#160;</a></span>Calloc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * Calloc </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>length</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>size</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00725">725</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a23c76e4b4322bd604644b689fa6c083a" name="a23c76e4b4322bd604644b689fa6c083a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23c76e4b4322bd604644b689fa6c083a">&#9670;&#160;</a></span>CallocContiguous2D()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * CallocContiguous2D </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>dim1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>dim2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>type</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reserva una matriz 2D <code>[dim1][dim2]</code> en un bloque contiguo de memoria. </p>
+<p>Reserva una matriz 2D <code>[dim1][dim2]</code> en un bloque contiguo de memoria.</p>
+<p>Admite <code>"DOUBLE"</code>, <code>"double"</code>, <code>"float"</code>, <code>"unsigned long int"</code> y <code>"int"</code>.</p>
+<dl class="params"><dt>Parámetros</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">name</td><td>Nombre descriptivo de la matriz para el log de memoria. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dim1</td><td>Número de filas. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">dim2</td><td>Número de columnas. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">type</td><td>Cadena con el tipo de elemento a reservar. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Devuelve</dt><dd>Puntero al array de punteros de fila. </dd></dl>
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00743">743</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a9c177d3383127c7b20f53ad3a9d975b4" name="a9c177d3383127c7b20f53ad3a9d975b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c177d3383127c7b20f53ad3a9d975b4">&#9670;&#160;</a></span>CallocContiguous3D()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * CallocContiguous3D </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>dim1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>dim2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned&#160;</td>
+          <td class="paramname"><em>dim3</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>type</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00784">784</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a1999e94b4ae2968a4ac2a1b7ee1fb3b2" name="a1999e94b4ae2968a4ac2a1b7ee1fb3b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1999e94b4ae2968a4ac2a1b7ee1fb3b2">&#9670;&#160;</a></span>CopyRawVectorToWalkerDisplace_i_j()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CopyRawVectorToWalkerDisplace_i_j </td>
+          <td>(</td>
+          <td class="paramtype">DOUBLE *&#160;</td>
+          <td class="paramname"><em>r</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>W</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>index1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>dx1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>index2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">DOUBLE&#160;</td>
+          <td class="paramname"><em>dx2</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00866">866</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a8816685f82cce0b615b2d381fd2827a4" name="a8816685f82cce0b615b2d381fd2827a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8816685f82cce0b615b2d381fd2827a4">&#9670;&#160;</a></span>CopyWalker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CopyWalker </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>in</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copia por completo el estado y las coordenadas de <code>in</code> sobre <code>out</code>. </p>
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00189">189</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a9f164ae1993bc380766fbca0359e4b78" name="a9f164ae1993bc380766fbca0359e4b78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9f164ae1993bc380766fbca0359e4b78">&#9670;&#160;</a></span>CopyWalkerCoord()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void CopyWalkerCoord </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structWalker.html">Walker</a> *&#160;</td>
+          <td class="paramname"><em>in</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00849">849</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a1c3d3026e49fb11e2479a9758268d557" name="a1c3d3026e49fb11e2479a9758268d557"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c3d3026e49fb11e2479a9758268d557">&#9670;&#160;</a></span>VectorToWalkerCompare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int VectorToWalkerCompare </td>
+          <td>(</td>
+          <td class="paramtype">const DOUBLE **&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structWalker.html">Walker</a>&#160;</td>
+          <td class="paramname"><em>y</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00903">903</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+<a id="a186f4b5bd5b4844f830ab12d888d8d0a" name="a186f4b5bd5b4844f830ab12d888d8d0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a186f4b5bd5b4844f830ab12d888d8d0a">&#9670;&#160;</a></span>WalkerCompare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int WalkerCompare </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structWalker.html">Walker</a>&#160;</td>
+          <td class="paramname"><em>x</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structWalker.html">Walker</a>&#160;</td>
+          <td class="paramname"><em>y</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definición en la línea <a class="el" href="memory_8c_source.html#l00879">879</a> del archivo <a class="el" href="memory_8c_source.html">memory.c</a>.</p>
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="memory_8h.html">memory.h</a></li>
+    <li class="footer">Generado por <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
+</body>
+</html>

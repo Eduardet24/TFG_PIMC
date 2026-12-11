@@ -1,11 +1,17 @@
-/*rw.h*/
+/**
+ * @file rw.h
+ * @brief Declaraciones de lectura de configuración (`MC.cfg`) y escritura de resultados en disco.
+ */
 
 #ifndef _RW_H_
 #define _RW_H_
 
 #include "main.h"
 
+/** @brief Lee `MC.cfg` del directorio de trabajo y rellena los parámetros globales (con hook a `PIMCLoadParameter`). */
 int LoadParameters(void);
+
+/** @brief Carga las coordenadas iniciales de todos los walkers desde `file_particles`. */
 int LoadParticleCoordinates(void);
 void LoadParametersSk(void);
 
@@ -21,7 +27,10 @@ int SaveTBDM(void);
 int SaveOBDMMatrix(void);
 int SaveTBDMMatrix(void);
 int SavePairDistribution(void);
+/** @brief Escribe en disco la distribución radial `RD` (y `RD_pure` en DMC) acumulada en el bloque. */
 int SaveRadialDistribution(void);
+
+/** @brief Cierra los descriptores persistentes de salida de la distribución radial. */
 void CloseRadialDistribution(void);
 int SaveRadialZDistribution(void);
 int LoadRadialZDistribution(void);
