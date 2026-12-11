@@ -1,4 +1,10 @@
-/* normal random generator (polar coordinates method) typed by Astrakharchik Gregory '98 */
+/**
+ * @file randnorm.c
+ * @brief Generadores de números aleatorios uniformes (@c ran2 / @c ran2parallel) y gaussianos.
+ *
+ * Incluye la versión paralela para OpenMP con estado aislado por hilo y relleno
+ * a línea de caché (64 bytes) para evitar false sharing.
+ */
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
@@ -183,7 +189,12 @@ double genrand(void) {
     /* return y; */ /* for integer generation */
 }
 
-/*********************** Initialize random generator **************************/
+/**
+ * @brief Inicializa el generador secuencial de números aleatorios (@c ran2 o @c rand).
+ *
+ * Con @c USE_RAN2_GENERATOR convierte la semilla a negativa y hace una llamada inicial
+ * a ran2() para rellenar su tabla de barajado antes de empezar la simulación.
+ */
 void RandInit(void) {
 #ifdef USE_RAN2_GENERATOR
   rand_seed = (RAN2_SEED > 0) ? -(long int)RAN2_SEED : ((RAN2_SEED < 0) ? (long int)RAN2_SEED : -1023L);
@@ -198,9 +209,16 @@ void RandInit(void) {
   if(RandomSys()>1) Error("bad implementation of RandomSys(). It should not produce numbers larger than 1");
 }
 
-/******************************** Random normal ******************************/
-// sigma is standard deviation
-// mu is the mean value
+/**
+ * @brief Genera un par de variables aleatorias gaussianas independientes de media 0.
+ *
+ * Utiliza el método polar de Marsaglia sobre el disco unidad @f$ S = V_1^2 + V_2^2 \in (0, 1) @f$.
+ *
+ * @param x1 Salida para la primera variable normal.
+ * @param x2 Salida para la segunda variable normal.
+ * @param dummy Parámetro heredado sin uso (media fija en 0).
+ * @param sigma Desviación estándar deseada.
+ */
 void RandomNormal(DOUBLE *x1, DOUBLE *x2, const DOUBLE dummy, const DOUBLE sigma) {
   //static int first_time = ON;
   DOUBLE U1, U2;
@@ -232,7 +250,18 @@ void RandomNormal(DOUBLE *x1, DOUBLE *x2, const DOUBLE dummy, const DOUBLE sigma
 
 /**************************** Random normal 3 ********************************/
 #ifdef TRIAL_3D
-// return (x,y,z)
+/**
+ * @brief Genera tres variables gaussianas independientes @c (x1, x2, x3) en 3D.
+ *
+ * Bajo OpenMP evita variables @c static compartidas entre hilos llamando dos veces
+ * a RandomNormal() para no provocar condiciones de carrera.
+ *
+ * @param x1 Salida para la componente x.
+ * @param x2 Salida para la componente y.
+ * @param x3 Salida para la componente z.
+ * @param dummy Parámetro heredado sin uso.
+ * @param sigma Desviación estándar de cada componente.
+ */
 void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const DOUBLE sigma) {
 #ifdef _OPENMP
   DOUBLE unused;
@@ -267,7 +296,15 @@ void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const
 #endif
 
 #ifdef TRIAL_2D
-// return (x,y)
+/**
+ * @brief Genera dos variables gaussianas independientes en los ejes activos de 2D (@c x1, @c x2).
+ *
+ * @param x1 Salida para la componente x.
+ * @param x2 Salida para la componente y.
+ * @param x3 Sin modificar en 2D.
+ * @param dummy Parámetro heredado sin uso.
+ * @param sigma Desviación estándar.
+ */
 void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const DOUBLE sigma) {
   DOUBLE phi, R;
 
@@ -280,7 +317,15 @@ void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const
 #endif
 
 #ifdef TRIAL_1D
-// return (x) or (z)
+/**
+ * @brief Genera una variable gaussiana en el eje activo de 1D (@c x1 bajo @c BC_1DPBC_X, @c x3 en otro caso).
+ *
+ * @param x1 Salida en x si está definido @c BC_1DPBC_X.
+ * @param x2 Sin modificar en 1D.
+ * @param x3 Salida en z en trampa abierta o @c BC_1DPBC_Z.
+ * @param dummy Parámetro heredado sin uso.
+ * @param sigma Desviación estándar.
+ */
 void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const DOUBLE sigma) {
   DOUBLE phi, R;
 
@@ -326,6 +371,14 @@ void RandomNormal3(DOUBLE *x1, DOUBLE *x2, DOUBLE *x3, const DOUBLE dummy, const
 #define EPS 1.2e-7
 #define RNMX (1.0-EPS)
 
+/**
+ * @brief Generador secuencial uniforme @c ran2 de L'Ecuyer en el intervalo (0, 1).
+ *
+ * Se inicializa pasando un valor negativo o nulo en @p idum (o la primera vez que se llama).
+ *
+ * @param idum Puntero a la semilla/estado entero del generador.
+ * @return Número pseudoaleatorio uniforme en (0, RNMX].
+ */
 DOUBLE ran2(long *idum) {
    int j;
    long k;
@@ -383,21 +436,37 @@ DOUBLE ran2(long *idum) {
 } /* ran2 */
 
 /**************************** Ran2 parallel **********************************/
+/**
+ * @brief Estado interno del generador @c ran2 privado para cada hilo OpenMP.
+ */
 typedef struct {
-   long idum;
-   long idum2;
-   long iy;
-   int initialized;
-   long iv[NTAB];
+   long idum;           /**< Semilla activa del primer LCG. */
+   long idum2;          /**< Semilla activa del segundo LCG. */
+   long iy;             /**< Última salida extraída de la tabla de barajado. */
+   int initialized;     /**< 1 si la tabla @c iv ya fue inicializada para este hilo. */
+   long iv[NTAB];       /**< Tabla de barajado de Bays-Durham. */
 } Ran2ThreadStateCore;
 
+/**
+ * @brief Contenedor alineado a múltiplo de 64 bytes para evitar false sharing entre hilos.
+ */
 typedef struct {
-   Ran2ThreadStateCore core;
-   char cache_pad[64 - (sizeof(Ran2ThreadStateCore) % 64)];
+   Ran2ThreadStateCore core;                             /**< Estado real de ran2 del hilo. */
+   char cache_pad[64 - (sizeof(Ran2ThreadStateCore) % 64)]; /**< Relleno hasta completar la línea de caché. */
 } Ran2ThreadState;
 
 static Ran2ThreadState ran2_state_parallel[OPENMP_MAX_NPROC];
 
+/**
+ * @brief Versión segura en OpenMP de @c ran2 con estado independiente por hilo.
+ *
+ * Si @c *idum <= 0 o el hilo aún no se ha inicializado, siembra la tabla privada
+ * del hilo y limpia el marcador en @c *idum a 1 para evitar escrituras posteriores
+ * sobre el vector compartido @c rand_seed_parallel[].
+ *
+ * @param idum Puntero a la semilla inicial del hilo actual.
+ * @return Número pseudoaleatorio uniforme en (0, RNMX].
+ */
 DOUBLE ran2parallel(long *idum) {
    int j;
    long k;

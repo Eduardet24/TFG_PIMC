@@ -1,4 +1,7 @@
-/*quantities.c*/
+/**
+ * @file quantities.c
+ * @brief Cálculo de energías y observables físicos en VMC, DMC y PIMC (incluyendo sector Z del Worm).
+ */
 
 #include <memory.h>
 #include <stdio.h>
@@ -20,8 +23,11 @@
 #include "mymath.h"
 #include MATHINCLUDE
 
-DOUBLE Ekin_prim = 0.; // Primitive kinetic energy estimator
+/** @brief Estimador primitivo (Feynman-Barker) de la energía cinética por partícula. */
+DOUBLE Ekin_prim = 0.;
 
+/* Activa el camino rápido y el estimador virial centroidal cuando el potencial
+   externo es únicamente la trampa armónica abierta sin interacciones. */
 #if defined(TRAP_POTENTIAL) && defined(BC_ABSENT) && defined(INTERACTION_ABSENT) && \
     !defined(SPECKLES) && !defined(VEXT_SPLINE_1D) && !defined(VEXT_COS2) && \
     !defined(VEXT_SOLITON_FIXED_PHASE) && !defined(EXTERNAL_POTENTIAL_Uo_R2) && \
@@ -38,6 +44,9 @@ static DOUBLE *pimc_virial_buf = NULL;
 static int pimc_virial_cap = 0;
 static int pimc_scratch_atexit_registered = 0;
 
+/**
+ * @brief Libera al terminar el programa los búferes auxiliares usados en MeasurePIMCSectorZ().
+ */
 static void FreePIMCScratch(void) {
 #ifdef WORM_ALGORITHM
   if(pimc_visited != NULL) {
@@ -54,6 +63,12 @@ static void FreePIMCScratch(void) {
 }
 
 #ifdef WORM_ALGORITHM
+/**
+ * @brief Reserva o amplía el vector @c pimc_visited para recorrer ciclos de permutación.
+ *
+ * @param n_particles Número de partículas del sistema.
+ * @return 1 si el búfer está disponible, 0 si falló @c realloc.
+ */
 static int EnsurePIMCVisited(int n_particles) {
   if(!pimc_scratch_atexit_registered) {
     atexit(FreePIMCScratch);
@@ -69,6 +84,16 @@ static int EnsurePIMCVisited(int n_particles) {
 }
 #endif
 
+/**
+ * @brief Reserva o amplía el búfer de 9 vectores por partícula usado en el virial sin Worm.
+ *
+ * Almacena la posición de referencia @c (ref_x, ref_y, ref_z) del primer bead vivo
+ * y las sumas @c sum(dx), @c sum(dx^2) en los tres ejes para calcular la varianza
+ * respecto al centroide sin una segunda pasada sobre los beads.
+ *
+ * @param n_particles Número de partículas del sistema.
+ * @return 1 si el búfer está listo, 0 si falló @c realloc.
+ */
 static int EnsurePIMCVirialBuf(int n_particles) {
   if(!pimc_scratch_atexit_registered) {
     atexit(FreePIMCScratch);
@@ -83,18 +108,26 @@ static int EnsurePIMCVirialBuf(int n_particles) {
   return (pimc_virial_buf != NULL);
 }
 
-/********************************* Energy ************************************/
-/** @brief Unified Sector-Z measurement for PIMC (energy, radial density, permutations, superfluidity).
- *  @param Epot Pointer to the potential energy.
- *  @param Ekin Pointer to the kinetic energy.
- *  @param Eff Pointer to the effective energy.
- *  @param Edamping Pointer to the damping energy.
- *  @param Eint Pointer to the interaction energy.
- *  @param Eext Pointer to the external energy.
- *  @param do_rad Nonzero to accumulate RD/RDz/RD_MATRIX/R2 in the same bead pass.
- *  @param do_worm_perm Nonzero to accumulate worm permutation cycle statistics.
- *  @param do_worm_sf Nonzero to accumulate worm superfluid estimator.
- *  @return The total energy of the system.
+/********************************* Energía PIMC ******************************/
+/**
+ * @brief Medición unificada en sector Z para PIMC (energía, densidad radial, ciclos y superfluidez).
+ *
+ * Hace una única pasada sobre todas las rodajas y partículas para ahorrar recorridos
+ * de memoria. Calcula siempre el estimador primitivo de Feynman-Barker en @c Ekin_prim;
+ * en trampa armónica pura devuelve en @c *Ekin el estimador virial centroidal
+ * (menor varianza cuando @c Nwalkers crece), teniendo en cuenta el número de ciclos
+ * cerrados @c num_cycles si hay permutaciones bosónicas.
+ *
+ * @param Epot Salida para la energía potencial total por partícula.
+ * @param Ekin Salida para la energía cinética por partícula.
+ * @param Eff Salida para la energía efectiva (siempre 0 en PIMC).
+ * @param Edamping Salida para la energía de amortiguamiento (siempre 0 en PIMC).
+ * @param Eint Salida para la energía de interacción por partícula.
+ * @param Eext Salida para la energía del potencial externo por partícula.
+ * @param do_rad Si es distinto de 0, rellena RD, RDz, RD_MATRIX y momentos R2/R4.
+ * @param do_worm_perm Si es distinto de 0, clasifica longitudes de ciclo en sector Z.
+ * @param do_worm_sf Si es distinto de 0, acumula el estimador de área o winding para rho_s/rho.
+ * @return Energía total por partícula (@c *Epot + *Ekin).
  */
 DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
                           DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext,
@@ -469,7 +502,7 @@ DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
   *Eext = external / ((DOUBLE) terms * N);
   *Eint = interaction / ((DOUBLE) terms * N);
   *Epot = *Eext + *Eint;
-  // Primitive kinetic energy estimator (Feynman-Barker formula requested by professor):
+  /* Estimador primitivo de Feynman-Barker: D/(2*tau) - <dr^2>/(2*tau^2). */
   Ekin_prim = D / (2. * tau) - spring / (2. * (DOUBLE) terms * tau * tau * N);
 
 #ifdef WORM_ALGORITHM
@@ -481,6 +514,8 @@ DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
 #endif
     int num_cycles = 0;
     int cycle_ok = 0;
+    /* Recorremos cada ciclo cerrado una sola vez para obtener a la vez su longitud L
+       y la dispersión de sus beads respecto a su centroide (identidad sum(dx^2) - sum(dx)^2 / M). */
     if(worm_closed && (do_worm_perm || do_virial) && EnsurePIMCVisited(N)) {
       int total_limit = N * Nwalkers;
       cycle_ok = 1;
@@ -545,6 +580,8 @@ DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
 
 #ifdef PIMC_PURE_HARMONIC_TRAP
     if(worm_closed && cycle_ok) {
+      /* En bosones permutados solo hay un modo cero térmico por cada ciclo cerrado,
+         de modo que el término clásico D*T/2 va escalado por num_cycles / N. */
       DOUBLE zero_mode_factor = (DOUBLE)num_cycles / (DOUBLE)N;
       *Ekin = (D * T / 2.) * zero_mode_factor + virial / (2. * (DOUBLE) terms * N);
       *Eff = *Edamping = 0.;
@@ -555,6 +592,8 @@ DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
 #endif
 
 #ifdef PIMC_PURE_HARMONIC_TRAP
+  /* Sin Worm (partículas distinguibles), cada partícula forma un ciclo de longitud 1:
+     Ekin_virial = D*T/2 + (1/(2*M*N)) * sum_{p,w} omega^2 * (r_{p,w} - r_bar_p)^2. */
   if(use_nonworm_virial && terms > 0) {
     DOUBLE inv_terms = 1.0 / (DOUBLE)terms;
     for(particle=0; particle<N; particle++) {
@@ -573,7 +612,19 @@ DOUBLE MeasurePIMCSectorZ(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff,
   return *Epot + *Ekin;
 }
 
-// returns energy of the system averaged over all walkers
+/**
+ * @brief Devuelve la energía media por partícula sobre todos los walkers vivos.
+ *
+ * En modo PIMC delega directamente en MeasurePIMCSectorZ() sin activar medidas extra.
+ *
+ * @param Epot Salida para la energía potencial por partícula.
+ * @param Ekin Salida para la energía cinética por partícula.
+ * @param Eff Salida para la energía efectiva.
+ * @param Edamping Salida para la energía de amortiguamiento.
+ * @param Eint Salida para la energía de interacción por partícula.
+ * @param Eext Salida para la energía del potencial externo por partícula.
+ * @return Energía total por partícula (@c *Epot + *Ekin).
+ */
 DOUBLE Energy(DOUBLE *Epot, DOUBLE *Ekin, DOUBLE *Eff, DOUBLE *Edamping, DOUBLE *Eint, DOUBLE *Eext) {
   DOUBLE dEpot, dEkin, dEff, dEdamping, dEint, dEext;
   int w;
@@ -1786,7 +1837,14 @@ void MeasureRadialDistribution(void) {
   //RDz.r4 = Sqrt(RDz.r4);
 }
 
-/**************************** radial distribution walker **********************/
+/**
+ * @brief Acumula la distribución radial (@c RD, @c RDz y @c RD_MATRIX) para un walker concreto.
+ *
+ * Usa operaciones atómicas de OpenMP en los contadores compartidos para poder
+ * llamarla desde bucles paralelos sin condiciones de carrera.
+ *
+ * @param W Puntero al walker cuyas posiciones se van a registrar.
+ */
 void MeasureRadialDistributionWalker(struct Walker *W) {
   int i, n, nx, ny;
   DOUBLE r2, r, z2, R2, Z2, R4, Z4;

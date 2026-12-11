@@ -1,4 +1,7 @@
-/*memory.h*/
+/**
+ * @file memory.h
+ * @brief Declaraciones y macros para reserva contigua y copia de walkers y mallas.
+ */
 
 #ifndef _MEMORY_H_
 #define _MEMORY_H_
@@ -8,9 +11,19 @@
 #include "utils.h"
 
 void AllocateWFGrid(struct Grid *G, unsigned long int size);
+/**
+ * @brief Reserva los vectores de coordenadas y arreglos auxiliares de un walker.
+ * @param W Puntero al walker a inicializar.
+ */
 void AllocateSingleWalker(struct Walker* W);
 void AllocateWalkers(void);
 void AllocateGrids(void);
+
+/**
+ * @brief Copia por completo el estado y las coordenadas de @p in sobre @p out.
+ * @param out Walker destino (ya reservado).
+ * @param in Walker origen.
+ */
 void CopyWalker(struct Walker *out, const struct Walker *in);
 void CopyWalkerCoord(struct Walker *out, const struct Walker *in);
 void CopyRawVectorToWalkerDisplace_i_j(DOUBLE *r, struct Walker *W, int index1, DOUBLE dx1, int index2, DOUBLE dx2);
@@ -18,6 +31,7 @@ int WalkerCompare(const struct Walker x, const struct Walker y);
 int VectorToWalkerCompare(const DOUBLE **x, const struct Walker y);
 
 extern void* Calloc(const char* name, unsigned length, size_t size);
+/** @brief Reserva una matriz 2D @c [dim1][dim2] en un bloque contiguo de memoria. */
 extern void* CallocContiguous2D(const char* name, unsigned dim1, unsigned dim2, char *type);
 extern void* CallocContiguous3D(const char* name, unsigned dim1, unsigned dim2, unsigned dim3, char *type);
 

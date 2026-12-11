@@ -1,4 +1,7 @@
-/*rw.c*/
+/**
+ * @file rw.c
+ * @brief Lectura de parámetros (@c MC.cfg), carga de coordenadas y escritura con búfer en disco.
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,10 +26,17 @@
 #define CHECK(text, type, address) { if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { Message("\n  %s" type, text, *address); } continue; } }
 #define CHECKs(text, type, address) { if(strcmp(ch,text)==0) { if(fscanf(in, type, address) == 1) { Message("\n  %s%s", text, address); } continue; } }
 
-/******************************** Load Config ******************************/
+/**
+ * @brief Lee @c MC.cfg clave por clave (sin espacio antes de @c =) y deriva constantes auxiliares.
+ *
+ * El búfer de lectura @c ch tiene tamaño 512 con formato @c "%511s" y las rutas se
+ * acotan con @c "%24s" para evitar desbordamientos de pila detectados con AddressSanitizer.
+ *
+ * @return 0 al terminar de cargar la configuración.
+ */
 int LoadParameters(void) {
   FILE *in;
-  char ch[512]; //cambio de 100 a 512 por core dumped al compilar con --> gcc -g -fsanitize=address -fopenmp *.c -o MC -lm
+  char ch[512]; /* Tamaño ampliado (antes 100) + límite %511s para evitar desbordamientos bajo ASan. */
 
   Message("Loading parameters ... ");
   in = fopen(INPATH "MC.cfg", "r");
@@ -678,7 +688,15 @@ int LoadParameters(void) {
   return 0;
 }
 
-/************************* Load Particle Coordinates *************************/
+/**
+ * @brief Carga desde @c file_particles las posiciones iniciales de los walkers/beads.
+ *
+ * Si la ruta es absoluta o empieza por @c "./" la abre tal cual; si no, le antepone
+ * @c INPATH con @c snprintf. Comprueba los retornos de @c fscanf para detectar ficheros
+ * truncados antes de seguir con datos basura.
+ *
+ * @return 0 si todas las coordenadas se cargaron correctamente.
+ */
 int LoadParticleCoordinates(void) {
   FILE *in;
   int w, i;
@@ -978,12 +996,18 @@ static FILE *pimc_energy_out = NULL;
 static int pimc_energy_initialized = OFF;
 static int pimc_energy_atexit_registered = OFF;
 
+/**
+ * @brief Vuelca a disco lo que haya pendiente en el búfer de @c file_energy.
+ */
 void FlushEnergyPIMC(void) {
   if(pimc_energy_out != NULL) {
     fflush(pimc_energy_out);
   }
 }
 
+/**
+ * @brief Cierra el fichero persistente de energías PIMC (también registrado en @c atexit).
+ */
 void CloseEnergyPIMC(void) {
   if(pimc_energy_out != NULL) {
     fclose(pimc_energy_out);
@@ -991,6 +1015,19 @@ void CloseEnergyPIMC(void) {
   }
 }
 
+/**
+ * @brief Registra una medida de energía PIMC (@c Etot, @c Epot, @c Ekin, @c Ekin_prim) en @c file_energy.
+ *
+ * Abre el fichero una sola vez con búfer de 64 KB para reducir llamadas al sistema.
+ * Si @c file_append está activo, verifica primero que la cabecera existente coincida
+ * con las 4 columnas PIMC antes de añadir datos al final.
+ *
+ * @param E Energía total por partícula.
+ * @param Epot Energía potencial por partícula.
+ * @param Ekin Energía cinética por partícula (virial si aplica).
+ * @param Ekin_prim Energía cinética con el estimador primitivo.
+ * @return 0 si todo fue bien o @c save_energy_iter == 0; 1 en caso de error de E/S o formato incompatible.
+ */
 int SaveEnergyPIMC(DOUBLE E, DOUBLE Epot, DOUBLE Ekin, DOUBLE Ekin_prim) {
   char header[128];
   const char *header_text = "# Etot Epot Ekin Ekin_prim";
@@ -1386,6 +1423,9 @@ static FILE *rd_out = NULL;
 static FILE *rd_out_pure = NULL;
 static int rd_atexit_registered = OFF;
 
+/**
+ * @brief Cierra los descriptores persistentes usados al guardar la distribución radial.
+ */
 void CloseRadialDistribution(void) {
   if(rd_out != NULL) {
     fclose(rd_out);
@@ -1397,6 +1437,14 @@ void CloseRadialDistribution(void) {
   }
 }
 
+/**
+ * @brief Normaliza y guarda en disco el perfil radial @c RD acumulado (y @c RD_pure en DMC).
+ *
+ * Mantiene abierto el fichero con búfer de 64 KB y hace @c fflush al final de cada
+ * bloque para reducir el coste de E/S en campañas largas.
+ *
+ * @return 0 si escribió el bloque correctamente, 1 si no había medidas o falló la apertura.
+ */
 int SaveRadialDistribution(void) {
   int i;
   DOUBLE r;

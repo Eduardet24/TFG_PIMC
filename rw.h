@@ -1,11 +1,17 @@
-/*rw.h*/
+/**
+ * @file rw.h
+ * @brief Declaraciones de lectura de configuración (@c MC.cfg) y escritura de resultados en disco.
+ */
 
 #ifndef _RW_H_
 #define _RW_H_
 
 #include "main.h"
 
+/** @brief Lee @c MC.cfg del directorio de trabajo y rellena los parámetros globales de la simulación. */
 int LoadParameters(void);
+
+/** @brief Carga las coordenadas iniciales de todos los walkers desde @c file_particles. */
 int LoadParticleCoordinates(void);
 void LoadParametersSk(void);
 
@@ -15,8 +21,13 @@ int SaveCoordinates(char *file_particles);
 int SaveEnergyVMC(DOUBLE E, DOUBLE EFF);
 int SaveEnergyDMC(DOUBLE E);
 int SaveEnergyCls(DOUBLE E);
+/** @brief Escribe una línea de energías PIMC (@c Etot, @c Epot, @c Ekin, @c Ekin_prim) en @c file_energy. */
 int SaveEnergyPIMC(DOUBLE E, DOUBLE Epot, DOUBLE Ekin, DOUBLE Ekin_prim);
+
+/** @brief Fuerza el volcado a disco del búfer de @c file_energy sin cerrar el fichero. */
 void FlushEnergyPIMC(void);
+
+/** @brief Cierra el descriptor persistente de @c file_energy si estaba abierto. */
 void CloseEnergyPIMC(void);
 int SaveOBDM(void);
 int SaveOBDMpure(void);
@@ -24,7 +35,10 @@ int SaveTBDM(void);
 int SaveOBDMMatrix(void);
 int SaveTBDMMatrix(void);
 int SavePairDistribution(void);
+/** @brief Escribe en disco la distribución radial @c RD (y @c RD_pure en DMC) acumulada en el bloque. */
 int SaveRadialDistribution(void);
+
+/** @brief Cierra los descriptores persistentes de salida de la distribución radial. */
 void CloseRadialDistribution(void);
 int SaveRadialZDistribution(void);
 int LoadRadialZDistribution(void);

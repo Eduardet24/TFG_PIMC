@@ -1,3 +1,8 @@
+/**
+ * @file main.h
+ * @brief Macros de configuración en compilación, estructuras globales y estado compartido del motor MC/PIMC/Worm.
+ */
+
 #ifndef __MAIN_H_
 #define __MAIN_H_
 
@@ -274,7 +279,7 @@
 //#define FIRST_PARTICLE_IS_NOT_MOVED // pin position of 1st particlr
 //#define PAIR_DISTRBUTION_EMPTINESS_FORMATION_PROBABILITY_1D // calculate probability of a gap of size x between in particles in 1D
 
-// select dimensionality
+/* Selección de dimensión: se puede fijar desde el Makefile con -DTRIAL_1D/2D/3D (por defecto 2D). */
 #if !defined(TRIAL_1D) && !defined(TRIAL_2D) && !defined(TRIAL_3D)
 #  define TRIAL_2D
 #endif
@@ -282,11 +287,11 @@
 #  error "Define exactly one of TRIAL_1D, TRIAL_2D, or TRIAL_3D"
 #endif
 
-/* define ONLY ONE of following boundary conditions */
+/* Condiciones de contorno: por defecto espacio abierto (BC_ABSENT) si no se pasa otra macro al compilar. */
 #if !defined(BC_ABSENT) && !defined(BC_1DPBC_Z) && !defined(BC_1DPBC_X) && \
     !defined(BC_2DPBC_SQUARE) && !defined(BC_2DPBC_HEXAGON) && !defined(BC_2DPBC_NON_ORTHOGONAL) && \
     !defined(BC_3DPBC_CUBE) && !defined(BC_3DPBC_TRUNCATED_OCTAHEDRON) && !defined(BC_SPHERE)
-#  define BC_ABSENT /* free boundary condition */
+#  define BC_ABSENT /**< Sin condiciones periódicas (trampa abierta). */
 #endif
 //#define  BC_1DPBC_Z   /* boundary condition in Z direction */
 //#define  BC_1DPBC_X   /* boundary condition in X direction */
@@ -297,7 +302,7 @@
 //#define  BC_3DPBC_TRUNCATED_OCTAHEDRON /* overlap between cube and |x-L/2|+|y-L/2|+|z-L/2| < 3L/4 */
 //#define  BC_SPHERE   /* sphere of size Rsphere */
 
-/* define if trap potential is present */
+/* Trampa armónica externa: activa por defecto salvo que se compile con -DNO_TRAP_POTENTIAL. */
 #if defined(TRAP_POTENTIAL) && defined(NO_TRAP_POTENTIAL)
 #  error "TRAP_POTENTIAL and NO_TRAP_POTENTIAL cannot both be defined"
 #endif
@@ -307,7 +312,8 @@
 #  endif
 #endif
 
-/* Exact Fourier-mode sampling for noninteracting particles in a harmonic trap. */
+/* Muestreo exacto en modos normales de Fourier para partículas no interactuantes en trampa armónica.
+   Se desactiva desde el Makefile pasando -DNO_PIMC_HARMONIC_NORMAL_MODES. */
 #if defined(PIMC_HARMONIC_NORMAL_MODES) && defined(NO_PIMC_HARMONIC_NORMAL_MODES)
 #  error "PIMC_HARMONIC_NORMAL_MODES and NO_PIMC_HARMONIC_NORMAL_MODES cannot both be defined"
 #endif
@@ -317,9 +323,9 @@
 #  endif
 #endif
 
-/* Algoritmo Worm (Prokof'ev-Svistunov) para estadística de Bose-Einstein (1D/2D/3D).
-   Requiere: PIMC + INTERACTION_ABSENT (+ BC_ABSENT o PBC ortogonales).
-   Definir NO_WORM_ALGORITHM al compilar para desactivarlo sin editar main.h. */
+/* Algoritmo Worm (Prokof'ev-Svistunov) para bosones en 1D, 2D o 3D.
+   Requiere INTERACTION_ABSENT y espacio abierto o PBC ortogonales.
+   Se desactiva desde el Makefile con -DNO_WORM_ALGORITHM. */
 #if defined(WORM_ALGORITHM) && defined(NO_WORM_ALGORITHM)
 #  error "WORM_ALGORITHM and NO_WORM_ALGORITHM cannot both be defined"
 #endif
@@ -1345,7 +1351,7 @@ extern int Kurbakov_BC;
 extern DOUBLE Kurbakov_softcore;
 extern DOUBLE m_mu;
 extern int check_kinetic_energy;
-extern int save_energy_iter;
+extern int save_energy_iter; /**< 1: guarda energías por iteración en oute.dat; 0: solo guarda resúmenes por bloque. */
 extern DOUBLE one_body_momentum_i;
 extern DOUBLE one_body_momentum_k;
 extern DOUBLE E_from_growth_estimator;
@@ -1354,74 +1360,75 @@ extern DOUBLE Rnow;
 extern DOUBLE sum_of_two_wavefunctions_parameter1, sum_of_two_wavefunctions_parameter2, sum_of_two_wavefunctions_alpha;
 extern DOUBLE numeric_derivative_dr;
 
-/* Variables globales del algoritmo worm */
+/* Variables globales del algoritmo Worm (estado, tasas de aceptación y observables) */
 #ifdef WORM_ALGORITHM
-extern int worm_open;       /* 0 = sector-Z (anillos cerrados), 1 = sector-G (cadena abierta) */
-extern int worm_bead;       /* índice del bead donde está ira (cabeza del gusano) */
-extern int worm_particle;   /* índice de la partícula del gusano */
-extern int worm_bead_masha; /* índice del bead donde está masha (cola del gusano) */
-extern int worm_particle_masha; /* índice de la partícula donde está masha */
-extern long long worm_count_Z; /* pasos en sector Z */
-extern long long worm_count_G; /* pasos en sector G */
-extern long long worm_try_open;
-extern long long worm_acc_open;
-extern long long worm_try_close;
-extern long long worm_acc_close;
-extern long long worm_try_advance;
-extern long long worm_acc_advance;
-extern long long worm_try_recede;
-extern long long worm_acc_recede;
-extern long long worm_try_iramove;
-extern long long worm_acc_iramove;
-extern long long worm_try_swap;
-extern long long worm_acc_swap;
-extern int worm_max_gap_observed;
-extern long long *worm_gap_histogram;
-extern long long *worm_cycle_histogram;
-extern long long worm_cycle_samples;
-extern DOUBLE worm_C;       /* parámetro de fugacidad efectiva */
-extern int worm_swap_enabled; /* 1: permutaciones bosónicas (Swap activo), 0: distinguibles (sin Swap) */
-extern int worm_save_snapshots; /* 1: guarda outworm_snapshots.dat, 0: desactivado por defecto */
-extern int **worm_next;     /* puntero al siguiente en tiempo imaginario */
-extern int **worm_prev;     /* puntero al anterior en tiempo imaginario */
-extern DOUBLE worm_obdm_max; /* rango espacial máximo para histograma OBDM [-max, max] */
-extern int worm_obdm_grid;   /* resolución de la matriz OBDM */
-extern DOUBLE worm_nk_max;   /* momento máximo k_max para distribución de momentos n(k) */
-extern int worm_nk_grid;     /* número de puntos de malla en k para n(k) */
-extern long long worm_obdm_samples_gap1; /* muestras acumuladas con gap == 1 */
-extern long long worm_obdm_samples_all;  /* muestras acumuladas con cualquier gap */
-extern long long **worm_obdm_matrix;     /* histograma 2D \rho_1(x, x') con gap == 1 */
-extern long long *worm_obdm_dist;        /* histograma 1D de distancia s = |r_ira - r_masha| */
-extern long long **worm_obdm_radial;     /* histograma 2D radial \rho_1(r_ira, r_masha) */
-extern long long **worm_obdm_matrix_all; /* histograma 2D para todos los gaps */
-extern long long *worm_obdm_dist_all;    /* histograma 1D de distancia para todos los gaps */
+extern int worm_open;                   /**< Sector actual: 0 = sector Z (cerrado), 1 = sector G (abierto). */
+extern int worm_bead;                   /**< Rodaja temporal donde se encuentra la cabeza Ira (-1 en Z). */
+extern int worm_particle;               /**< Partícula asociada a la cabeza Ira (-1 en Z). */
+extern int worm_bead_masha;             /**< Rodaja temporal donde se encuentra la cola Masha (-1 en Z). */
+extern int worm_particle_masha;         /**< Partícula asociada a la cola Masha (-1 en Z). */
+extern long long worm_count_Z;          /**< Subpasos acumulados en sector Z. */
+extern long long worm_count_G;          /**< Subpasos acumulados en sector G. */
+extern long long worm_try_open;         /**< Intentos totales de WormOpenMove(). */
+extern long long worm_acc_open;         /**< Movimientos Open aceptados. */
+extern long long worm_try_close;        /**< Intentos totales de WormCloseMove(). */
+extern long long worm_acc_close;        /**< Movimientos Close aceptados. */
+extern long long worm_try_advance;      /**< Intentos totales de WormAdvanceMove(). */
+extern long long worm_acc_advance;      /**< Movimientos Advance aceptados. */
+extern long long worm_try_recede;       /**< Intentos totales de WormRecedeMove(). */
+extern long long worm_acc_recede;       /**< Movimientos Recede aceptados. */
+extern long long worm_try_iramove;      /**< Intentos totales de WormIraSpatialMove(). */
+extern long long worm_acc_iramove;      /**< Desplazamientos espaciales de Ira aceptados. */
+extern long long worm_try_swap;         /**< Intentos totales de WormSwapMove(). */
+extern long long worm_acc_swap;         /**< Intercambios Swap aceptados. */
+extern int worm_max_gap_observed;       /**< Máxima separación temporal (gap) vista durante la simulación. */
+extern long long *worm_gap_histogram;   /**< Histograma de frecuencias por valor de gap en sector G. */
+extern long long *worm_cycle_histogram; /**< Histograma de ciclos cerrados ponderado por longitud L = 1..N. */
+extern long long worm_cycle_samples;    /**< Número de configuraciones en sector Z usadas para medir ciclos. */
+extern DOUBLE worm_C;                   /**< Fugacidad efectiva que regula el reparto entre sector Z y sector G. */
+extern int worm_swap_enabled;           /**< 1: permite permutaciones bosónicas (Swap); 0: partículas distinguibles. */
+extern int worm_save_snapshots;         /**< 1: guarda capturas antes/después en outworm_snapshots.dat; 0: desactivado. */
+extern int **worm_next;                 /**< Enlaces hacia delante en tiempo imaginario: worm_next[w][i] (-1 si está roto). */
+extern int **worm_prev;                 /**< Enlaces hacia atrás en tiempo imaginario: worm_prev[w][i] (-1 si está roto). */
+extern DOUBLE worm_obdm_max;            /**< Semiancho de la ventana espacial [-max, max] para la OBDM. */
+extern int worm_obdm_grid;              /**< Número de bins por eje de la matriz OBDM y perfiles asociados. */
+extern DOUBLE worm_nk_max;              /**< Momento máximo k_max para muestrear n(k). */
+extern int worm_nk_grid;                /**< Número de puntos en la malla de momentos k. */
+extern long long worm_obdm_samples_gap1; /**< Muestras en sector G con gap == 1. */
+extern long long worm_obdm_samples_all;  /**< Muestras totales en sector G sin filtrar por gap. */
+extern long long **worm_obdm_matrix;     /**< Histograma 2D de rho_1(x, x') con gap == 1. */
+extern long long *worm_obdm_dist;        /**< Histograma 1D de la distancia s = |r_masha - r_ira| con gap == 1. */
+extern long long **worm_obdm_radial;     /**< Histograma 2D conjunto de radios (r_masha, r_ira) con gap == 1. */
+extern long long **worm_obdm_matrix_all; /**< Histograma 2D auxiliar de rho_1 acumulando todos los gaps. */
+extern long long *worm_obdm_dist_all;    /**< Histograma 1D auxiliar de distancias acumulando todos los gaps. */
 void MeasureWormPermutations(void);
 void SaveWormPermutations(const char *filename);
 void MeasureWormOBDM(void);
 void MeasureWormDensityZ1D(void);
 void FlushWormOBDMBlock(void);
 void SaveWormOBDM(const char *filename);
-extern long long worm_sf_samples;
-extern DOUBLE worm_sf_A_sum[3];
-extern DOUBLE worm_sf_A2_sum[3];
-extern DOUBLE worm_sf_Icl_sum[3];
-extern DOUBLE worm_sf_W2_sum;
-extern long long worm_sf_block_samples;
-extern DOUBLE worm_sf_block_A_sum[3];
-extern DOUBLE worm_sf_block_A2_sum[3];
-extern DOUBLE worm_sf_block_Icl_sum[3];
-extern DOUBLE worm_sf_block_W2_sum;
-extern long long worm_sf_num_blocks;
-extern DOUBLE worm_sf_rho_block_mean;
-extern DOUBLE worm_sf_rho_block_m2;
-extern DOUBLE worm_sf_block_weight_sum;
-extern DOUBLE worm_sf_block_weight_sum2;
+extern long long worm_sf_samples;            /**< Muestras totales en sector Z para la fracción superfluida. */
+extern DOUBLE worm_sf_A_sum[3];              /**< Suma global del área vectorial orientada en los 3 ejes. */
+extern DOUBLE worm_sf_A2_sum[3];             /**< Suma global de A_alpha^2 en cada eje. */
+extern DOUBLE worm_sf_Icl_sum[3];            /**< Suma global del momento de inercia clásico I_cl en cada eje. */
+extern DOUBLE worm_sf_W2_sum;                /**< Suma global del winding number al cuadrado (solo PBC). */
+extern long long worm_sf_block_samples;      /**< Muestras de superfluidez acumuladas en el bloque actual. */
+extern DOUBLE worm_sf_block_A_sum[3];        /**< Suma de A_alpha en el bloque actual. */
+extern DOUBLE worm_sf_block_A2_sum[3];       /**< Suma de A_alpha^2 en el bloque actual. */
+extern DOUBLE worm_sf_block_Icl_sum[3];      /**< Suma de I_cl en el bloque actual. */
+extern DOUBLE worm_sf_block_W2_sum;          /**< Suma de W^2 en el bloque actual (solo PBC). */
+extern long long worm_sf_num_blocks;         /**< Número de bloques con muestras válidas de rho_s/rho. */
+extern DOUBLE worm_sf_rho_block_mean;        /**< Media ponderada entre bloques de rho_s/rho (Welford). */
+extern DOUBLE worm_sf_rho_block_m2;          /**< Suma ponderada M2 de desviaciones cuadráticas entre bloques. */
+extern DOUBLE worm_sf_block_weight_sum;      /**< Suma de pesos (muestras por bloque) para rho_s/rho. */
+extern DOUBLE worm_sf_block_weight_sum2;     /**< Suma de pesos al cuadrado para el error estándar ponderado. */
 void MeasureWormSuperfluid(void);
 DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum);
 void AccumulateWormSuperfluidBlock(long long block_samples, DOUBLE rho_s_block);
 void SaveWormSuperfluid(const char *filename);
 #endif
 
-void Measure(int, int);
+/** @brief Ejecuta las medidas de energía y observables físicos del paso actual. */
+void Measure(int block, int iter);
 
 #endif

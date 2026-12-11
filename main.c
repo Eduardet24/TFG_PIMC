@@ -1,4 +1,11 @@
-/*main.c written by G.E. Astrakharchik 2001-2017*/
+/**
+ * @file main.c
+ * @brief Punto de entrada del simulador Monte Carlo (VMC, DMC, clásico y PIMC con algoritmo Worm).
+ *
+ * Basado en el código original de G. E. Astrakharchik (2001-2017), ampliado con
+ * el bucle principal PIMC, separación de sectores Z/G del algoritmo Worm y salida
+ * estadística por bloques.
+ */
 
 #include <stdio.h>
 #include <time.h>
@@ -304,6 +311,18 @@ DOUBLE numeric_derivative_dr = 0.001;
   struct Grid **GridSpin; // [spin1][spin2] array
 #endif
 
+/**
+ * @brief Punto de entrada principal de la simulación Monte Carlo.
+ *
+ * Inicializa generadores aleatorios, lee @c MC.cfg, reserva walkers/beads,
+ * ejecuta los bloques de termalización (@c -blck_heating..-1) y producción
+ * (@c 0..blck-1), y al terminar escribe los resúmenes finales de energía y
+ * observables del algoritmo Worm.
+ *
+ * @param argn Número de argumentos de línea de comandos.
+ * @param argv Vector de argumentos de línea de comandos.
+ * @return 0 si la simulación termina correctamente.
+ */
 int main(int argn, char **argv) {
   DOUBLE sigma, error;
   int w,i;
@@ -1247,6 +1266,8 @@ int main(int argn, char **argv) {
   dt_Kurbakov=dt;
 
 #ifdef WORM_ALGORITHM
+  /* Abrimos los ficheros de series por bloque una sola vez con búfer de 16 KB
+     para evitar abrir/cerrar en disco en cada iteración. */
   if(MC == PIMC) {
     worm_cycle_block_start = (long long*) calloc(N + 1, sizeof(long long));
     worm_energy_block_file = fopen("outworm_energy_blocks.dat", "w");
@@ -1322,13 +1343,13 @@ int main(int argn, char **argv) {
   if(MC == PIMC) {
 #ifdef PIMC_HARMONIC_NORMAL_MODES
 #  ifdef WORM_ALGORITHM
-    /* Muestrear modos normales para todos los anillos cerrados (en Sector Z todos,
-       y en Sector G los ciclos espectadores); mover únicamente la cadena abierta en Sector G */
+    /* Remuestreamos con modos normales todos los anillos cerrados (en sector Z todos;
+       en sector G solo los ciclos espectadores) y movemos aparte la cadena abierta. */
     PIMCMoveHarmonicNormalModes();
     if(worm_open != 0) {
       PIMCMoveOpenWormChain();
     }
-    PIMCWormMoves(); /* actualización del algoritmo worm */
+    PIMCWormMoves(); /* Transiciones Z <-> G y movimientos topológicos del gusano */
 #  else
     PIMCMoveHarmonicNormalModes();
 #  endif
@@ -1430,13 +1451,14 @@ int main(int argn, char **argv) {
 
       if(block >= 0 && iter % Nmeasure == 0) {
 #ifdef WORM_ALGORITHM
-        /* Las medidas canónicas (E, n(r)) se realizan estrictamente en el sector Z */
+        /* En sector Z (anillos cerrados) medimos energías, densidad, ciclos y superfluidez;
+           en sector G (cadena abierta) solo muestreamos la OBDM y n(k). */
         if(worm_open == 0) {
 #endif
           time_simulating += clock() - time_begin;
           Measure(block, (int)iter);
 #ifdef WORM_ALGORITHM
-          /* Acumula densidad marginal 1D en Sector Z sobre la misma malla que la diagonal de la OBDM */
+          /* Acumulamos n_Z(x) en la misma malla que la OBDM para comprobar rho_1(x, x) == n_Z(x). */
           if(MC == PIMC) MeasureWormDensityZ1D();
           if(MC == PIMC && measure_energy) {
             worm_block_energy_sum[0] += E;
@@ -1453,7 +1475,6 @@ int main(int argn, char **argv) {
           if(video) Picture();
 #ifdef WORM_ALGORITHM
         } else {
-          /* En el sector G (cadena abierta), muestreamos la matriz de densidad \rho_1 */
           MeasureWormOBDM();
         }
 #endif
@@ -1461,6 +1482,8 @@ int main(int argn, char **argv) {
     }
 
 #ifdef WORM_ALGORITHM
+    /* Al cerrar cada bloque de producción volcamos las estadísticas por bloque
+       (energías, ciclos, superfluidez, densidad radial y bloque Welford de OBDM). */
     if(MC == PIMC && block >= 0) {
       FlushEnergyPIMC();
       if(worm_energy_block_file != NULL) {
@@ -1647,7 +1670,16 @@ int main(int argn, char **argv) {
   return 0;
 }
 
-/*********************************** Measure *********************************/
+/**
+ * @brief Mide y acumula energías y distribuciones en el paso de producción actual.
+ *
+ * En modo PIMC llama a MeasurePIMCSectorZ() para obtener en una sola pasada la
+ * energía (total, potencial, virial y primitiva), la densidad radial, los ciclos
+ * de permutación y la fracción superfluida. En VMC/DMC/clásico mantiene el flujo original.
+ *
+ * @param block Índice del bloque actual (0..blck-1).
+ * @param iter Número de iteración dentro del bloque (1..Niter).
+ */
 void Measure(int block, int iter) {
   int w;
   clock_t time_begin;

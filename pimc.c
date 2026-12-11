@@ -1,7 +1,7 @@
-/** @file pimc.c
- *  @brief Implementation of the PIMC algorithm.
-*/
-/*pimc.c*/
+/**
+ * @file pimc.c
+ * @brief Motor de Path Integral Monte Carlo (PIMC), modos normales armónicos y algoritmo Worm.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -19,10 +19,8 @@
 #include MATHINCLUDE
 
 #ifdef WORM_ALGORITHM
-/* Buffers auxiliares reutilizables para recorrer macro-anillos permutados
-   (de hasta N * Nwalkers) sin reservar memoria en cada paso MC. */
-/* Buffers auxiliares reutilizables para recorrer macro-anillos permutados
-   (de hasta N * Nwalkers cuentas) sin reservar memoria en cada paso MC. */
+/* Búferes auxiliares para recorrer anillos permutados (hasta N * Nwalkers beads)
+   sin pedir ni liberar memoria dentro del bucle Monte Carlo. */
 static int *worm_ring_visited = NULL;
 static int *worm_ring_p = NULL;
 static int *worm_ring_w = NULL;
@@ -32,7 +30,16 @@ static DOUBLE *worm_ring_z = NULL;
 static int worm_ring_cap_n = 0;
 static int worm_ring_cap_total = 0;
 
-/** @brief Asegura capacidad suficiente en los buffers temporales de ciclos Worm. */
+/**
+ * @brief Amplía los búferes temporales para recorrer ciclos del Worm si hace falta.
+ *
+ * Los punteros se actualizan solo cuando @c realloc tiene éxito para no perder
+ * referencias si falla una reserva intermedia.
+ *
+ * @param n_particles Número máximo de partículas que se van a marcar como visitadas.
+ * @param total_beads Número máximo de beads en un macro-anillo (normalmente N * Nwalkers).
+ * @return 1 si la memoria está lista, 0 si falló alguna reserva.
+ */
 static int EnsureWormRingScratch(int n_particles, int total_beads) {
   if(n_particles > worm_ring_cap_n) {
     int *new_vis = (int*) realloc(worm_ring_visited, (size_t)n_particles * sizeof(int));
@@ -59,27 +66,30 @@ static int EnsureWormRingScratch(int n_particles, int total_beads) {
 #endif
 
 #ifdef PIMC_HARMONIC_NORMAL_MODES
-/******************* Exact Harmonic PIMC Normal-Mode Draw ******************
- * Muestreo directo y exacto (aceptación 100%) en modos normales de Fourier
- * para anillos cerrados en trampa armónica sin interacción.
- * Elimina la autocorrelación espacial de gran longitud de onda (critical
- * slowing down) cuando aumenta el número de beads Nwalkers.
+/******************* Muestreo exacto en modos normales *********************
+ * Dibuja configuraciones exactas (aceptación 100%) en la base de Fourier
+ * para anillos cerrados en una trampa armónica sin interacciones.
+ * Así evitamos el frenado crítico (critical slowing down) de los modos de
+ * gran longitud de onda cuando Nwalkers es grande.
  ***************************************************************************/
-#define NM_CACHE_SLOTS 64 /* Soporta distintas longitudes de ciclo M = k * Nwalkers en Worm */
+#define NM_CACHE_SLOTS 64 /**< Ranuras de caché para distintas longitudes de ciclo M = k * Nwalkers. */
 
+/**
+ * @brief Parámetros precalculados para sintetizar un anillo armónico 1D en modos de Fourier.
+ */
 typedef struct {
-  int ring_beads;
-  DOUBLE tau;
-  DOUBLE omega2;
-  DOUBLE inv_sqrt_n;
-  DOUBLE amp_mode;
-  DOUBLE sigma0;
-  DOUBLE sigma_nyq;
-  int n_modes;
-  int cap_modes;
-  DOUBLE *sigma_mode;
-  DOUBLE *step_cos;
-  DOUBLE *step_sin;
+  int ring_beads;      /**< Longitud del anillo M (0 indica ranura libre). */
+  DOUBLE tau;          /**< Paso en tiempo imaginario tau = beta / Nwalkers. */
+  DOUBLE omega2;       /**< Frecuencia al cuadrado de la trampa en este eje. */
+  DOUBLE inv_sqrt_n;   /**< Factor de normalización 1 / sqrt(M) para DC y Nyquist. */
+  DOUBLE amp_mode;     /**< Factor sqrt(2 / M) para los pares coseno/seno. */
+  DOUBLE sigma0;       /**< Desviación estándar del modo cero (centroide): 1 / sqrt(tau * omega^2). */
+  DOUBLE sigma_nyq;    /**< Desviación estándar del modo Nyquist (solo si M es par). */
+  int n_modes;         /**< Número de modos interiores m = 1..floor((M-1)/2). */
+  int cap_modes;       /**< Capacidad reservada actualmente en los vectores de modos. */
+  DOUBLE *sigma_mode;  /**< Desviación estándar 1 / sqrt(lambda_m) de cada modo m. */
+  DOUBLE *step_cos;    /**< cos(2*pi*m/M) para avanzar el ángulo por recurrencia. */
+  DOUBLE *step_sin;    /**< sin(2*pi*m/M) para avanzar el ángulo por recurrencia. */
 } NormalModeCache1D;
 
 static NormalModeCache1D nm_cache[NM_CACHE_SLOTS];
@@ -88,7 +98,9 @@ static int nm_cache_atexit_registered = 0;
 static DOUBLE *nm_plain_ring = NULL;
 static int nm_plain_ring_cap = 0;
 
-/** @brief Libera al salir la caché de modos normales y el buffer de anillo simple. */
+/**
+ * @brief Libera al cerrar el programa las tablas de modos normales y el búfer de anillo simple.
+ */
 static void FreeNormalModeCache(void) {
   int i;
   for(i = 0; i < NM_CACHE_SLOTS; i++) {
@@ -108,8 +120,18 @@ static void FreeNormalModeCache(void) {
   nm_plain_ring_cap = 0;
 }
 
-/** @brief Precalcula y cachea autovalores y rotaciones de Fourier para un anillo
- *         armónico de longitud @p ring_beads, paso @p tau y frecuencia @p omega2. */
+/**
+ * @brief Busca o precalcula la tabla de modos normales para un anillo armónico 1D.
+ *
+ * Guarda en caché las desviaciones estándar gaussianas 1/sqrt(lambda_m) y los
+ * pasos de rotación (cos, sin) de la transformada de Fourier discreta. Si se
+ * llenan las @c NM_CACHE_SLOTS ranuras, sobrescribe de forma circular.
+ *
+ * @param ring_beads Número de beads del anillo cerrado (puede ser k * Nwalkers en Worm).
+ * @param tau Paso en tiempo imaginario.
+ * @param omega2 Frecuencia de la trampa al cuadrado en el eje correspondiente.
+ * @return Puntero de solo lectura a la entrada de caché lista para usar.
+ */
 static const NormalModeCache1D* GetNormalModeCache(int ring_beads, DOUBLE tau, DOUBLE omega2) {
   int i, mode;
   int n_modes = (ring_beads - 1) / 2;
@@ -174,7 +196,16 @@ static const NormalModeCache1D* GetNormalModeCache(int ring_beads, DOUBLE tau, D
   return slot;
 }
 
-/** @brief Inicializa todas las cuentas del anillo con el modo cero (DC) y Nyquist. */
+/**
+ * @brief Rellena el anillo con la contribución del modo cero (centroide) y del modo Nyquist.
+ *
+ * El modo cero desplaza todos los beads por igual; cuando @p ring_beads es par,
+ * el modo de Nyquist alterna signo (+nyq en índices pares, -nyq en impares).
+ *
+ * @param ring_out Vector de salida de tamaño @p ring_beads.
+ * @param ring_beads Longitud del anillo.
+ * @param c Tabla precalculada de modos normales para este anillo.
+ */
 static void InitHarmonicRingDCAndNyquist(DOUBLE *ring_out, int ring_beads, const NormalModeCache1D *c) {
   int n;
   DOUBLE z0, z1, dc;
@@ -197,7 +228,19 @@ static void InitHarmonicRingDCAndNyquist(DOUBLE *ring_out, int ring_beads, const
   }
 }
 
-/** @brief Sintetiza en 1D un anillo armónico exacto desde sus modos de Fourier. */
+/**
+ * @brief Genera un anillo armónico 1D exacto sumando sus modos normales de Fourier.
+ *
+ * Aprovecha la simetría cos(2*pi*m*(M-n)/M) = cos(2*pi*m*n/M) y el cambio de
+ * signo del seno para rellenar a la vez @c ring_out[n] y @c ring_out[M-n] en la
+ * mitad de iteraciones. El ángulo avanza por recurrencia trigonométrica y se
+ * renormaliza cada 32 pasos para corregir la deriva en coma flotante.
+ *
+ * @param ring_out Vector donde se escriben las @p ring_beads posiciones generadas.
+ * @param ring_beads Número de beads del anillo.
+ * @param tau Paso en tiempo imaginario.
+ * @param omega2 Frecuencia de la trampa al cuadrado.
+ */
 static void SampleHarmonicNormalRing1D(DOUBLE *ring_out, int ring_beads, DOUBLE tau, DOUBLE omega2) {
   int n, mode;
   int half_n = (ring_beads - 1) / 2;
@@ -220,6 +263,7 @@ static void SampleHarmonicNormalRing1D(DOUBLE *ring_out, int ring_beads, DOUBLE 
     q_cos *= amp;
     q_sin *= amp;
 
+    /* n = 0 tiene cos(0) = 1 y sin(0) = 0; en M par, n = M/2 tiene cos(pi*m) = (-1)^m. */
     ring_out[0] += q_cos;
     if(is_even) {
       ring_out[half_idx] += (mode & 1) ? q_cos : -q_cos;
@@ -232,9 +276,11 @@ static void SampleHarmonicNormalRing1D(DOUBLE *ring_out, int ring_beads, DOUBLE 
       ring_out[n] += c_term + s_term;
       ring_out[ring_beads - n] += c_term - s_term;
 
+      /* Rotación incremental del fasor (cos, sin) por el ángulo 2*pi*m/M. */
       angle = cosine * step_cosine - sine * step_sine;
       sine = sine * step_cosine + cosine * step_sine;
       cosine = angle;
+      /* Un paso de Newton-Raphson para 1/sqrt(c^2+s^2) frena el error acumulado. */
       if((n & 31) == 0) {
         DOUBLE inv_r = 0.5 * (3.0 - (cosine * cosine + sine * sine));
         cosine *= inv_r;
@@ -245,7 +291,18 @@ static void SampleHarmonicNormalRing1D(DOUBLE *ring_out, int ring_beads, DOUBLE 
 }
 
 #if defined(MOVE_IN_X) && defined(MOVE_IN_Y)
-/** @brief Versión conjunta en 2D isotrópica (reutiliza senos/cosenos para X e Y). */
+/**
+ * @brief Genera a la vez los anillos X e Y en una trampa 2D isótropa.
+ *
+ * Como ambos ejes comparten la misma frecuencia @p omega2, reutilizamos la
+ * misma recurrencia trigonométrica de cosenos y senos para ahorrar cálculo.
+ *
+ * @param ring_x Vector de salida para las coordenadas X.
+ * @param ring_y Vector de salida para las coordenadas Y.
+ * @param ring_beads Número de beads del anillo.
+ * @param tau Paso en tiempo imaginario.
+ * @param omega2 Frecuencia común al cuadrado (omega_x^2 == omega_y^2).
+ */
 static void SampleHarmonicNormalRing2D(DOUBLE *ring_x, DOUBLE *ring_y, int ring_beads, DOUBLE tau, DOUBLE omega2) {
   int n, mode;
   int half_n = (ring_beads - 1) / 2;
@@ -304,14 +361,15 @@ static void SampleHarmonicNormalRing2D(DOUBLE *ring_x, DOUBLE *ring_y, int ring_
 }
 #endif
 
-/** @brief Remuestrea exactamente todos los anillos cerrados en la trampa armónica.
+/**
+ * @brief Remuestrea de forma exacta todos los anillos cerrados en la trampa armónica.
  *
- *  Si @c WORM_ALGORITHM está activo (\c worm_next != NULL), recorre las
- *  permutaciones bosónicas formando macro-ciclos de longitud k * Nwalkers:
- *   - En Sector Z (worm_open == 0) se remuestrean todos los ciclos de las N partículas.
- *   - En Sector G (worm_open != 0) se omiten los tramos abiertos y solo se
- *     actualizan los anillos cerrados espectadores (la cadena abierta se
- *     mueve aparte con PIMCMoveOpenWormChain).
+ * Cuando el algoritmo Worm está activo (@c worm_next != NULL), reconstruye cada
+ * macro-ciclo bosónico de longitud @c k * Nwalkers siguiendo los enlaces de
+ * permutación:
+ *  - En sector Z (@c worm_open == 0) se remuestrean todas las partículas.
+ *  - En sector G (@c worm_open != 0) se salta la cadena abierta y solo se
+ *    actualizan los anillos cerrados que no contienen a Ira ni a Masha.
  */
 void PIMCMoveHarmonicNormalModes(void) {
   int bead, particle;
@@ -441,15 +499,27 @@ void PIMCMoveHarmonicNormalModes(void) {
 }
 #endif
 
-/************************** PIMC Move One By One ****************************
- * Adaptado respecto al código base original para:
- *  - Seguir enlaces de permutación Worm (worm_prev / worm_next) en lugar de
- *    asumir siempre enlaces diagonales i -> i.
- *  - Tratar cuentas de borde en Sector G (Ira/Masha tienen un único enlace con
- *    factor 1/(2*tau), mientras las cuentas interiores usan 1/tau respecto al
- *    punto medio) y saltar cuentas desconectadas.
- *  - Acumular aceptación en contadores locales para barridos OpenMP sin carreras.
- *****************************************************************************/
+/**
+ * @brief Propone un desplazamiento Metropolis local para una partícula en una rodaja.
+ *
+ * Diferencias clave respecto al código original:
+ *  - Sigue los enlaces @c worm_prev y @c worm_next en vez de suponer siempre @c i -> i.
+ *  - Si el bead está en un extremo del gusano (solo un enlace activo), el resorte
+ *    cinético lleva factor @c 1/(2*tau) en vez de @c 1/tau respecto al punto medio.
+ *  - Si ambos enlaces valen -1 (bead desconectado en sector G), no hace nada.
+ *  - Suma aceptaciones y rechazos en contadores locales para no chocar entre hilos OpenMP.
+ *
+ * @param w Rodaja temporal actual.
+ * @param i Índice de la partícula a mover.
+ * @param w1 Rodaja anterior @c (w - 1 + Nwalkers) % Nwalkers.
+ * @param w2 Rodaja siguiente @c (w + 1) % Nwalkers.
+ * @param tau Paso en tiempo imaginario.
+ * @param inv_tau Inverso @c 1/tau (peso cinético para beads interiores).
+ * @param inv_2tau Factor @c 1/(2*tau) (peso cinético para extremos Ira/Masha).
+ * @param step_sigma Desviación estándar del salto gaussiano @c sqrt(dt_vmc).
+ * @param local_accepted Contador local de movimientos aceptados.
+ * @param local_rejected Contador local de movimientos rechazados.
+ */
 static void PIMCMoveSingleBeadParticle(int w, int i, int w1, int w2,
                                        DOUBLE tau, DOUBLE inv_tau, DOUBLE inv_2tau, DOUBLE step_sigma,
                                        int *local_accepted, int *local_rejected) {
@@ -506,7 +576,9 @@ static void PIMCMoveSingleBeadParticle(int w, int i, int w1, int w2,
 
   du += tau * (Vext(x, y, z) - Vext(xp, yp, zp));
 
-  /* kinetic energy contribution (two links for interior beads, one link for Ira/Masha) */
+  /* Término cinético: si el bead es interior, completando cuadrados
+     ((r-r1)^2 + (r-r2)^2)/(2*tau) difiere en una constante de (r - (r1+r2)/2)^2 / tau.
+     Si es un extremo abierto (Ira o Masha), solo tiene un vecino con factor 1/(2*tau). */
   if(prev_p >= 0 && next_p >= 0) {
     DOUBLE r2_new, r2_old;
     xm = ym = zm = 0.;
@@ -580,10 +652,12 @@ static void PIMCMoveSingleBeadParticle(int w, int i, int w1, int w2,
   }
 }
 
-/** @brief Perform a single PIMC move for one bead and return local accept/reject counts.
- *  @param w Index of the bead to be moved.
- *  @param accepted_out Output count of accepted single-particle moves.
- *  @param rejected_out Output count of rejected single-particle moves.
+/**
+ * @brief Mueve todas las partículas de una sola rodaja temporal y devuelve los conteos locales.
+ *
+ * @param w Índice de la rodaja a actualizar.
+ * @param accepted_out Salida con el número de intentos aceptados en esta rodaja.
+ * @param rejected_out Salida con el número de intentos rechazados en esta rodaja.
  */
 static void PIMCMoveOneByOneBead(int w, int *accepted_out, int *rejected_out) {
   int i;
@@ -606,7 +680,13 @@ static void PIMCMoveOneByOneBead(int w, int *accepted_out, int *rejected_out) {
 }
 
 #ifdef WORM_ALGORITHM
-/** @brief Perform single-bead Metropolis updates only along the active open worm chain in Sector G. */
+/**
+ * @brief Actualiza con Metropolis solo los beads de la cadena abierta (de Masha hasta Ira).
+ *
+ * En sector G los anillos cerrados se remuestrean aparte con modos normales,
+ * mientras que esta función recorre la cadena abierta siguiendo @c worm_next.
+ * Si no hay gusano abierto, cae al barrido general.
+ */
 void PIMCMoveOpenWormChain(void) {
   int curr_w, curr_p, max_steps, steps;
   int local_accepted = 0;
@@ -644,8 +724,10 @@ void PIMCMoveOpenWormChain(void) {
 }
 #endif
 
-/** @brief Perform a single PIMC move for one bead.
- *  @param w Index of the bead to be moved.
+/**
+ * @brief Actualiza una rodaja completa y suma sus estadísticas a los contadores globales.
+ *
+ * @param w Índice de la rodaja temporal.
  */
 void PIMCMoveOneByOne(int w) {
   int local_accepted = 0;
@@ -659,11 +741,13 @@ void PIMCMoveOneByOne(int w) {
   rejected += local_rejected;
 }
 
-/** @brief Perform a race-free parallel PIMC sweep across all beads using checkerboard coloring.
+/**
+ * @brief Recorre todas las rodajas en paralelo con esquema par/impar (checkerboard).
  *
- *  Actualiza primero las rodajas pares y luego las impares en paralelo con
- *  OpenMP (los vecinos w-1 y w+1 quedan fijos durante cada fase). Si
- *  Nwalkers es impar, la última rodaja se ejecuta aparte al colindar con 0 y Nwalkers-2.
+ * Primero actualiza en paralelo todas las rodajas pares y después las impares,
+ * de modo que los vecinos @c w-1 y @c w+1 nunca cambian a la vez. Si @c Nwalkers
+ * es impar, la última rodaja toca tanto a la 0 como a la @c Nwalkers-2, así que
+ * se ejecuta sola al final.
  */
 void PIMCMoveOneByOneSweep(void) {
   int w;
@@ -720,8 +804,10 @@ void PIMCMoveOneByOneSweep(void) {
 
 
 /*************************** PIGS pseudopotential *************************************/
-/** @brief Perform a single PIMC move for the pseudopotential.
- *  @param w Index of the walker to be moved.
+/**
+ * @brief Movimiento PIMC por rodaja para el pseudopotencial 1D heredado de PIGS.
+ *
+ * @param w Índice de la rodaja a actualizar.
  */
 void PIMCPseudopotentialMoveOneByOne(int w) {
   int i,j;
@@ -901,6 +987,9 @@ static long long worm_nk_R_nblk = 0;
 static DOUBLE worm_nk_R_wsum = 0.0;
 static DOUBLE worm_nk_R_wsum2 = 0.0;
 
+/**
+ * @brief Actualiza los pasos inversos y radios al cuadrado de la malla OBDM si cambió la configuración.
+ */
 static void SyncWormOBDMGeometry(void) {
   if(worm_obdm_geom_grid == worm_obdm_grid && worm_obdm_geom_max == worm_obdm_max) {
     return;
@@ -914,7 +1003,18 @@ static void SyncWormOBDMGeometry(void) {
   worm_obdm_geom_max = worm_obdm_max;
 }
 
-/** @brief Calcula el error estándar ponderado entre bloques a partir de acumuladores Welford. */
+/**
+ * @brief Calcula el error estándar ponderado entre bloques a partir de los acumuladores de Welford.
+ *
+ * Usa el estimador ponderado @f$ \sigma = \sqrt{M_2 \sum w_b^2 / [(\sum w_b)((\sum w_b)^2 - \sum w_b^2)]} @f$,
+ * pensado para bloques que tienen distinto número de muestras en sector Z o G.
+ *
+ * @param m2 Suma ponderada de desviaciones cuadráticas acumulada entre bloques.
+ * @param wsum Suma total de pesos (muestras o traza) @f$ \sum w_b @f$.
+ * @param wsum2 Suma de pesos al cuadrado @f$ \sum w_b^2 @f$.
+ * @param nblk Número de bloques válidos acumulados.
+ * @return Error estándar estimado, o 0.0 si no hay al menos dos bloques con varianza positiva.
+ */
 static DOUBLE WeightedWelfordError(DOUBLE m2, DOUBLE wsum, DOUBLE wsum2, long long nblk) {
   DOUBLE denom;
   if(nblk <= 1 || wsum <= 0.0 || m2 <= 0.0) return 0.0;
@@ -924,9 +1024,14 @@ static DOUBLE WeightedWelfordError(DOUBLE m2, DOUBLE wsum, DOUBLE wsum2, long lo
 }
 
 #ifdef TRIAL_2D
-/** @brief Aproximación polinomial de Abramowitz-Stegun (9.4.1 y 9.4.3) para J_0(x) en C99 puro.
+/**
+ * @brief Evalúa la función de Bessel @f$ J_0(x) @f$ con las aproximaciones de Abramowitz y Stegun (9.4.1 / 9.4.3).
  *
- *  Precisión absoluta < 5e-8 en todo x >= 0; evita dependencias POSIX de j0() bajo -std=c99.
+ * Tiene un error absoluto menor que @c 5e-8 para todo @c x >= 0 y evita usar @c j0(),
+ * que es una extensión POSIX y da problemas al compilar en C99 estricto.
+ *
+ * @param x Argumento real (se toma su valor absoluto por paridad de J_0).
+ * @return Valor aproximado de @f$ J_0(x) @f$.
  */
 static DOUBLE WormBesselJ0(DOUBLE x) {
   DOUBLE ax = fabs(x);
@@ -946,10 +1051,19 @@ static DOUBLE WormBesselJ0(DOUBLE x) {
 }
 #endif
 
-/** @brief Integral trapezoidal de fase para normalizar R(k) = n_d(k)/n_d(0) a N partículas.
+/**
+ * @brief Integra @f$ R(k) = n_d(k)/n_d(0) @f$ en el espacio de momentos con la regla del trapecio.
  *
- *  Usa el jacobiano radial correspondiente a la dimensión activa:
- *  1D: 2 \int_0^{k_max} R(k) dk; 2D: 2*pi \int k R(k) dk; 3D: 4*pi \int k^2 R(k) dk.
+ * Sirve para normalizar la distribución de momentos a @c N partículas con el
+ * jacobiano radial de cada dimensión:
+ *  - 1D: @f$ 2 \int_0^{k_{\max}} R(k)\,dk @f$
+ *  - 2D: @f$ 2\pi \int_0^{k_{\max}} k\,R(k)\,dk @f$
+ *  - 3D: @f$ 4\pi \int_0^{k_{\max}} k^2\,R(k)\,dk @f$
+ *
+ * @param R_vals Valores de @f$ R(k) @f$ en la malla uniforme @c k_m = m * dk.
+ * @param n_grid Número de puntos de la malla (debe ser >= 2).
+ * @param dk Paso entre momentos consecutivos.
+ * @return Valor de la integral de fase, o 0.0 si los parámetros no son válidos.
  */
 static DOUBLE ComputeWormNkPhaseIntegral(const DOUBLE *R_vals, int n_grid, DOUBLE dk) {
   int m;
@@ -970,6 +1084,14 @@ static DOUBLE ComputeWormNkPhaseIntegral(const DOUBLE *R_vals, int n_grid, DOUBL
   return sum * dk;
 }
 
+/**
+ * @brief Reserva una matriz 2D de @c DOUBLE en un único bloque contiguo inicializado a cero.
+ *
+ * @param rows Número de filas.
+ * @param cols Número de columnas.
+ * @param name Nombre descriptivo para el mensaje de error si falta memoria.
+ * @return Puntero a los índices de fila @c arr[r][c].
+ */
 static DOUBLE** AllocContiguous2DDouble(int rows, int cols, const char *name) {
   DOUBLE **arr = (DOUBLE**) malloc((size_t)rows * sizeof(DOUBLE*));
   DOUBLE *data;
@@ -986,6 +1108,11 @@ static DOUBLE** AllocContiguous2DDouble(int rows, int cols, const char *name) {
   return arr;
 }
 
+/**
+ * @brief Libera una matriz contigua de @c DOUBLE reservada con AllocContiguous2DDouble() y pone el puntero a NULL.
+ *
+ * @param arr Dirección del puntero @c DOUBLE** a liberar.
+ */
 static void FreeContiguous2DDouble(DOUBLE ***arr) {
   if(*arr != NULL) {
     free((*arr)[0]);
@@ -994,6 +1121,14 @@ static void FreeContiguous2DDouble(DOUBLE ***arr) {
   }
 }
 
+/**
+ * @brief Reserva una matriz 2D de enteros (@c int) contigua en memoria y puesta a cero.
+ *
+ * @param rows Número de filas.
+ * @param cols Número de columnas.
+ * @param name Nombre descriptivo para reportar fallos de memoria.
+ * @return Puntero a filas @c arr[r][c].
+ */
 static int** AllocContiguous2DInt(int rows, int cols, const char *name) {
   int **arr = (int**) malloc((size_t)rows * sizeof(int*));
   int *data;
@@ -1010,6 +1145,11 @@ static int** AllocContiguous2DInt(int rows, int cols, const char *name) {
   return arr;
 }
 
+/**
+ * @brief Libera una matriz contigua de @c int y deja su puntero en NULL.
+ *
+ * @param arr Dirección del puntero @c int** a liberar.
+ */
 static void FreeContiguous2DInt(int ***arr) {
   if(*arr != NULL) {
     free((*arr)[0]);
@@ -1018,6 +1158,14 @@ static void FreeContiguous2DInt(int ***arr) {
   }
 }
 
+/**
+ * @brief Reserva una matriz 2D de @c long @c long contigua en memoria (usada en histogramas).
+ *
+ * @param rows Número de filas.
+ * @param cols Número de columnas.
+ * @param name Nombre descriptivo para mensajes de error.
+ * @return Puntero a filas @c arr[r][c].
+ */
 static long long** AllocContiguous2DLL(int rows, int cols, const char *name) {
   long long **arr = (long long**) malloc((size_t)rows * sizeof(long long*));
   long long *data;
@@ -1034,6 +1182,11 @@ static long long** AllocContiguous2DLL(int rows, int cols, const char *name) {
   return arr;
 }
 
+/**
+ * @brief Libera una matriz contigua de @c long @c long y deja su puntero en NULL.
+ *
+ * @param arr Dirección del puntero @c long @c long** a liberar.
+ */
 static void FreeContiguous2DLL(long long ***arr) {
   if(*arr != NULL) {
     free((*arr)[0]);
@@ -1042,7 +1195,12 @@ static void FreeContiguous2DLL(long long ***arr) {
   }
 }
 
-/** @brief Libera toda la memoria reservada dinámicamente para enlaces, buffers e histogramas del Worm. */
+/**
+ * @brief Libera toda la memoria dinámica del algoritmo Worm y resetea sus acumuladores.
+ *
+ * Se registra automáticamente con @c atexit() desde InitWorm() para terminar limpio
+ * bajo AddressSanitizer / LeakSanitizer.
+ */
 void FreeWorm(void) {
   if(worm_ring_visited != NULL) {
     free(worm_ring_visited);
@@ -1179,11 +1337,12 @@ void FreeWorm(void) {
   FreeContiguous2DInt(&worm_prev);
 }
 
-/** @brief Inicialización perezosa del algoritmo Worm (ejecutada en el primer paso PIMC).
+/**
+ * @brief Inicializa bajo demanda los enlaces, búferes e histogramas del algoritmo Worm.
  *
- *  Lee WORM_DISABLE_SWAP y WORM_SAVE_SNAPSHOTS del entorno, inicializa todos
- *  los enlaces como ciclos cerrados individuales (worm_next[w][i] = i) y
- *  reserva las mallas/histogramas de gap, ciclos, OBDM y superfluidez.
+ * Lee las variables de entorno @c WORM_DISABLE_SWAP y @c WORM_SAVE_SNAPSHOTS,
+ * deja todas las partículas en ciclos cerrados individuales (@c worm_next[w][i] = i)
+ * y reserva memoria para las medidas de gap, permutaciones, OBDM, momentos y superfluidez.
  */
 void InitWorm(void) {
   int w, i;
@@ -1310,6 +1469,15 @@ void InitWorm(void) {
   }
 }
 
+/**
+ * @brief Vuelca la configuración completa de beads y enlaces en @c outworm_snapshots.dat.
+ *
+ * Se usa para sacar diagramas antes/después de cada tipo de movimiento Worm en el TFG.
+ *
+ * @param move Índice del tipo de movimiento (0..5: Open, Close, Advance, Recede, Swap, IraSpatialMove).
+ * @param phase Etiqueta de la captura (@c "before" o @c "after").
+ * @return 1 si se pudo abrir y escribir el fichero, 0 si falló.
+ */
 static int WormSnapshotWrite(int move, const char *phase) {
   FILE *snapshot_file;
   int bead, particle;
@@ -1337,11 +1505,22 @@ static int WormSnapshotWrite(int move, const char *phase) {
   return 1;
 }
 
+/**
+ * @brief Guarda la captura previa ("before") la primera vez que se acepta el movimiento @p move.
+ *
+ * @param move Índice del movimiento (0..5).
+ * @return 1 si se grabó la instantánea y toca grabar el "after", 0 si no.
+ */
 static int WormSnapshotBefore(int move) {
   if(!worm_save_snapshots || move < 0 || move >= 6 || worm_snapshot_seen[move]) return 0;
   return WormSnapshotWrite(move, "before");
 }
 
+/**
+ * @brief Guarda la captura posterior ("after") y marca el movimiento @p move como ya registrado.
+ *
+ * @param move Índice del movimiento (0..5).
+ */
 static void WormSnapshotAfter(int move) {
   if(!worm_save_snapshots) return;
   if(WormSnapshotWrite(move, "after")) worm_snapshot_seen[move] = 1;
@@ -1366,6 +1545,15 @@ static void WormSnapshotAfter(int move) {
 #define WORM_PROB_SWAP_N_GAP1    0.20
 #define WORM_PROB_SPATIAL_N_GAP1 0.20
 
+/**
+ * @brief Calcula la distancia al cuadrado entre dos beads aplicando convención de imagen mínima.
+ *
+ * @param w1 Rodaja del primer bead.
+ * @param p1 Partícula del primer bead.
+ * @param w2 Rodaja del segundo bead.
+ * @param p2 Partícula del segundo bead.
+ * @return Distancia espacial al cuadrado @f$ |\mathbf{r}_2 - \mathbf{r}_1|^2 @f$.
+ */
 INLINE DOUBLE WormSegmentDistance2(int w1, int p1, int w2, int p2) {
   DOUBLE dx = W[w2].x[p2] - W[w1].x[p1];
   DOUBLE dy = W[w2].y[p2] - W[w1].y[p1];
@@ -1373,6 +1561,19 @@ INLINE DOUBLE WormSegmentDistance2(int w1, int p1, int w2, int p2) {
   return FindNearestImage(&dx, &dy, &dz);
 }
 
+/**
+ * @brief Aplica un desplazamiento @c (dx, dy, dz) solo en los ejes activos y reduce a la caja si hay PBC.
+ *
+ * @param x Coordenada x inicial.
+ * @param y Coordenada y inicial.
+ * @param z Coordenada z inicial.
+ * @param dx Desplazamiento propuesto en x.
+ * @param dy Desplazamiento propuesto en y.
+ * @param dz Desplazamiento propuesto en z.
+ * @param xp Salida con la nueva coordenada x.
+ * @param yp Salida con la nueva coordenada y.
+ * @param zp Salida con la nueva coordenada z.
+ */
 INLINE void WormStepPosition(DOUBLE x, DOUBLE y, DOUBLE z,
                              DOUBLE dx, DOUBLE dy, DOUBLE dz,
                              DOUBLE *xp, DOUBLE *yp, DOUBLE *zp) {
@@ -1388,9 +1589,13 @@ INLINE void WormStepPosition(DOUBLE x, DOUBLE y, DOUBLE z,
   ReduceToTheBoxXYZ(xp, yp, zp);
 }
 
-/** @brief Transición Z -> G: corta al azar un enlace (w_cut, i_cut) creando Ira y Masha con gap = 1.
- *  El factor worm_C regula el equilibrio entre sectores y p_close * Nwalkers * N compensa
- *  la selección uniforme del enlace frente al inverso Close. */
+/**
+ * @brief Movimiento Open (sector Z -> sector G): corta un enlace aleatorio y crea Ira y Masha con gap = 1.
+ *
+ * El factor @c worm_C fija el peso relativo entre el sector abierto y el cerrado,
+ * mientras que @c p_close * Nwalkers * N compensa elegir uno de los @c N*Nwalkers
+ * enlaces frente a la probabilidad @c p_close del movimiento inverso WormCloseMove().
+ */
 static void WormOpenMove(void) {
   int w_cut, i_cut, j_cut, w_next;
   DOUBLE r2, tau_local, acc, p_close;
@@ -1440,7 +1645,12 @@ static void WormOpenMove(void) {
   }
 }
 
-/** @brief Transición G -> Z: reconecta Ira y Masha únicamente cuando son adyacentes (gap == 1). */
+/**
+ * @brief Movimiento Close (sector G -> sector Z): reconecta Ira con Masha si están a distancia temporal gap == 1.
+ *
+ * Es exactamente el inverso de WormOpenMove(): restaura el resorte cinético
+ * @f$ \exp(-r^2/(2\tau)) @f$ y divide por @c worm_C * p_close * Nwalkers * N.
+ */
 static void WormCloseMove(void) {
   int w_masha_expected;
   DOUBLE r2, tau_local, acc, p_close;
@@ -1485,10 +1695,14 @@ static void WormCloseMove(void) {
   }
 }
 
-/** @brief Avanza la cabeza Ira una rodaja temporal (reduce el gap en 1).
+/**
+ * @brief Movimiento Advance: hace avanzar la cabeza Ira una rodaja y reduce el gap en 1.
  *
- *  Exige candidate_count == 1 (un único bead desconectado en w_next) para mantener
- *  una biyección exacta con WormRecedeMove y garantizar balance detallado.
+ * Genera la nueva posición desde el propagador libre gaussiano de anchura @f$ \sqrt{\tau} @f$,
+ * de forma que el término cinético se cancela en la razón de Metropolis y solo
+ * queda el potencial externo @f$ \exp(-\tau V_{\text{ext}}) @f$ por la razón de probabilidades
+ * de selección. Exige exactamente un bead desconectado en @c w_next para que la
+ * correspondencia con WormRecedeMove() sea uno a uno.
  */
 static void WormAdvanceMove(void) {
   int w_curr, w_next, p_idx, p_next, gap, particle, candidate_count;
@@ -1560,7 +1774,13 @@ static void WormAdvanceMove(void) {
   }
 }
 
-/** @brief Retrocede la cabeza Ira una rodaja temporal (aumenta el gap en 1 hasta WORM_MAX_GAP). */
+/**
+ * @brief Movimiento Recede: retrocede la cabeza Ira una rodaja y aumenta el gap en 1 hasta @c WORM_MAX_GAP.
+ *
+ * Desconecta el bead actual de Ira (inverso exacto de WormAdvanceMove()), ganando
+ * el peso potencial @f$ \exp(+\tau V_{\text{ext}}) @f$ multiplicado por la razón
+ * de probabilidades @c p_advance_reverse / p_recede.
+ */
 static void WormRecedeMove(void) {
   int w_curr, w_prev, p_idx, p_prev, gap;
   DOUBLE dV, acc, tau_local, proposal_ratio;
@@ -1609,11 +1829,14 @@ static void WormRecedeMove(void) {
   }
 }
 
-/** @brief Propone un intercambio bosónico (Swap) en la rodaja siguiente a Ira.
+/**
+ * @brief Movimiento Swap: intercambia enlaces en la rodaja @c w_next para muestrear permutaciones bosónicas.
  *
- *  Elige un enlace entrante válido en w_next con probabilidad heat-bath
- *  P(k) = chi_1(k) / Sigma_1, donde chi_1(k) = exp(-d^2 / (2*tau)), reconecta
- *  Ira -> k, traslada Ira a p_old = prev[w_next][k] y acepta con min(1, Sigma_1/Sigma_2).
+ * Selecciona una partícula candidata @c k con enlace entrante válido en @c w_next
+ * mediante baño térmico @f$ P(k) = \chi_1(k)/\Sigma_1 @f$, con @f$ \chi_1(k) = \exp(-d^2/(2\tau)) @f$.
+ * Al reconectar @c Ira -> k y mover la cabeza a @c p_old = worm_prev[w_next][k],
+ * los pesos de enlace se cancelan con las probabilidades de selección y la aceptación
+ * queda simplemente @f$ \min(1, \Sigma_1/\Sigma_2) @f$.
  */
 static void WormSwapMove(void) {
   int w_curr, w_next, i_ira, k, p_old, cand_count;
@@ -1723,7 +1946,13 @@ static void WormSwapMove(void) {
   }
 }
 
-/** @brief Desplaza espacialmente la cabeza abierta Ira manteniendo fijo su enlace previo. */
+/**
+ * @brief Movimiento espacial de la cabeza Ira manteniendo fija la topología de enlaces.
+ *
+ * Como Ira solo tiene un enlace hacia atrás (@c w_prev), el cambio en la acción
+ * cinética es @f$ (d_{\text{new}}^2 - d_{\text{old}}^2)/(2\tau) @f$ más el cambio
+ * del potencial externo en esa rodaja.
+ */
 static void WormIraSpatialMove(void) {
   int w_curr, w_prev, p_idx;
   DOUBLE dx = 0., dy = 0., dz = 0., x_new, y_new, z_new, dV_kin, dV_ext, dS, acc, tau_local;
@@ -1774,7 +2003,14 @@ static void WormIraSpatialMove(void) {
   }
 }
 
-/** @brief Ejecuta 5 subiteraciones del algoritmo Worm por paso MC (Sector Z <-> Sector G). */
+/**
+ * @brief Ejecuta 5 subpasos del algoritmo Worm en cada paso Monte Carlo.
+ *
+ * En sector Z intenta abrir el gusano con WormOpenMove(); en sector G elige al
+ * azar entre Close (si gap == 1), Advance (si gap > 1), Recede, Swap (si N > 1
+ * y swap está activo) e IraSpatialMove, respetando las tablas de probabilidad
+ * usadas en las razones de balance detallado.
+ */
 void PIMCWormMoves(void) {
   int sub, gap;
   DOUBLE r;
@@ -1846,8 +2082,12 @@ void PIMCWormMoves(void) {
   }
 }
 
-/** @brief En Sector Z, clasifica los ciclos de permutación cerrados de longitud L = 1..N
- *         acumulando L (fracción de partículas en ciclos de tamaño L). */
+/**
+ * @brief Clasifica en sector Z todos los ciclos de permutación cerrados de longitud @c L = 1..N.
+ *
+ * Acumula @c L en @c worm_cycle_histogram[L] para obtener directamente la fracción
+ * de partículas que pertenecen a ciclos de longitud @c L.
+ */
 void MeasureWormPermutations(void) {
   int p, curr_p, curr_w, L;
   int *visited;
@@ -1882,6 +2122,11 @@ void MeasureWormPermutations(void) {
   }
 }
 
+/**
+ * @brief Escribe en disco el histograma normalizado de ciclos de permutación.
+ *
+ * @param filename Ruta del fichero de salida (por defecto @c outworm_cycles.dat).
+ */
 void SaveWormPermutations(const char *filename) {
   FILE *f;
   int L;
@@ -1901,7 +2146,12 @@ void SaveWormPermutations(const char *filename) {
   fclose(f);
 }
 
-/** @brief Imprime al final de cada bloque la línea resumen Worm F4 (fracción G, tasas y rho_s/rho). */
+/**
+ * @brief Imprime al acabar cada bloque el resumen diagnóstico del algoritmo Worm.
+ *
+ * Muestra recuentos en sectores Z y G, porcentajes de aceptación de los 6 movimientos,
+ * probabilidad de ciclos de longitud 1 y 2 y fracción superfluida acumulada.
+ */
 void WormDiagnostic(void) {
   long long total = worm_count_Z + worm_count_G;
   if(total == 0) total = 1;
@@ -1933,6 +2183,11 @@ void WormDiagnostic(void) {
           p1, p2, rhos);
 }
 
+/**
+ * @brief Guarda el histograma de separaciones temporales (gap) entre Ira y Masha en sector G.
+ *
+ * @param filename Ruta del fichero de salida (por defecto @c outworm_gaps.dat).
+ */
 void SaveWormGapHistogram(const char *filename) {
   FILE *f;
   int g;
@@ -1946,15 +2201,17 @@ void SaveWormGapHistogram(const char *filename) {
   fclose(f);
 }
 
-/** @brief Muestrea la matriz densidad de un cuerpo rho_1(r, r') y la distribución de momentos n(k) en Sector G.
+/**
+ * @brief Muestrea la matriz densidad de un cuerpo @f$ \rho_1(\mathbf{r}, \mathbf{r}') @f$ y @f$ n(k) @f$ en sector G.
  *
- *  En gap == 1 (separación temporal de un paso tau entre Masha e Ira):
- *   - En 1D acumula la matriz densidad completa rho_1(z, z') (o x bajo BC_1DPBC_X).
- *   - En 2D/3D exige coincidencia de bin en los ejes transversales (iy1 == iy2 en 2D) para
- *     muestrear la marginal estricta rho_1^(1D)(x, x') = \int dy rho_1(x, y; x', y) sin sesgo
- *     en los pesos de ciclo (aprovechando simetría x <-> y cuando la trampa es isótropa).
- *   - En todas las muestras gap == 1 acumula además p(s) y el núcleo de Fourier de n_d(k):
- *     cos(k*s) en 1D, J_0(k*s) en 2D y sin(k*s)/(k*s) en 3D.
+ * Solo las configuraciones con @c gap == 1 corresponden al propagador físico de
+ * un paso @f$ \tau @f$ entre Masha e Ira:
+ *  - En 1D se acumula directamente @f$ \rho_1(z, z') @f$ (o @c x con @c BC_1DPBC_X).
+ *  - En 2D y 3D se exige coincidencia de bin en los ejes transversales (por ejemplo
+ *    @c iy1 == iy2 en 2D) para obtener la marginal real @f$ \int dy\,\rho_1(x,y;x',y) @f$
+ *    sin sesgo en ciclos largos; si la trampa es isótropa se promedia entre ejes.
+ *  - Para la distribución de momentos @f$ n_d(k) @f$ se aprovechan todas las muestras
+ *    con @c gap == 1 acumulando el núcleo radial de Fourier (@c cos(ks), @c J_0(ks) o @c sinc(ks)).
  */
 void MeasureWormOBDM(void) {
   int gap, ix1, ix2, is;
@@ -2130,10 +2387,11 @@ void MeasureWormOBDM(void) {
   }
 }
 
-/** @brief Mide en Sector Z la densidad marginal 1D n_Z(x) sobre la misma malla espacial que la OBDM.
+/**
+ * @brief Acumula en sector Z la densidad marginal 1D @f$ n_Z(x) @f$ sobre la misma malla que la OBDM.
  *
- *  Permite comprobar directamente la compatibilidad física rho_1(x, x) == n_Z(x) entre
- *  el Sector G (cadenas abiertas) y el Sector Z (cadenas cerradas) de la misma simulación.
+ * Sirve para comprobar que la diagonal de la OBDM medida en sector G coincide
+ * con la densidad física @f$ n_Z(x) @f$ medida en sector Z dentro de la misma corrida.
  */
 void MeasureWormDensityZ1D(void) {
   int w, p, idx;
@@ -2202,8 +2460,14 @@ void MeasureWormDensityZ1D(void) {
   }
 }
 
-/** @brief Consolida al final de cada bloque de producción la estadística Welford ponderada
- *         para la OBDM 2D, p(s), n_Z(x) y n_d(k), reiniciando los acumuladores del bloque. */
+/**
+ * @brief Cierra el bloque actual de OBDM, @f$ p(s) @f$, @f$ n_Z(x) @f$ y @f$ n_d(k) @f$ y actualiza sus errores Welford.
+ *
+ * Pondera cada bloque por su número de muestras (o traza) para evitar sesgo al
+ * promediar cocientes entre bloques con distinta estadística. Para @f$ n_d(k) @f$
+ * guarda también la covarianza entre @f$ R(k) @f$ y su integral de fase @f$ I @f$
+ * para propagar el error por el método delta en SaveWormOBDM().
+ */
 void FlushWormOBDMBlock(void) {
   int i, j, m;
   DOUBLE step_x, step_s;
@@ -2317,7 +2581,15 @@ void FlushWormOBDMBlock(void) {
   }
 }
 
-/** @brief Guarda outworm_obdm.dat (con barras de error por bloques), p(s), n_Z(x), n_d(k) y radios. */
+/**
+ * @brief Escribe en disco la matriz OBDM y sus ficheros asociados con barras de error por bloques.
+ *
+ * Genera @p filename (OBDM normalizada por su traza a @c N), @c outworm_obdm_density_z.dat,
+ * @c outworm_obdm_dist.dat, @c outworm_nk.dat, @c outworm_obdm_endpoint_radii.dat y
+ * @c outworm_obdm_all.dat.
+ *
+ * @param filename Ruta del fichero de salida para la matriz OBDM con @c gap == 1.
+ */
 void SaveWormOBDM(const char *filename) {
   FILE *f;
   int i, j, m;
@@ -2502,8 +2774,21 @@ void SaveWormOBDM(const char *filename) {
   }
 }
 
-/** @brief Evalúa rho_s/rho: estimador de área (Sindzingre-Klein-Ceperley) en trampa abierta
- *         (4*T*<A^2>/<I_cl>) o estimador de winding number (T*<W^2>/(D*N)) en PBC. */
+/**
+ * @brief Calcula la fracción superfluida @f$ \rho_s / \rho @f$ a partir de las sumas acumuladas en sector Z.
+ *
+ * En trampa abierta (@c BC_ABSENT) aplica el estimador de área de Sindzingre-Klein-Ceperley:
+ * @f$ \rho_s/\rho = 4 T \langle A^2 \rangle / \langle I_{\text{cl}} \rangle @f$
+ * (en 2D sobre el eje z y en 3D promediando los tres ejes). Con condiciones periódicas
+ * usa el estimador de número de enrollamiento @f$ T \langle W^2 \rangle / (D N) @f$.
+ *
+ * @param samples Número de configuraciones acumuladas.
+ * @param A_sum Sumas del área orientada por eje (no usada en la razón, mantenida por interfaz).
+ * @param A2_sum Sumas de @f$ A_\alpha^2 @f$ por eje.
+ * @param Icl_sum Sumas del momento de inercia clásico @f$ I_{\text{cl},\alpha} @f$ por eje.
+ * @param W2_sum Suma de @f$ W^2 @f$ en condiciones periódicas.
+ * @return Fracción superfluida estimada @f$ \rho_s / \rho @f$.
+ */
 DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], const DOUBLE A2_sum[3], const DOUBLE Icl_sum[3], DOUBLE W2_sum) {
   (void)A_sum;
   (void)W2_sum;
@@ -2540,7 +2825,12 @@ DOUBLE ComputeWormSuperfluidFraction(long long samples, const DOUBLE A_sum[3], c
 #endif
 }
 
-/** @brief Mide en Sector Z el área encerrada por ciclos permutados (o winding) y I_cl. */
+/**
+ * @brief Mide en sector Z el área encerrada por las trayectorias cerradas (o winding en PBC) y @f$ I_{\text{cl}} @f$.
+ *
+ * Suma @f$ \mathbf{A} = \frac{1}{2} \sum_{w,p} \mathbf{r}_{w,p} \times \mathbf{r}_{w+1, \text{next}(w,p)} @f$
+ * y actualiza tanto los totales globales como los acumuladores del bloque actual.
+ */
 void MeasureWormSuperfluid(void) {
   int w, p;
   (void)w;
@@ -2632,7 +2922,12 @@ void MeasureWormSuperfluid(void) {
 #endif
 }
 
-/** @brief Acumulación incremental ponderada por bloque (algoritmo de Welford ponderado por muestras). */
+/**
+ * @brief Incorpora la fracción superfluida de un bloque al promedio y error ponderados entre bloques.
+ *
+ * @param block_samples Número de medidas en sector Z acumuladas durante el bloque.
+ * @param rho_s_block Valor de @f$ \rho_s/\rho @f$ obtenido en ese bloque.
+ */
 void AccumulateWormSuperfluidBlock(long long block_samples, DOUBLE rho_s_block) {
   DOUBLE w, w_new, delta;
   if(block_samples <= 0) return;
@@ -2648,7 +2943,11 @@ void AccumulateWormSuperfluidBlock(long long block_samples, DOUBLE rho_s_block) 
   worm_sf_block_weight_sum2 += w * w;
 }
 
-/** @brief Escribe outworm_superfluid.dat con la razón global y la media/error ponderados entre bloques. */
+/**
+ * @brief Guarda en disco la fracción superfluida global, la media por bloques y su error estándar.
+ *
+ * @param filename Ruta del fichero de salida (por defecto @c outworm_superfluid.dat).
+ */
 void SaveWormSuperfluid(const char *filename) {
   FILE *f;
   DOUBLE rhos, block_mean = 0.0, block_err = 0.0;
